@@ -1,0 +1,875 @@
+---
+layout: none
+title: "Gram–Schmidt explorer"
+permalink: /gram-schmidt/
+sitemap: false
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gram–Schmidt explorer · Math 33A</title>
+<style>
+:root {
+  color-scheme:light;
+  --paper:#f2f1e9; --surface:#fffef9; --graph:#faf9f5; --ink:#192f34;
+  --muted:#516365; --line:#cbd2c8; --teal:#08665f; --pale:#e5efea; --danger:#a33424;
+  font-family:Arial,Helvetica,sans-serif; font-size:16px; color:var(--ink);
+}
+* {box-sizing:border-box}
+body {margin:0; background:var(--paper)}
+:focus-visible {outline:3px solid #7955a5; outline-offset:3px}
+button,input,select {font:inherit; color:inherit}
+input,select {accent-color:var(--teal)}
+button,select,summary {cursor:pointer; touch-action:manipulation}
+button {border:1px solid var(--line); background:var(--surface); padding:8px 13px;
+  min-height:40px; border-radius:5px; font-size:.9rem; font-weight:600; line-height:1.15}
+button:hover:enabled {border-color:#97aaa6;background:#eef2e9}
+button:disabled {opacity:.45;cursor:default}
+.primary {background:var(--ink);border-color:var(--ink);color:#fff}
+.primary:hover:enabled {background:#29484b;border-color:#29484b}
+select {max-width:100%; min-width:0; padding:7px 25px 7px 9px; border:1px solid #b8c5bd;
+  border-radius:4px; background-color:var(--surface); font-size:.9rem; min-height:37px}
+.workspace {width:min(100%,1490px); margin:auto; padding:clamp(16px,2.1vw,36px) clamp(16px,3.8vw,60px) 32px}
+.mast {display:flex;align-items:end;justify-content:space-between;margin-bottom:clamp(18px,2.1vw,30px)}
+.course {font-weight:700;color:var(--teal);font-size:.84rem;margin:0 0 5px}
+h1,h2,h3,p {margin:0}
+h1,h2,h3,summary,.math,.basis-line {font-family:Georgia,'Times New Roman',serif}
+h1 {font-weight:400;font-size:clamp(2.2rem,4vw,3.9rem);line-height:1.03;letter-spacing:-.05em}
+.layout {display:grid;grid-template-columns:clamp(265px,24vw,310px) minmax(0,1fr);
+  gap:clamp(14px,1.8vw,28px); align-items:start}
+.editor,.viewer {border:1px solid var(--line);border-radius:8px;min-width:0;background:var(--surface)}
+.editor {align-self:start;overflow:hidden}
+.editor summary {display:flex;align-items:center;justify-content:space-between;gap:12px;
+  list-style:none;padding:17px 18px;font-size:1.34rem;line-height:1.22;color:var(--ink)}
+.editor summary::-webkit-details-marker {display:none}
+.editor summary:after {content:"";width:8px;height:8px;border:solid var(--teal);border-width:0 1.7px 1.7px 0;
+  transform:rotate(45deg);margin-right:3px}
+.editor[open] summary:after {transform:translateY(3px) rotate(225deg)}
+.editor summary:focus-visible {outline-offset:-4px}
+#vector-form {padding:0 17px 18px;display:grid;gap:13px}
+.example-wrap {display:grid;gap:5px;padding-top:13px;border-top:1px solid var(--line)}
+.field-label {font-size:.84rem;font-weight:650;color:var(--muted)}
+.coordinate-head,.vector-row {display:grid;grid-template-columns:23px repeat(3,minmax(0,1fr)) 23px 23px;align-items:center;gap:4px}
+.coordinate-head {color:var(--muted);font:italic 1rem Georgia,serif;text-align:center;margin:0 0 4px}
+#rows {display:grid;gap:7px}
+.v-name {font:italic 1.03rem Georgia,serif;color:var(--ink);overflow-wrap:anywhere}
+.coord {width:100%;min-width:0;border:1px solid #b6c1b8;border-radius:4px;background:var(--graph);
+  text-align:center;font-size:.98rem;padding:6px 2px;height:36px;font-variant-numeric:tabular-nums}
+.coord:focus {background:white}
+.coord[aria-invalid="true"] {border-color:var(--danger);outline:2px solid #db9f92;outline-offset:0}
+.move-up,.remove {display:grid;place-items:center;min-height:32px;width:100%;border:0;padding:0;
+  font-weight:400;color:var(--muted);font-size:1.12rem;background:transparent}
+.move-up:hover:enabled {color:var(--teal);background:var(--pale)}
+.remove:hover:enabled {color:var(--danger);background:#f8ebe4}
+.entry-hint,.view-hint {font-size:.83rem;color:var(--muted);line-height:1.4}
+.edit-actions {display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.edit-actions button {flex-grow:1;padding:8px}
+#add {color:var(--teal)}
+#edit-status,#error {font-size:.86rem;line-height:1.4;overflow-wrap:anywhere}
+#edit-status {color:var(--muted)}
+#error {color:var(--danger)}
+#error:empty,#edit-status:empty,#step-math:empty,#result:empty {display:none}
+.viewer {overflow:hidden}
+.stephead {padding:15px clamp(15px,2vw,28px) 13px;display:flex;gap:15px;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.step-meta {display:flex;flex-direction:column;justify-content:center;gap:4px;flex:1 1 270px;min-width:0}
+#progress {font-size:.82rem;color:var(--teal);font-weight:650;font-variant-numeric:tabular-nums}
+#step-title {font-size:clamp(1.34rem,2.1vw,2.05rem);font-weight:400;line-height:1.14;letter-spacing:-.025em;overflow-wrap:anywhere}
+.jump-wrap {display:flex;align-items:center;gap:7px;max-width:100%}
+#jump {max-width:165px;flex:0 1 auto}
+.stage {background:var(--graph);margin:0}
+#scene {display:block;width:100%;height:clamp(240px,43vh,490px);background:var(--graph);touch-action:none;cursor:grab}
+#scene:active {cursor:grabbing}
+#scene:focus-visible {outline-offset:-4px}
+.graph-tools {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;
+  padding:0 clamp(12px,1.5vw,24px) 8px}
+.camera {display:flex;align-items:center;gap:3px}
+.camera button {font-size:1rem;min-height:32px;min-width:32px;padding:4px 6px;background:transparent;border-color:transparent;
+  color:var(--muted)}
+.camera button:hover:enabled {background:var(--pale);border-color:transparent;color:var(--ink)}
+.camera #face-view {color:var(--teal);font-size:.8rem;border:1px solid #b2c8bc;padding-inline:8px}
+.camera #reset-view {font-size:.8rem;margin-left:4px}
+.camera svg {width:15px;height:15px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.readout {padding:clamp(14px,1.55vw,24px) clamp(15px,2vw,28px);border-top:1px solid var(--line);display:grid;gap:11px}
+#step-text {font-size:clamp(.97rem,1.18vw,1.14rem);line-height:1.48;overflow-wrap:anywhere}
+.math {padding:9px 13px;background:var(--pale);border-left:3px solid #5b9b8c;color:#154840;
+ font-size:clamp(1rem,1.45vw,1.3rem);line-height:1.43;white-space:pre-line;overflow-wrap:anywhere;min-width:0}
+#result {display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
+#result h3 {font-weight:400;font-size:1.14rem;margin:6px 0 0}
+#result p {line-height:1.5}
+.basis-switch {display:inline-flex;flex-wrap:wrap;gap:3px;align-items:center;width:fit-content;max-width:100%;
+  border:1px solid var(--line);border-radius:5px;padding:3px;background:var(--graph)}
+.basis-switch button {min-height:32px;font-size:.81rem;border:1px solid transparent;background:transparent;color:var(--muted)}
+.basis-switch button[aria-pressed=true],.basis-switch button.active {color:var(--teal);background:var(--pale);border-color:#b3cbc2}
+.basis-line {overflow-wrap:anywhere;font-size:clamp(1rem,1.35vw,1.22rem);line-height:1.45}
+.transport {border-top:1px solid var(--line);padding:11px clamp(15px,2vw,28px);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.back-replay {display:flex;gap:7px}
+#replay {border-color:transparent;background:transparent;color:var(--teal)}
+#prev::before {content:'‹';padding-right:7px;vertical-align:-1px;font-size:1.1em}
+#next::after {content:'›';padding-left:8px;vertical-align:-1px;font-size:1.1em}
+#next {min-width:100px}
+noscript {display:block;margin:10px 0;color:var(--danger)}
+@media(min-width:851px) and (max-height:780px) {
+  .workspace {padding-top:15px}.mast {margin-bottom:15px}h1 {font-size:clamp(2.2rem,3.55vw,3rem)}
+  .stephead {padding-top:12px;padding-bottom:10px}#scene {height:41vh}
+  .readout {padding-block:12px;gap:8px}.transport {padding-block:9px}
+}
+@media(max-width:850px) and (min-width:701px) {
+  .workspace {padding-inline:14px}.layout {grid-template-columns:240px minmax(0,1fr);gap:10px}
+  .editor summary {padding-inline:12px}#vector-form {padding-inline:11px}
+}
+@media(max-width:700px) {
+  .workspace {padding:18px 12px 24px}.mast {margin-bottom:14px}
+  .layout {grid-template-columns:minmax(0,1fr);gap:11px}
+  .editor summary {font-size:1.16rem;padding:12px 15px}
+  .stephead {gap:8px}.step-meta {flex-basis:160px}.jump-wrap {gap:4px}.jump-wrap .field-label {font-size:.78rem}
+  #jump {max-width:114px;font-size:.84rem;padding-left:4px}
+  #scene {height:auto;aspect-ratio:720/430}
+  .graph-tools {padding-bottom:6px}.camera button {min-width:30px}
+  .view-hint {font-size:.77rem}.camera #reset-view {margin-left:0}
+  .coordinate-head,.vector-row {grid-template-columns:30px repeat(3,minmax(0,1fr)) 30px 30px}
+  .coord {font-size:16px;min-height:40px}.move-up,.remove {min-height:40px}
+}
+@media(max-width:390px) {
+  .graph-tools {display:grid;justify-items:start}
+  .stephead {align-items:start}.step-meta {flex-basis:100%}.jump-wrap {justify-self:start}
+}
+@media(prefers-reduced-motion:reduce) { * {scroll-behavior:auto!important} }
+</style>
+</head>
+<body>
+<main class="workspace">
+  <header class="mast"><div><p class="course">Math 33A</p><h1>Gram–Schmidt explorer</h1></div></header>
+  <noscript>Enable JavaScript to enter vectors and see their projections.</noscript>
+  <div class="layout">
+    <details class="editor" id="editor" open>
+      <summary>Your vectors</summary>
+      <form id="vector-form" novalidate>
+        <div class="example-wrap"><label class="field-label" for="example">Example</label>
+          <select id="example"><option value="custom">Custom vectors</option><option value="discussion" selected>Discussion vectors</option><option value="plane">In the xy-plane</option><option value="line">Collinear vectors</option><option value="axes">Standard basis</option></select>
+        </div>
+        <div><div class="coordinate-head" aria-hidden="true"><span></span><span>x</span><span>y</span><span>z</span><span></span><span></span></div><div id="rows"></div></div>
+        <p class="entry-hint">Enter integers, decimals, or fractions. Vectors are processed from top to bottom.</p>
+        <div id="error" role="alert"></div>
+        <div class="edit-actions"><button type="button" id="add">Add vector</button><button type="submit" class="primary" id="apply">Use these vectors</button></div>
+        <p id="edit-status" aria-live="polite"></p>
+      </form>
+    </details>
+    <section class="viewer" aria-labelledby="step-title">
+      <div class="stephead">
+        <div class="step-meta"><span id="progress"></span><h2 id="step-title" aria-live="polite"></h2></div>
+        <div class="jump-wrap"><label class="field-label" for="jump">Jump to</label><select id="jump"></select></div>
+      </div>
+      <figure class="stage">
+        <svg id="scene" viewBox="0 0 720 430" tabindex="0" role="img" aria-label="Three-dimensional vector diagram" aria-describedby="step-text step-math"></svg>
+        <figcaption class="graph-tools">
+          <span class="view-hint">Drag the diagram to rotate.</span>
+          <div class="camera" role="group" aria-label="Diagram view">
+            <button type="button" id="face-view" hidden>Face the triangle</button>
+            <button type="button" id="turn-left" aria-label="Rotate left" title="Rotate left"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.1 8.3a5.4 5.4 0 1 1 .8 4.1M4 3.8v4.7h4.5"/></svg></button>
+            <button type="button" id="turn-right" aria-label="Rotate right" title="Rotate right"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M13.9 8.3a5.4 5.4 0 1 0-.8 4.1M14 3.8v4.7H9.5"/></svg></button>
+            <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+            <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" id="reset-view">Reset view</button>
+          </div>
+        </figcaption>
+      </figure>
+      <div class="readout"><p id="step-text"></p><div class="math" id="step-math"></div><div id="result"></div></div>
+      <nav class="transport" aria-label="Process steps"><div class="back-replay"><button id="prev" type="button">Back</button><button id="replay" type="button">Replay</button></div><button id="next" type="button" class="primary">Next step</button></nav>
+    </section>
+  </div>
+</main>
+<script>if (matchMedia('(max-width:700px)').matches) document.getElementById('editor').open=false;</script>
+<script>/* Gram–Schmidt uses reduced rational components throughout. Floating point is
+   used only for the drawing and for explicitly marked display approximations. */
+(() => {
+  'use strict';
+
+  function gcd(a, b) {
+    a = a < 0n ? -a : a;
+    b = b < 0n ? -b : b;
+    while (b !== 0n) [a, b] = [b, a % b];
+    return a;
+  }
+
+  function rational(n, d = 1n) {
+    if (d === 0n) throw new Error('The denominator must be nonzero.');
+    if (n === 0n) return {n: 0n, d: 1n};
+    const divisor = gcd(n, d) * (d < 0n ? -1n : 1n);
+    return {n: n / divisor, d: d / divisor};
+  }
+
+  const add = (a, b) => rational(a.n * b.d + b.n * a.d, a.d * b.d);
+  const subtract = (a, b) => rational(a.n * b.d - b.n * a.d, a.d * b.d);
+  const multiply = (a, b) => rational(a.n * b.n, a.d * b.d);
+  const divide = (a, b) => rational(a.n * b.d, a.d * b.n);
+  const zero = rational(0n);
+  const dot = (v, w) => v.reduce((sum, a, i) => add(sum, multiply(a, w[i])), zero);
+  const isZero = v => v.every(a => a.n === 0n);
+  const plain = a => a.d === 1n ? a.n.toString() : a.n + '/' + a.d;
+  const minus = str => str.replace(/-/g, '−');
+  const tuple = labels => '(' + labels.join(', ') + ')';
+
+  function parseDecimal(source) {
+    const m = /^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i.exec(source);
+    if (!m || !(m[2] || m[3])) throw new Error('Use an integer, a decimal, or a fraction such as −3/4.');
+    const exponent = Number(m[4] || 0);
+    if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 100)
+      throw new Error('Use a decimal exponent between −100 and 100.');
+    const fraction = m[3] || '';
+    const n = BigInt(m[2] + fraction) * (m[1] === '-' ? -1n : 1n);
+    const scale = exponent - fraction.length;
+    return scale >= 0 ? rational(n * 10n ** BigInt(scale)) : rational(n, 10n ** BigInt(-scale));
+  }
+
+  function parseCoordinate(value) {
+    const source = String(value ?? '').trim().replace(/−/g, '-');
+    if (!source) throw new Error('Enter all three coordinates.');
+    if (source.length > 72) throw new Error('Use at most 72 characters for each coordinate.');
+    const parts = source.split('/').map(s => s.trim());
+    if (parts.length > 2 || parts.some(s => s === ''))
+      throw new Error('Use a single fraction such as −3/4.');
+    const result = parts.length === 2 ? divide(parseDecimal(parts[0]), parseDecimal(parts[1])) : parseDecimal(parts[0]);
+    const abs = result.n < 0n ? -result.n : result.n;
+    if (abs && (abs > result.d * 10n ** 100n || result.d > abs * 10n ** 100n))
+      throw new Error('Use zero or a coordinate of magnitude between 10⁻¹⁰⁰ and 10¹⁰⁰.');
+    return result;
+  }
+
+  // Taking the ratio of leading digits also works when n and d separately
+  // exceed the floating-point range. The mantissa is kept between 1 and 10.
+  function scientific(a) {
+    if (a.n === 0n) return {m: 0, e: 0};
+    const n = (a.n < 0n ? -a.n : a.n).toString(), d = a.d.toString();
+    const prefix = s => Number(s.slice(0, 15)) / 10 ** (Math.min(s.length, 15) - 1);
+    let m = prefix(n) / prefix(d), e = n.length - d.length;
+    if (m < 1) { m *= 10; e--; }
+    return {m: a.n < 0n ? -m : m, e};
+  }
+
+  const numeric = ({m,e}) => Number(m + 'e' + e);
+
+  function significant({m,e}) {
+    if (!m) return '0';
+    if (e >= -3 && e <= 4) return minus(String(Number(numeric({m,e}).toPrecision(5))));
+    return minus(Number(m.toPrecision(5)) + 'e' + e);
+  }
+
+  function vector(values) {
+    const components = values.map(plain), scientificValues = values.map(scientific);
+    const exactText = tuple(components.map(minus));
+    const text = exactText.length <= 78 ? exactText : '≈ ' + tuple(scientificValues.map(significant));
+    const xyz = scientificValues.map(numeric);
+    const largest = Math.max(...scientificValues.filter(k => k.m).map(k => k.e));
+    const scaled = scientificValues.map(k => k.m ? k.m * 10 ** (k.e - largest) : 0);
+    const length = Math.hypot(...scaled);
+    const direction = length ? scaled.map(x => x / length) : [0,0,0];
+    return {xyz, text, exactText, components, direction};
+  }
+
+  function integerRoot(n) {
+    if (n < 2n) return n;
+    let x = 1n << BigInt(Math.ceil(n.toString(2).length / 2));
+    while (true) {
+      const next = (x + n / x) >> 1n;
+      if (next >= x) return x;
+      x = next;
+    }
+  }
+
+  function makeBasisEntry(index, values, vec) {
+    // Removing common factors before normalizing keeps (2,2,0) / sqrt(8)
+    // from obscuring the much simpler unit vector (1,1,0) / sqrt(2).
+    const lcm = values.reduce((m,a) => m / gcd(m, a.d) * a.d, 1n);
+    const integers = values.map(a => a.n * (lcm / a.d));
+    const factor = integers.reduce(gcd, 0n);
+    const primitive = integers.map(n => n / factor);
+    const factorQ = rational(factor, lcm);
+    const square = primitive.reduce((s,n) => s + n * n, 0n);
+    const root = integerRoot(square);
+    const isSquare = root * root === square;
+    const radical = isSquare ? root.toString() : '√' + square;
+    const exactNorm = isSquare ? plain(multiply(factorQ, rational(root))) :
+      (factorQ.n === 1n ? '' : factorQ.n.toString()) + radical + (factorQ.d === 1n ? '' : '/' + factorQ.d);
+    const exactUnit = tuple(primitive.map(n => minus(n.toString()))) + (square === 1n ? '' : ' / ' + radical);
+    const unitText = exactUnit.length <= 78 ? exactUnit : '≈ ' + tuple(vec.direction.map(x => minus(String(Number(x.toPrecision(5))))));
+    return {
+      index, vec, normText: exactNorm.length <= 62 ? exactNorm : approxNorm(values),
+      normExact: exactNorm,
+      unit: {xyz: vec.direction.slice(), direction: vec.direction.slice(), text: unitText, exactText: exactUnit}
+    };
+  }
+  function approxNorm(v) {
+    const squared = scientific(dot(v, v));
+    const exponent = Math.floor(squared.e / 2);
+    const mantissa = Math.sqrt(squared.m * 10 ** (squared.e - 2 * exponent));
+    return '≈ ' + significant({m: mantissa, e: exponent});
+  }
+
+  function inputError(message, row, col) {
+    const error = new Error(message);
+    error.row = row; error.col = col;
+    return error;
+  }
+
+  function build(rows) {
+    if (!Array.isArray(rows) || !rows.length) throw inputError('Add at least one vector.', 0, 0);
+    const raw = rows.map((row,i) => {
+      if (!Array.isArray(row) || row.length !== 3) throw inputError('Enter exactly three coordinates.', i, 0);
+      return row.map((field,j) => {
+        try { return parseCoordinate(field); } catch (e) { throw inputError(e.message, i, j); }
+      });
+    });
+    const inputs = raw.map(vector), basis = [], kept = [], steps = [];
+    function step(kind, i, before, after, extras) {
+      steps.push({
+        kind, i, basis: basis.slice(), input: inputs[i], before, after,
+        projection: null, onto: null, coefficient: null,
+        ...extras
+      });
+    }
+    raw.forEach((v,i) => {
+      let remainder = v, current = inputs[i];
+      step('input', i, current, current);
+      if (!isZero(v)) {
+        for (const prior of kept) {
+          const coefficient = divide(dot(remainder, prior.raw), prior.normSq);
+          const projection = prior.raw.map(a => multiply(a, coefficient));
+          remainder = remainder.map((a,j) => subtract(a, projection[j]));
+          const after = vector(remainder);
+          const exactCoefficient = plain(coefficient);
+          step('subtract', i, current, after, {
+            onto: prior.entry, projection: vector(projection), exactCoefficient,
+            coefficient: exactCoefficient.length <= 32 ? minus(exactCoefficient) : '≈ ' + significant(scientific(coefficient))
+          });
+          current = after;
+        }
+      }
+      if (isZero(remainder)) {
+        step('skip', i, current, current, {zeroInput: isZero(v)});
+      } else {
+        const entry = makeBasisEntry(i, remainder, current);
+        basis.push(entry);
+        kept.push({raw: remainder, normSq: dot(remainder, remainder), entry});
+        step('keep', i, current, current, {entry});
+      }
+    });
+    const last = steps[steps.length - 1];
+    step('finish', last.i, last.after, last.after);
+    return {inputs, basis, steps};
+  }
+  window.GS = {build};
+})();
+</script>
+<script>/* Orthographic vector diagram. The frame uses one scale for all three world axes. */
+(() => {
+  const N = '#213c41', A = '#ae4c2b', B = '#11756e', R = '#69509e', faint = '#a1afac';
+  const O = [0,0,0], axes = [[1,0,0],[0,1,0],[0,0,1]], deg = Math.PI / 180;
+  const plus = (a,b) => a.map((n,k) => n+b[k]);
+  const minus = (a,b) => a.map((n,k) => n-b[k]);
+  const times = (a,n) => a.map(x => n*x);
+  const dot = (a,b) => a.reduce((n,x,k) => n+x*b[k],0);
+  const norm = a => Math.hypot(...a);
+  const unit = a => norm(a) ? a.map(x => x/norm(a)) : a.slice();
+  const clip = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
+  const xy = a => a.map(n=>n.toFixed(2)).join(',');
+  const sub = i => String(i+1).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
+  const labelV = (c,i) => c+sub(i);
+  const xyz = v => v && v.xyz ? v.xyz.map(n => Number.isFinite(n) ? n : 0) : O;
+  const same = (v,w) => !!v && !!w && (v===w || !!v.exactText && v.exactText===w.exactText ||
+    !v.exactText && xyz(v).every((x,k)=>x===xyz(w)[k]));
+  const isZero = v => !(v && (v.direction || xyz(v)).some(x=>x!==0));
+  const direction = v => v && v.direction ? v.direction : unit(xyz(v));
+
+  function line(a,b,color,width,dash='',opacity=1) {
+    return '<path d="M'+xy(a)+'L'+xy(b)+'" fill="none" stroke="'+color+'" stroke-width="'+
+      width+'" stroke-linecap="round" opacity="'+opacity+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+  }
+  function dotMark(p,color,r,open=false) {
+    return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+(open?'#faf9f5':color)+
+      '" stroke="'+color+'" stroke-width="'+(open?2:0)+'"/>';
+  }
+  function arrow(a,b,color,width=4,opacity=1,dash='') {
+    const d=minus(b,a), len=norm(d);
+    if(len<2) return '';
+    const dir=unit(d), head=Math.min(width*3.25+1,len*.54), shank=minus(b,times(dir,head*.83));
+    const base=minus(b,times(dir,head)), wing=times([-dir[1],dir[0]],head*.35);
+    return '<g opacity="'+opacity+'">'+line(a,shank,color,width,dash)+
+      '<polygon points="'+[b,plus(base,wing),minus(base,wing)].map(xy).join(' ')+'" fill="'+color+'"/></g>';
+  }
+  const descriptions = {
+    intro:'The input vectors start at the origin.',
+    input:'The new input and earlier orthogonal directions share the same origin.',
+    subtract:'The projection lies on the selected basis direction. The difference between the starting arrow and its projection is perpendicular to that direction.',
+    keep:'The nonzero remainder joins the orthogonal basis.',
+    skip:'The remainder is zero. The earlier directions still span these input vectors.',
+    finish:'The arrows show the resulting basis of the span.'
+  };
+  window.makeScene = function makeScene(svg,onViewChange) {
+    let yaw=-35,pitch=54,magnification=1,current=null,currentPhase=1;
+    svg.setAttribute('viewBox','0 0 720 430');
+    svg.setAttribute('role','img');
+    svg.setAttribute('tabindex','0');
+    svg.style.touchAction='pan-y pinch-zoom';
+    svg.style.cursor='grab';
+
+    function draw(step,phase=1) {
+      current=step; currentPhase=clip(phase,0,1);
+      const t=currentPhase, kind=step.kind;
+      const isIntro=kind==='intro', isEnd=kind==='finish', asUnits=isEnd && step.showUnit;
+      const entries=step.basis||[], inputs=step.inputs||[];
+      const visibleVectors=entries.map(e=>asUnits?e.unit:e.vec);
+      const refs = isIntro?inputs : isEnd?visibleVectors : [
+        ...(step.frameVectors||[]), ...visibleVectors, step.input,step.before,step.projection,step.after
+      ].filter(Boolean);
+      let extent=0;
+      for(const v of refs) for(const n of xyz(v)) extent=Math.max(extent,Math.abs(n));
+      if(!extent) extent=1;
+      const normalized = v => xyz(v).map(n=>n/extent);
+      const az=yaw*deg, el=pitch*deg;
+      const right=[Math.cos(az),Math.sin(az),0];
+      const up=[-Math.sin(az)*Math.sin(el),Math.cos(az)*Math.sin(el),Math.cos(el)];
+      const project=v=>[dot(v,right),-dot(v,up)];
+      let xmin=-.43,xmax=.43,ymin=-.42,ymax=.42;
+      for(const v of refs) {
+        const [x,y]=project(normalized(v));
+        xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);
+        ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);
+      }
+      const scale=magnification*Math.min(600/(xmax-xmin),310/(ymax-ymin),230);
+      const origin=[360-(xmin+xmax)*.5*scale,212-(ymin+ymax)*.5*scale];
+      const point=v=>plus(origin,times(project(v),scale));
+      const position=v=>point(normalized(v));
+      const segments=[], labels=[];
+      let art='';
+      function record(p,label,color,priority=4,size=20) {
+        if(p[0]<10 || p[0]>710 || p[1]<10 || p[1]>420) return;
+        labels.push({p,label,color,priority,size});
+      }
+      function vector(a,b,color,width,name,priority=4,opacity=1,dash='') {
+        const s=point(a), e=point(b);
+        art+=arrow(s,e,color,width,opacity,dash);
+        if(norm(minus(s,e))>6) segments.push([s,e]);
+        else if(name && norm(minus(a,b))>0) art+=dotMark(e,color,3.8,true);
+        if(name) record(e,name,color,priority);
+      }
+      function spanGrid() {
+        if(entries.length===1) {
+          const u=direction(entries[0].vec);
+          art+=line(point(times(u,-3)),point(times(u,3)),'#9cc1b8',1.8,'6 7',.96);
+        } else if(entries.length===2) {
+          const u=direction(entries[0].vec),v=direction(entries[1].vec);
+          const world=(a,b)=>point(plus(times(u,a),times(v,b)));
+          const m=1.17;
+          art+='<polygon points="'+[world(-m,-m),world(m,-m),world(m,m),world(-m,m)].map(xy).join(' ')+
+            '" fill="#daeae3" fill-opacity=".64" stroke="#b3cfc5" stroke-width="1"/>';
+          for(const j of [-.75,-.375,0,.375,.75]) {
+            art+=line(world(-m,j),world(m,j),'#b3cfc5',1,'',.8);
+            art+=line(world(j,-m),world(j,m),'#b3cfc5',1,'',.8);
+          }
+        }
+      }
+      spanGrid();
+      // Put arrowheads and labels on the positive ends of all three standard axes.
+      for(let k=0;k<3;k++) {
+        const d=project(axes[k]), l=norm(d);
+        if(l<.065) continue;
+        const toEdge = (dir) => {
+          const ts=[dir[0]>0?(693-origin[0])/dir[0]:dir[0]<0?(27-origin[0])/dir[0]:Infinity,
+                    dir[1]>0?(402-origin[1])/dir[1]:dir[1]<0?(28-origin[1])/dir[1]:Infinity];
+          return plus(origin,times(dir,Math.max(0,Math.min(...ts))));
+        };
+        const toward=toEdge(d),away=toEdge(times(d,-1));
+        art+=line(away,origin,faint,1.3,'4 7',.67)+arrow(origin,toward,'#839794',1.6,.8);
+        record(toward,'xyz'[k],'#586e6b',1,17);
+      }
+      // Reference directions first. The active arrow is then drawn above them.
+      if(!isIntro) entries.forEach((entry,k)=>{
+        if(kind==='keep' && entry.index===step.i) return;
+        const vec=visibleVectors[k];
+        vector(O,normalized(vec),B,step.onto && step.onto.index===entry.index?4.6:3.5,
+          labelV(asUnits?'q':'u',entry.index),4,isEnd?1:.93);
+      });
+      if(isIntro) {
+        // Keep all arrows visible and reserve text for the first few when the list is long.
+        inputs.forEach((v,i)=>{if(!isZero(v)) vector(O,normalized(v),A,inputs.length>10?2.45:3.6,
+          i<7?labelV('v',i):'',5,inputs.length>10?.61:.9);});
+        const zeroIndex=inputs.findIndex(isZero);
+        if(zeroIndex>=0) {art+=dotMark(origin,R,7,true);record(origin,labelV('v',zeroIndex)+' = 0',R,7);}
+      } else if(kind==='input') {
+        if(isZero(step.input)) {art+=dotMark(origin,R,7,true);record(origin,labelV('v',step.i)+' = 0',R,8);}
+        else vector(O,normalized(step.input),A,4.2,labelV('v',step.i),7);
+      } else if(kind==='subtract') {
+        const prior=normalized(step.before),p=normalized(step.projection),r=normalized(step.after);
+        const priorIsInput=same(step.before,step.input);
+        if(!isZero(step.before)) vector(O,prior,A,3.1,priorIsInput?labelV('v',step.i):'r',5,.77);
+        const foot=point(p),last=point(prior);
+        if(!isZero(step.projection)) {
+          art+=line(origin,foot,'#308c84',2.2,'6 6',.94);
+          art+=dotMark(foot,'#24756e',4.3,true);
+          record(foot,'p','#24756e',5);
+        }
+        if(!isZero(step.after)) {
+          art+=line(foot,last,R,2,'4 6',.7);
+          const rScreen=norm(minus(point(r),origin)),pScreen=norm(minus(foot,origin));
+          if(rScreen>17 && pScreen>17 && norm(p)>0 && norm(r)>0) {
+            // The marker is a square in the actual 3D plane and projects obliquely.
+            const h=Math.min(.09, norm(p)*.25,norm(r)*.25);
+            const left=times(unit(p),-h),upper=times(unit(r),h);
+            const a=point(plus(p,left)),b=point(plus(plus(p,left),upper)),c=point(plus(p,upper));
+            art+=line(a,b,N,1.5)+line(b,c,N,1.5);
+          }
+          const tail=times(p,1-t);
+          vector(tail,plus(tail,r),R,4.25,'',9);
+          if(t>.85 || isZero(step.projection)) record(position(step.after),'r′',R,8);
+        } else {
+          const tail=times(prior,1-t);
+          vector(O,tail,R,4.15,'',9,Math.min(1,1.5*t));
+          if(t>.87) {art+=dotMark(origin,R,6,true); record(origin,'0',R,8);}
+        }
+      } else if(kind==='keep') {
+        if(!same(step.input,step.after) && !isZero(step.input)) {
+          vector(O,normalized(step.input),A,2.4,labelV('v',step.i),3,.62);
+        }
+        vector(O,normalized(step.after),B,4.7,labelV('u',step.i),8);
+      } else if(kind==='skip') {
+        if(!isZero(step.input)) vector(O,normalized(step.input),A,2.7,labelV('v',step.i),4,.65);
+        art+=dotMark(origin,R,7,true);record(origin,'0',R,8);
+      } else if(isEnd && !entries.length) {
+        art+=dotMark(origin,R,7,true);record(origin,'0',R,8);
+      }
+      art+=dotMark(origin,N,2.8);
+      function renderLabels() {
+        // Search around each endpoint and keep direct labels away from earlier labels and arrow shafts.
+        const placed=[], offsets=[[0,-1],[1,-.7],[1,.5],[-1,-.7],[-1,.5],[0,1],[1,-1.7],[-1,-1.7],[1,1.65],[-1,1.65]];
+        let out='';
+        for(const item of labels.sort((a,b)=>b.priority-a.priority)) {
+          const {p,label,color,size}=item,w=Math.max(9, label.length*size*.53),h=size+1;
+          let best=null, bestCost=Infinity;
+          for(let index=0;index<offsets.length;index++){
+            const [sx,sy]=offsets[index];
+            const x=clip(p[0]+sx*(w*.5+9),w*.5+3,717-w*.5),y=clip(p[1]+sy*(h*.52+5),h*.5+3,427-h*.5);
+            const box=[x-w/2-2,y-h/2-1,x+w/2+2,y+h/2+1];
+            let cost=index*.2;
+            for(const other of placed) cost+=20*Math.max(0,Math.min(box[2],other[2])-Math.max(box[0],other[0]))*
+              Math.max(0,Math.min(box[3],other[3])-Math.max(box[1],other[1]));
+            for(const [a,b] of segments){
+              const d=minus(b,a),q=dot(d,d);
+              const f=q?clip(dot(minus([x,y],a),d)/q,0,1):0, nearest=plus(a,times(d,f));
+              if(nearest[0]>box[0]&&nearest[0]<box[2]&&nearest[1]>box[1]&&nearest[1]<box[3]) cost+=50;
+            }
+            if(cost<bestCost){bestCost=cost;best=[x,y,box];}
+          }
+          placed.push(best[2]);
+          out+='<text x="'+best[0]+'" y="'+(best[1]+h*.31)+'" text-anchor="middle" fill="'+color+
+            '" stroke="#faf9f5" stroke-width="4" stroke-linejoin="round" paint-order="stroke fill" font-family="Georgia, serif" font-style="italic" font-size="'+size+'">'+label+'</text>';
+        }
+        return out;
+      }
+      const caption = 'Three-dimensional vector diagram. '+descriptions[kind];
+      svg.setAttribute('aria-label',caption);
+      svg.innerHTML='<title>'+caption+'</title><rect width="720" height="430" fill="#faf9f5"/>'+art+renderLabels();
+    }
+    function refresh() {if(current) draw(current,currentPhase);if(typeof onViewChange==='function') onViewChange();}
+    function rotate(dx,dy) {
+      yaw=(yaw+dx)%360; pitch=clip(pitch+dy,-88,88);refresh();
+    }
+    function faceProjection() {
+      if(!current || current.kind!=='subtract' || !current.onto || isZero(current.projection) || isZero(current.after)) return;
+      const a=direction(current.onto.vec), b=direction(current.after);
+      let normal=unit([a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]);
+      if(!norm(normal)) return;
+      const az=yaw*deg, el=pitch*deg;
+      const facing=[Math.sin(az)*Math.cos(el),-Math.cos(az)*Math.cos(el),Math.sin(el)];
+      if(dot(normal,facing)<0) normal=times(normal,-1);
+      const horizontal=Math.hypot(normal[0],normal[1]);
+      if(horizontal>1e-14) yaw=Math.atan2(normal[0],-normal[1])/deg;
+      pitch=Math.atan2(normal[2],horizontal)/deg;
+      refresh();
+    }
+    function reset(){yaw=-35;pitch=54;magnification=1;refresh();}
+    function zoom(factor){if(Number.isFinite(factor)&&factor>0){magnification=clip(magnification*factor,.48,2.35);refresh();}}
+    let start=null;
+    svg.addEventListener('pointerdown', e=>{
+      if(!e.isPrimary || (e.pointerType==='mouse' && e.button!==0))return;
+      start={id:e.pointerId,x:e.clientX,y:e.clientY};
+      if(svg.setPointerCapture) svg.setPointerCapture(e.pointerId);
+      svg.style.cursor='grabbing';
+    });
+    svg.addEventListener('pointermove', e=>{
+      if(!start||start.id!==e.pointerId)return;
+      const dx=e.clientX-start.x,dy=e.clientY-start.y;
+      start.x=e.clientX;start.y=e.clientY;
+      if(dx||dy)rotate(dx*.45,dy*.4);
+    });
+    const release=e=>{if(start&&start.id===e.pointerId){start=null;svg.style.cursor='grab';}};
+    for(const ev of ['pointerup','pointercancel','lostpointercapture']) svg.addEventListener(ev,release);
+    svg.addEventListener('keydown',e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey)return;
+      const action={ArrowLeft:()=>rotate(-12,0),ArrowRight:()=>rotate(12,0),ArrowUp:()=>rotate(0,-10),
+        ArrowDown:()=>rotate(0,10),Home:reset,'+':()=>zoom(1.15),'=':()=>zoom(1.15),'-':()=>zoom(1/1.15)}[e.key];
+      if(action){e.preventDefault();e.stopPropagation();action();}
+    });
+    return {draw,reset,rotate,zoom,faceProjection};
+  };
+})();
+</script>
+<script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const scene = makeScene($('scene'));
+  const examples = {
+    discussion: [[1,1,0],[2,0,1],[1,3,-1],[3,-1,-1]],
+    plane: [[2,1,0],[1,2,0]],
+    line: [[1,2,-1],[-2,-4,2],[0,0,0],[0,1,0]],
+    axes: [[1,0,0],[0,1,0],[0,0,1]]
+  };
+  const labels = '₀₁₂₃₄₅₆₇₈₉';
+  const variable = (name, i) => name + [...String(i + 1)].map(n => labels[n]).join('');
+  const axes = ['x','y','z'];
+  const coords = value => String(value);
+  const exactEquation = (name, value) => name + (value.startsWith('≈') ? ' ' : ' = ') + value;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let lesson, steps, current = 0, unitMode = false;
+  let raf = 0, phase = 1, silentPause = false;
+  const duration = 1500;
+  let committedRows = [];
+
+  function element(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function replaceContents(node, children) {
+    node.textContent='';
+    const fragment=document.createDocumentFragment();
+    for(const child of children) fragment.appendChild(child);
+    node.appendChild(fragment);
+  }
+  function button(cls, text, label, action) {
+    const node = element('button', cls, text);
+    node.type = 'button';
+    node.title = label;
+    node.setAttribute('aria-label', label);
+    node.addEventListener('click', action);
+    return node;
+  }
+  function rowValues() {
+    return Array.from($('rows').children, row => Array.from(row.querySelectorAll('input'), f => f.value));
+  }
+  function markEdits() {
+    $('example').value = 'custom';
+    $('error').textContent = '';
+    $('rows').querySelectorAll('[aria-invalid]').forEach(f => f.removeAttribute('aria-invalid'));
+    const dirty = JSON.stringify(rowValues()) !== JSON.stringify(committedRows);
+    $('edit-status').textContent = dirty ? 'Apply your edits to update the diagram.' : '';
+  }
+  function drawRows(values) {
+    const nodes = values.map((value,i) => {
+      const row = element('div','vector-row');
+      row.append(element('span','v-name',variable('v',i)));
+      for (let j = 0; j < 3; j++) {
+        const input = element('input','coord');
+        input.type = 'text';
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.value = coords(value[j]);
+        input.setAttribute('aria-label','Vector ' + (i+1) + ', ' + axes[j] + ' coordinate');
+        input.addEventListener('input',markEdits);
+        row.append(input);
+      }
+      const up = button('move-up','↑','Move vector '+(i+1)+' up',() => {
+        const vals = rowValues();
+        [vals[i-1],vals[i]] = [vals[i],vals[i-1]];
+        drawRows(vals); markEdits();
+        $('rows').children[i-1].querySelector('input').focus();
+      });
+      const remove = button('remove','×','Remove vector '+(i+1),() => {
+        const vals = rowValues();
+        vals.splice(i,1); drawRows(vals); markEdits();
+        $('rows').children[Math.min(i,vals.length-1)].querySelector('input').focus();
+      });
+      up.disabled = i === 0;
+      remove.disabled = values.length === 1;
+      row.append(up,remove);
+      return row;
+    });
+    replaceContents($('rows'),nodes);
+  }
+  function applyRows() {
+    const vals = rowValues();
+    try { lesson = GS.build(vals); }
+    catch (e) {
+      const field = $('rows').children[e.row]?.querySelectorAll('input')[e.col];
+      $('error').textContent = field ? 'Vector '+(e.row+1)+', '+axes[e.col]+'. '+e.message : e.message;
+      if (field) { field.setAttribute('aria-invalid','true'); field.focus(); }
+      return;
+    }
+    committedRows = vals;
+    $('error').textContent = ''; $('edit-status').textContent = '';
+    const frames = lesson.inputs.map(v => [v]);
+    for (const step of lesson.steps) {
+      if (step.kind === 'finish') continue;
+      for (const v of [step.before,step.after,step.projection]) if (v) frames[step.i].push(v);
+      step.frameVectors = frames[step.i];
+    }
+    steps = [{kind:'intro',i:0,basis:[],input:lesson.inputs[0],before:lesson.inputs[0],after:lesson.inputs[0],
+              inputs:lesson.inputs,frameVectors:lesson.inputs},...lesson.steps];
+    const jumps = [new Option('Overview','0')];
+    steps.forEach((s,k) => {
+      if (s.kind === 'input') jumps.push(new Option('Vector '+(s.i+1),String(k)));
+      if (s.kind === 'finish') jumps.push(new Option('Final basis',String(k)));
+    });
+    replaceContents($('jump'),jumps);
+    unitMode = false;
+    scene.reset();
+    go(0,false);
+  }
+  function draw() {
+    const step = steps[current];
+    scene.draw(step.kind === 'finish' ? {...step,showUnit:unitMode} : step, phase);
+  }
+  function stopMotion() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0; silentPause = false;
+  }
+  function replayLabel() {
+    const step = steps[current];
+    const btn = $('replay');
+    btn.hidden = step.kind !== 'subtract';
+    btn.textContent = raf ? 'Pause motion' : silentPause ? 'Resume' : 'Replay';
+    btn.setAttribute('aria-label', raf ? 'Pause the projection animation' : silentPause ? 'Resume the projection animation' : 'Replay the projection animation');
+  }
+  function animate(start=0) {
+    stopMotion();
+    if (reduced.matches) {phase=1;draw();replayLabel();return;}
+    phase=start; draw();
+    const clock = performance.now() - start*duration;
+    const frame = now => {
+      phase = Math.min(1,(now-clock)/duration);
+      draw();
+      if (phase<1) raf=requestAnimationFrame(frame);
+      else {raf=0;replayLabel();}
+    };
+    raf=requestAnimationFrame(frame);
+    replayLabel();
+  }
+  function showResult(step) {
+    const result = $('result');
+    if (!step.basis.length) {replaceContents(result,[element('div','basis-line','The empty set ∅ is a basis for {0}.')]);return;}
+    const switches = element('div','basis-switch');
+    switches.setAttribute('role','group'); switches.setAttribute('aria-label','Basis to display');
+    [false,true].forEach(unit => {
+      const label = unit ? 'Orthonormal' : 'Orthogonal';
+      const control = button('',label,'Show '+label.toLowerCase()+' basis',() => {
+        if(unitMode === unit) return;
+        unitMode = unit; showResult(step); draw();
+        result.querySelector('[aria-pressed="true"]').focus();
+      });
+      control.setAttribute('aria-pressed',String(unitMode === unit));
+      switches.append(control);
+    });
+    const output = step.basis.map(b => {
+      const sym = variable(unitMode ? 'q' : 'u', b.index), val=unitMode?b.unit:b.vec;
+      const line=element('div','basis-line',exactEquation(sym,val.text));
+      line.title=exactEquation(sym,val.exactText);
+      return line;
+    });
+    const nodes = [switches];
+    if(unitMode) nodes.push(element('p','','Divide each retained vector by its length to make it a unit vector.'));
+    replaceContents(result,nodes.concat(output));
+  }
+  function explain(s) {
+    const v=variable('v',s.i), u=variable('u',s.i);
+    const title=$('step-title'), text=$('step-text'), math=$('step-math');
+    math.textContent=''; math.removeAttribute('title'); $('result').textContent='';
+    if (s.kind==='intro') {
+      title.textContent='The input vectors';
+      text.textContent='Start with all the arrows at the origin. Which vectors do you think will add a new direction?';
+      return;
+    }
+    if (s.kind==='input') {
+      title.textContent='Start with '+v;
+      text.textContent=s.basis.length ? 'Take this vector as the starting remainder. Remove its component along each direction you have kept.' : 'The first nonzero vector starts the basis. There are no earlier directions to subtract.';
+      math.textContent=exactEquation('r = '+v,s.input.text);
+    } else if (s.kind==='subtract') {
+      const onto=variable('u',s.onto.index);
+      title.textContent='Project onto '+onto;
+      if (s.exactCoefficient === '0') text.textContent='The remainder is already perpendicular to '+onto+'. Its projection onto this direction is zero.';
+      else text.textContent='Project the current remainder r onto '+onto+'. The arrow from the tip of the projection to the tip of r is what remains. Slide that arrow back to the origin.';
+      math.textContent=[
+        exactEquation('r',s.before.text),
+        exactEquation('c = (r · '+onto+') / ('+onto+' · '+onto+')',s.coefficient),
+        exactEquation('p = c'+onto,s.projection.text),
+        exactEquation('r′ = r − p',s.after.text)
+      ].join('\n');
+    } else if (s.kind==='keep') {
+      title.textContent='Keep '+u;
+      text.textContent=s.basis.length===1 ? 'This nonzero vector gives the first direction in the basis.' : 'The nonzero remainder is perpendicular to every direction already kept. Add it to the basis.';
+      math.textContent=exactEquation(u,s.after.text);
+    } else if (s.kind==='skip') {
+      title.textContent='Skip '+v;
+      text.textContent=s.zeroInput ? 'The input is the zero vector, so it contributes no direction to the span.' : 'The remainder is zero. The directions already kept span this vector.';
+      math.textContent='r = (0, 0, 0)';
+    } else {
+      title.textContent='A basis for the span';
+      const list=s.basis.map(b=>variable('v',b.index));
+      const phrase=list.length>1 ? list.slice(0,-1).join(', ')+' and '+list[list.length-1] : list[0];
+      text.textContent=list.length ? phrase+(list.length===1?' contributed the only direction.':' each contributed a direction.')+' The span has dimension '+list.length+'.' : 'All the input vectors are zero. Their span has dimension 0.';
+      showResult(s);
+    }
+  }
+  function go(index,move=true) {
+    stopMotion();
+    current=Math.max(0,Math.min(index,steps.length-1)); phase=1;
+    const s=steps[current];
+    $('face-view').hidden=!(s.kind==='subtract' && s.exactCoefficient!=='0' && s.after.direction.some(x=>x!==0));
+    $('progress').textContent='Step '+(current+1)+' of '+steps.length;
+    $('prev').disabled=current===0;
+    $('next').textContent=current===0?'Start':s.kind==='finish'?'Start again':'Next step';
+    if(s.kind==='intro'||s.kind==='finish') $('jump').value=String(current);
+    else $('jump').selectedIndex=s.i+1;
+    explain(s);
+    if (s.kind==='subtract'&&move) animate();
+    else {draw(); replayLabel();}
+  }
+
+  $('add').addEventListener('click',() => {
+    const vals=rowValues(); vals.push(['','','']);drawRows(vals); markEdits();
+    $('rows').lastElementChild.querySelector('input').focus();
+  });
+  $('vector-form').addEventListener('submit',e=>{e.preventDefault();applyRows();});
+  $('example').addEventListener('change',() => {
+    const vals=examples[$('example').value];
+    if (vals) {drawRows(vals);applyRows();}
+    else if($('rows').firstElementChild) $('rows').firstElementChild.querySelector('input').focus();
+  });
+  $('jump').addEventListener('change',()=>go(Number($('jump').value),false));
+  const next=()=>go(current===steps.length-1?0:current+1);
+  $('prev').addEventListener('click',()=>go(current-1,false));
+  $('next').addEventListener('click',next);
+  $('replay').addEventListener('click',()=>{
+    if(raf) {cancelAnimationFrame(raf);raf=0;silentPause=true;replayLabel();}
+    else animate(silentPause?phase:0);
+  });
+  $('face-view').addEventListener('click',()=>scene.faceProjection());
+  $('turn-left').addEventListener('click',()=>scene.rotate(-15,0));
+  $('turn-right').addEventListener('click',()=>scene.rotate(15,0));
+  $('reset-view').addEventListener('click',()=>scene.reset());
+  $('zoom-in').addEventListener('click',()=>scene.zoom(1.2));
+  $('zoom-out').addEventListener('click',()=>scene.zoom(1/1.2));
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||e.target.closest('input,select,textarea,summary,#scene')) return;
+    if(e.key==='ArrowRight'){e.preventDefault();next();}
+    if(e.key==='ArrowLeft'){e.preventDefault();go(current-1,false);}
+  });
+  drawRows(examples.discussion);
+  applyRows();
+})();
+</script>
+</body>
+</html>
