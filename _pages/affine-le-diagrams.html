@@ -79,6 +79,12 @@ h2 { font-size: 1.65rem; letter-spacing: -.035em; }
 .metrics i { font-family: var(--serif); }
 .metrics dd { font: 1.55rem/1.15 var(--serif); margin: 4px 0 0; font-variant-numeric: lining-nums; }
 .boundary-word > div { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 7px; }
+.subword { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; }
+.subword summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+.subword p { margin-top: 8px; font-size: .85rem; color: var(--muted); }
+.gallery-word { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 3px; }
+.gallery-word > * { padding: 2px 5px; font: italic 1rem var(--serif); border-radius: 3px; background: #f0f2ee; }
+.gallery-word strong { font-weight: 700; color: white; background: var(--forest); }
 .letter { background: #f0f2ee; color: #47574d; font: .78rem/1.4 var(--mono); padding: 2px 5px; border-radius: 3px; }
 .letter.up { background: #e0eee7; color: #2f6357; }
 .figure { overflow: hidden; }
@@ -213,7 +219,7 @@ a { color: #246c63; text-underline-offset: 2px; }
           <path d="M29 40v-2a5 5 0 0 1 5-5h8" stroke="#eab477"/>
         </g>
       </svg>
-      <div><h1>Affine Le diagrams</h1><p class="subtitle">Explore a periodic filling, its bridges, boundary trips, and quiver.</p></div>
+      <div><h1>Affine Le diagrams</h1><p class="subtitle">Explore the anti-distinguished filling from the leftmost reduced subexpression.</p></div>
     </div>
     <div class="mast-actions">
       <button class="quiet" id="guide-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5c4-1 6-.6 9 1.5C15 4.4 17 4 21 5v13c-4-1-6-.6-9 1.5C9 17.4 7 17 3 18zM12 6.5v13"/></svg>Reading guide</button>
@@ -244,6 +250,7 @@ a { color: #246c63; text-underline-offset: 2px; }
           <option value="custom" hidden>Custom input</option>
           <option value="snider-a">Snider · first chart</option>
           <option value="snider-b">Snider · second chart</option>
+          <option value="leftmost">Leftmost crossing · Gr(2, 4)</option>
           <option value="source-yes">Source necklace · weakly separated</option>
           <option value="separation">Source necklace · alternating labels</option>
           <option value="neither">Snider · source obstruction</option>
@@ -272,6 +279,12 @@ a { color: #246c63; text-underline-offset: 2px; }
         <div><dt>Elbows</dt><dd id="data-e"></dd></div>
       </dl>
       <div class="boundary-word"><span>Boundary path</span><div id="word" aria-label="Boundary path"></div></div>
+      <details class="subword" id="subword-details" hidden>
+        <summary>Leftmost subexpression</summary>
+        <p>Read north to south. Bold letters mark crossings. Omitted letters give bridges.</p>
+        <div class="gallery-word" id="gallery-word"></div>
+        <p id="selected-positions"></p>
+      </details>
     </section>
   </aside>
 
@@ -349,16 +362,17 @@ a { color: #246c63; text-underline-offset: 2px; }
 <dialog id="guide" aria-labelledby="guide-title"><div class="guide-head"><h2 id="guide-title">Reading the diagram</h2><button id="guide-close" class="close" aria-label="Close guide">×</button></div>
   <h3>Build the strip</h3><p>The window gives the integer values of <i>f</i> on 1 through <i>n</i>. Its mean displacement is the rank <i>k</i>. The set <i>I</i> chooses the <i>k</i> up-steps. The other steps go right. A translated copy of this path forms the northern boundary.</p>
   <h3>Check the source necklace</h3><p>At cut <i>a</i>, take all integers <i>j</i> with <i>j</i> &lt; <i>a</i> ≤ <i>f</i>(<i>j</i>). Their entry labels <i>j</i>, reduced to 1 through <i>n</i>, form the source term <i>J</i><sub><i>a</i></sub>. Weak separation fails for a term <i>J</i> when four cyclically ordered labels alternate between <i>I</i> ∖ <i>J</i> and <i>J</i> ∖ <i>I</i>. Expand the result to see the witnesses or use a source term as your index set. <a href="https://arxiv.org/html/2607.15672v1#S2.SS2" target="_blank" rel="noopener">Necklace conventions</a></p>
-  <h3>Read the Le filling</h3><p>A dot marks each elbow (+). A crossing (0) leaves its square empty. In one period there are <i>k</i>(<i>n</i> − <i>k</i>) squares. The strands must realize <i>f</i>. Reading from the northern boundary, once two lifted strands cross, they cannot meet at a later elbow in this reduced distinguished filling.</p>
-  <h3>Expand the dots into bridges</h3><p>At each dot, the west and south arms meet at a black vertex. The north and east arms meet at a white vertex. A short edge joins the two vertices. In an empty square the two strands pass straight across each other independently. Each bridge gives one quiver vertex with the same tile number. <a href="https://arxiv.org/pdf/2210.04778#page=12" target="_blank" rel="noopener">GLSBS bridge convention, §3.2</a></p>
+  <h3>Read the anti-distinguished filling</h3><p>Read the strip word from north to south and take the leftmost reduced subexpression for the prescribed trips. Entering strands carry their lifted southern destinations. In each tile, cross if the west strand’s destination exceeds the north strand’s destination. Otherwise put a dot there for an elbow. The displayed crossings are empty squares.</p>
+  <p>To check the anti-distinguished condition, follow two lifted strands from the southern boundary. If they have crossed an odd number of times, they must cross again before they can meet at an elbow. In this reduced filling each pair crosses at most once. <a href="https://arxiv.org/html/2607.15672v1#S4" target="_blank" rel="noopener">Martinez, §4</a></p>
+  <h3>Expand the dots into bridges</h3><p>Place a bridge at each omitted letter. In the strip drawing the black endpoint lies on the west–south strand and the white endpoint on the north–east strand. These colors record the cyclic order of the incident edges after reflecting gallery time to read the strip from north to south. A crossing carries two independent through-strands. <a href="https://arxiv.org/html/2210.04778v3#S3.SS3" target="_blank" rel="noopener">GLSBS ribbon convention, §3.3</a></p>
   <h3>Follow a trip</h3><p>A strand enters at northern label <i>i</i> and leaves at southern label <i>f</i>(<i>i</i>). Translating by one period adds <i>n</i> to both labels. Select a trip to see its full lift, then step through its tiles. An empty affine patch has no filling.</p>
-  <h3>Read the quiver</h3><p>Each elbow carries one quiver vertex. Its number is the tile’s position in the sweep from the northern to the southern boundary, counting both crossings and elbows. The applet computes the positive chronological film quiver for this rightmost subexpression. A vertex is mutable when its film closes on the way back to the northern boundary. An open film gives a frozen vertex.</p>
+  <h3>Read the quiver</h3><p>Number all tiles in north-to-south word order. Each omitted letter gives a bridge and a quiver vertex with that tile number. For a strip word <i>i</i>₁ ⋯ <i>i</i>ₘ, the film construction uses the reversed gallery with every letter barred. Follow a film toward the southern boundary. A film that closes gives a mutable vertex, and a film still open there gives a frozen vertex. <a href="https://arxiv.org/html/2506.10382v2#S5.SS3" target="_blank" rel="noopener">Bao–Ye seed convention</a></p>
   <p>Arrows record signed film intersections and have at least one mutable endpoint. An arrow’s weight counts its multiplicity. When you select an elbow, a period offset on a neighbor tells you which translated copy meets it. Turn off <b>Adjacent periods</b> to see the quotient in one period, or turn off <b>Frozen vertices</b> to see the principal quiver.</p>
   <p class="refs">Strip and distinguished-subword conventions follow <a href="https://arxiv.org/html/2607.15672v1#S3" target="_blank" rel="noopener">Martinez, §3</a>. The two-chart example is from <a href="https://arxiv.org/pdf/1011.3705" target="_blank" rel="noopener">Snider, Fig. 4.8</a>.</p>
 </dialog>
 <p id="status" class="sr" role="status"></p>
 <script>
-/* The periodic strip and northern distinguished convention follow Martinez,
+/* The periodic strip and southern anti-distinguished convention follow Martinez,
  * The Combinatorics of Affine Deodhar Diagrams, §§1 and 3 (arXiv:2607.15672).
  * Coordinates are Cartesian. A tile is indexed by its lower-left corner.
  */
@@ -533,7 +547,7 @@ a { color: #246c63; text-underline-offset: 2px; }
   }
 
   function construct(windowInput, indexInput) {
-    const { n, k, width, window, indexSet, inverse, upSteps } = validatePair(windowInput, indexInput);
+    const { n, k, width, window, indexSet, upSteps } = validatePair(windowInput, indexInput);
     const steps = [];
     const cells = [];
     let x = 0;
@@ -551,7 +565,7 @@ a { color: #246c63; text-underline-offset: 2px; }
     const model = { n, k, width, window, indexSet, steps, cells, crossings: 0, elbows: 0 };
     if (cells.length === 0) return model;
 
-    // Store an edge and its source label in the same representative period.
+    // Store an edge and its destination label in the same representative period.
     // Translating the edge by (width,k) translates its label by n.
     const labels = new Map();
     function key(kind, x, y, sheet) {
@@ -565,35 +579,37 @@ a { color: #246c63; text-underline-offset: 2px; }
       const sheet = Math.floor(x / width);
       return labels.get(key(kind, x, y, sheet)) + sheet * n;
     }
-    for (const step of steps) setEdge(step.kind, step.x, step.y, inverse[step.label - 1]);
+    for (const step of steps) setEdge(step.kind, step.x, step.y + k, window[step.label - 1]);
 
     // k*x-width*y increases strictly along both permitted travel directions
-    // (east and south), including across the periodic seam. Reverse it to
-    // scan from the southern boundary. Greedily undo each available descent
-    // to select the rightmost reduced subword for f.
+    // (east and south), including across the periodic seam. At the northern
+    // frontier, take each available descent of the destination labels. This
+    // selects the leftmost reduced subword in north-to-south reading order.
     function depth(cell) {
       return k * cell.x - width * cell.y;
     }
-    for (const cell of [...cells].sort((a, b) => depth(b) - depth(a))) {
+    for (const cell of [...cells].sort((a, b) => depth(a) - depth(b) || a.x - b.x)) {
       const { x, y } = cell;
-      const south = edge("R", x, y);
-      const east = edge("U", x + 1, y);
-      if (!Number.isFinite(south) || !Number.isFinite(east)) {
+      const west = edge("U", x, y);
+      const north = edge("R", x, y + 1);
+      if (!Number.isFinite(west) || !Number.isFinite(north)) {
         throw new Error("A strand label is missing from the strip.");
       }
-      if (south > east) {
+      cell.westDestination = west;
+      cell.northDestination = north;
+      if (west > north) {
         cell.kind = "cross";
         model.crossings++;
-        setEdge("R", x, y + 1, south);
-        setEdge("U", x, y, east);
+        setEdge("R", x, y, north);
+        setEdge("U", x + 1, y, west);
       } else {
         model.elbows++;
-        setEdge("R", x, y + 1, east);
-        setEdge("U", x, y, south);
+        setEdge("R", x, y, west);
+        setEdge("U", x + 1, y, north);
       }
     }
     for (const step of steps) {
-      if (edge(step.kind, step.x, step.y + k) !== step.label) {
+      if (edge(step.kind, step.x, step.y) !== step.label) {
         invalid("indexSet", "This index set is outside the positroid of f. The affine patch is empty, so this pair has no diagram.");
       }
     }
@@ -814,9 +830,10 @@ a { color: #246c63; text-underline-offset: 2px; }
 
 </script>
 <script>
-/* Positive chronological type-A film quiver, as in the project's
- * richardson-seeds-and-affine-plabic-graphs.tex, section "Affine type A".
- * Uses the same lifted defects and local half-arrows as output/affine-quiver.html.
+/* Bao–Ye leftmost seed on the north-to-south word Q. The chronological
+ * gallery D(Q) has the barred letters in reverse order. We compute in the
+ * active column projection, in paper order, as in the forward film of
+ * output/21121-leftmost.html and affine-film-quiver-comparison.tex.
  */
 (() => {
   "use strict";
@@ -879,27 +896,25 @@ a { color: #246c63; text-underline-offset: 2px; }
     return [...model.cells].sort((a, b) => depth(a) - depth(b) || a.x - b.x);
   }
 
+  // The frontier initially starts at (0,k); a tile compares slots h,h+1.
+  const level = (model, cell) => cell.x + cell.y + 1 - model.k;
+  const generatorIndex = (model, cell) => mod(level(model, cell), model.n);
+
   function compute(model) {
     const { n, k } = model;
     const gallery = orderedCells(model);
-    // At (x,y) the frontier replaces its U,R edges by R,U. The first
-    // frontier slot has lifted index x+y+1-k measured from (0,k).
-    const level = cell => cell.x + cell.y + 1 - k;
-    const word = gallery.map(cell => mod(level(cell) - 1, n) + 1);
+    // The numerical film API encodes s_0 by n; generatorIndex returns 0.
+    const word = gallery.map(cell => generatorIndex(model, cell) || n);
     const vertices = [];
     const arrows = [];
     const liftArrows = [];
     const answer = { vertices, arrows, liftArrows, word };
     if (!gallery.length) return answer;
 
-    // At the southern boundary, slot h carries the northern label
-    // f^{-1}(h+k). Thus the gallery's right-action target is
-    // (Lambda^{-k} f)^{-1}. The positive film sign uses this gallery order.
-    const inverse = Array(n);
-    model.window.forEach((value, j) => {
-      inverse[mod(value - 1, n)] = j + 1 - n * Math.floor((value - 1) / n);
-    });
-    const baseline = Array.from({ length: n }, (_, j) => at(inverse, j + k + 1));
+    // At the northern boundary, column h carries its final height f(h)−k.
+    // This is the inverse residual in D(Q)'s blue projection. Sorting it
+    // at the earliest available descent consumes the paper target from the left.
+    const baseline = model.window.map(image => image - k);
 
     const rowFilms = Array.from({ length: n }, () => new Set());
     const faceFilms = Array.from({ length: n }, () => new Map());
@@ -944,12 +959,12 @@ a { color: #246c63; text-underline-offset: 2px; }
       }
     }
 
-    for (let p = gallery.length - 1; p >= 0; p--) {
-      const cell = gallery[p], h = level(cell), i = mod(h - 1, n);
+    for (let p = 0; p < gallery.length; p++) {
+      const cell = gallery[p], h = level(model, cell), i = mod(h - 1, n);
       const a = at(baseline, h), b = at(baseline, h + 1);
       const solid = cell.kind === "elbow";
-      if (solid !== (a < b)) throw Error("The Le filling and the distinguished gallery disagree.");
-      const right = solid ? face(h) : [];
+      if (solid !== (a < b)) throw Error("The Le filling and the leftmost subexpression disagree.");
+      const left = solid ? face(h) : [];
       const side = solid ? [...face(h - 1), ...face(h + 1)] : [];
       const touched = new Set([...rowFilms[mod(h, n)], ...rowFilms[mod(h + 1, n)]]);
       for (const film of touched) {
@@ -971,13 +986,14 @@ a { color: #246c63; text-underline-offset: 2px; }
       indexFilm(film);
       live.add(id);
       vertices.push({ id, x: cell.x, y: cell.y, color: word[p], frozen: false });
-      const left = face(h);
+      // L and R are in paper order. Reversing chronological time interchanges
+      // the central faces, which offsets the minus sign of the barred gallery.
+      const right = face(h);
       wedge(right, left, 2);
       wedge(left, side, 1);
       wedge(side, right, 1);
     }
-    if (baseline.some((image, i) => image !== i + 1)) throw Error("The initial frontier is inconsistent.");
-    vertices.reverse();
+    if (baseline.some((image, i) => image !== i + 1)) throw Error("The southern frontier is inconsistent.");
     for (const vertex of vertices) vertex.frozen = live.has(vertex.id);
     const quotient = new Map();
     for (const { from, to, shift, value } of halves.values()) {
@@ -1003,7 +1019,7 @@ a { color: #246c63; text-underline-offset: 2px; }
     return answer;
   }
 
-  globalThis.AffineLeQuiver = { compute, orderedCells };
+  globalThis.AffineLeQuiver = { compute, orderedCells, generatorIndex };
   if (typeof module !== "undefined" && module.exports) module.exports = globalThis.AffineLeQuiver;
 })();
 
@@ -1048,10 +1064,11 @@ a { color: #246c63; text-underline-offset: 2px; }
     };
   }
 
-  function drawDot(parent, x, y, period, id) {
+  function drawDot(parent, x, y, period, id, slots) {
     const action = `Show bridge ${id}`;
     const dot = element(parent, "circle", {
       ...cellAction(x, y, period, "dot", id, action),
+      "data-chronological-slot": slots + 1 - id,
       cx: x + 0.5, cy: -y - 0.5, r: 0.107, fill: "#203c32",
       stroke: "transparent", "stroke-width": 0.22, "pointer-events": "all",
       opacity: period === 0 ? 1 : 0.32
@@ -1065,11 +1082,14 @@ a { color: #246c63; text-underline-offset: 2px; }
     const action = `Inspect quiver vertex ${id}`;
     const attrs = elbow ? cellAction(x, y, period, "bridge", id, action) :
       { "data-crossing": id, "data-x": x, "data-y": y, "data-period": period };
-    const g = element(parent, "g", { ...attrs, opacity: period === 0 ? 1 : 0.36 });
+    const g = element(parent, "g", {
+      ...attrs, "data-chronological-slot":model.cells.length + 1 - id,
+      opacity: period === 0 ? 1 : 0.36
+    });
     if (elbow) element(g, "title", {}, `Bridge ${id} · ${action}`);
     const wire = "#476055";
-    // North and west are the incoming ports. The gap at a crossing keeps the
-    // two uninterrupted paths distinguishable in this projection.
+    // At a selected descent, W carries the larger destination. Its passive
+    // row lies in front in the blue (time,column) projection.
     for (const enter of ["N", "W"]) {
       const { s } = visits.find(visit => visit.s.enter === enter);
       if (!elbow && enter === "W") {
@@ -1081,8 +1101,10 @@ a { color: #246c63; text-underline-offset: 2px; }
     }
     if (!elbow) return;
 
-    // At t=1/2 on the two quadratic elbows the coordinates are 3/8 and
-    // 5/8. In the positive gallery W–S occupies the lower active slot.
+    // On the barred gallery D(Q), the lower column is native white, the
+    // higher column native black. Reversing chronological time to display
+    // north-to-south paper order reverses the planar half-edge rotations.
+    // The displayed ribbon colors swap to preserve those rotations (§3.3).
     const black = p(x+0.375,y+0.375), white = p(x+0.625,y+0.625);
     const connector = `M${black}L${white}`;
     if (selected) {
@@ -1091,7 +1113,8 @@ a { color: #246c63; text-underline-offset: 2px; }
     }
     path(g,connector,"#232d28",0.057,{"data-bridge-edge":id});
     const endpoint = (at, shade) => element(g,"circle",{
-      "data-endpoint":shade, cx:x+at, cy:-y-at, r:0.079,
+      "data-endpoint":shade, "data-native-endpoint":shade === "black" ? "white" : "black",
+      cx:x+at, cy:-y-at, r:0.079,
       fill:shade === "black" ? "#202923" : "#fff", stroke:"#202923", "stroke-width":0.035
     });
     endpoint(0.375,"black");
@@ -1292,8 +1315,8 @@ a { color: #246c63; text-underline-offset: 2px; }
     element(svg, "title", {}, `${name} for [${model.window.join(", ")}]`);
     const descriptions = {
       quiver:"Frozen vertices are outlined squares. Mutable vertices are filled circles. Numbers on arrows give their multiplicities.",
-      filling:"Each dot marks an elbow. Cells for crossings are empty.",
-      bridges:"Each elbow has a bridge from the black west–south wire to the white north–east wire. Straight wires pass through ordinary crossings.",
+      filling:"The north-to-south word uses its leftmost reduced subexpression. Each dot marks an elbow. Cells for selected crossings are empty.",
+      bridges:"Bridge numbers follow north-to-south word order. Reflecting the chronological gallery displays the lower-column endpoint in black on the west–south wire and the higher-column endpoint in white on the north–east wire.",
       trips:"Northern starts are filled circles and southern exits are outlined circles."
     };
     element(svg,"desc",{},`Rank ${k}, period ${n}, up-steps ${model.indexSet.join(", ")}. ${descriptions[opts.mode]}`);
@@ -1366,7 +1389,7 @@ a { color: #246c63; text-underline-offset: 2px; }
           stroke:isStep ? "#ad8531" : "#8fae9d", "stroke-width":isStep ? 0.045 : 0.018,
           opacity:isStep || !ghost ? 1 : 0.36 });
         if (filling) {
-          if (c.kind === "elbow") drawDot(symbolLayer,x,y,q,slotIds.get(c));
+          if (c.kind === "elbow") drawDot(symbolLayer,x,y,q,slotIds.get(c),model.cells.length);
           continue;
         }
         if (quiverMode) {
@@ -1466,6 +1489,7 @@ a { color: #246c63; text-underline-offset: 2px; }
   const samples = {
     "snider-a": [[5, 4, 6, 8, 7, 9, 10], [1, 2, 4]],
     "snider-b": [[5, 4, 6, 8, 7, 9, 10], [4, 6, 7]],
+    leftmost: [[3, 5, 4, 6], [1, 2]],
     "source-yes": [[2, 5, 4, 7], [2, 4]],
     separation: [[2, 5, 4, 7], [1, 3]],
     neither: [[5, 4, 6, 8, 7, 9, 10], [2, 3, 7]],
@@ -1476,6 +1500,7 @@ a { color: #246c63; text-underline-offset: 2px; }
   };
   let model = null;
   let trips = [];
+  let gallery = [];
   const views = {
     filling: { button: "tile-mode", title: "Affine Le filling" },
     bridges: { button: "bridge-mode", title: "Bridge gadgets" },
@@ -1570,9 +1595,15 @@ a { color: #246c63; text-underline-offset: 2px; }
       $("bridge-picker").hidden = !model.elbows;
       $("bridge-pick").value = selectedBridge == null ? "" : String(selectedBridge);
       $("bridge-vertex").disabled = selectedBridge == null;
-      $("bridge-hint").textContent = model.elbows
-        ? "Each dot opens into one black–white bridge. Click a bridge to see its quiver vertex."
-        : "This filling has no dots, so it has no bridges.";
+      const cell = selectedBridge == null ? null : gallery[selectedBridge - 1];
+      if (cell) {
+        $("bridge-hint").textContent = "In the base period, tile " + selectedBridge + " has destinations " +
+          cell.westDestination + " (west) < " + cell.northDestination + " (north), so the leftmost scan skips this letter.";
+      } else {
+        $("bridge-hint").textContent = model.elbows
+          ? "Each omitted letter gives one black–white bridge. Click a bridge to see its quiver vertex."
+          : "This filling has no dots, so it has no bridges.";
+      }
     }
     const swatch = (symbol, label) =>
       '<span class="legend-item"><svg viewBox="0 0 22 18" aria-hidden="true">' + symbol + '</svg>' + label + '</span>';
@@ -1733,6 +1764,10 @@ a { color: #246c63; text-underline-offset: 2px; }
       wordFragment.append(tag);
     }
     $("word").replaceChildren(wordFragment);
+    $("subword-details").hidden = false;
+    $("gallery-word").replaceChildren();
+    $("selected-positions").textContent = "";
+    if ($("subword-details").open) showSubword();
     const buttons = document.createDocumentFragment();
     for (const trip of trips) {
       const button = document.createElement("button");
@@ -1747,6 +1782,28 @@ a { color: #246c63; text-underline-offset: 2px; }
       buttons.append(button);
     }
     $("trip-list").replaceChildren(buttons);
+  }
+
+  function showSubword() {
+    if (!model || !$("subword-details").open || $("selected-positions").textContent) return;
+    const word = document.createDocumentFragment();
+    const positions = [];
+    for (const [i, cell] of gallery.entries()) {
+      const chosen = cell.kind === "cross";
+      const generator = AffineLeQuiver.generatorIndex(model, cell);
+      const letter = document.createElement(chosen ? "strong" : "span");
+      const sub = document.createElement("sub");
+      sub.textContent = generator;
+      letter.append("s", sub);
+      letter.title = "Tile " + (i + 1) + (chosen ? " · selected crossing" : " · omitted bridge");
+      letter.title += " · west " + cell.westDestination + (chosen ? " > " : " < ") + cell.northDestination + " north";
+      word.append(letter);
+      if (chosen) positions.push(i + 1);
+    }
+    $("gallery-word").replaceChildren(word);
+    $("selected-positions").textContent = positions.length
+      ? (positions.length === 1 ? "Selected position " : "Selected positions ") + positions.join(", ") + "."
+      : "No selected positions. The subexpression is the identity.";
   }
 
   function clearError() {
@@ -1766,6 +1823,7 @@ a { color: #246c63; text-underline-offset: 2px; }
     $("trips-panel").hidden = true;
     $("bridge-tools").hidden = true;
     trips = [];
+    gallery = [];
     selected = null;
     $("error").hidden = false;
     $("error").textContent = error.message;
@@ -1784,6 +1842,7 @@ a { color: #246c63; text-underline-offset: 2px; }
     $("legend").replaceChildren();
     $("word").replaceChildren();
     $("word").setAttribute("aria-label", "No boundary path");
+    $("subword-details").hidden = true;
     $("grassmannian").textContent = "";
     for (const key of ["n", "k", "x", "e"]) $("data-" + key).textContent = "—";
     $("trip-detail").hidden = true;
@@ -1811,7 +1870,8 @@ a { color: #246c63; text-underline-offset: 2px; }
       selectedBridge = null;
       const bridgeOptions = document.createDocumentFragment();
       bridgeOptions.append(new Option("All bridges", ""));
-      AffineLeQuiver.orderedCells(model).forEach((cell, i) => {
+      gallery = AffineLeQuiver.orderedCells(model);
+      gallery.forEach((cell, i) => {
         if (cell.kind === "elbow") bridgeOptions.append(new Option("Bridge " + (i + 1), i + 1));
       });
       $("bridge-pick").replaceChildren(bridgeOptions);
@@ -1825,7 +1885,9 @@ a { color: #246c63; text-underline-offset: 2px; }
         const [f, I] = samples[key];
         return f.join() === model.window.join() && I.join() === model.indexSet.join();
       }) || "custom";
-      report("Constructed a diagram with " + model.crossings + " crossings, " + model.elbows + " elbows, and " + model.n + " trips.");
+      const counts = [[model.crossings, "crossing"], [model.elbows, "elbow"], [model.n, "trip"]]
+        .map(([count, name]) => count + " " + name + (count === 1 ? "" : "s"));
+      report("Constructed a diagram with " + counts[0] + ", " + counts[1] + ", and " + counts[2] + ".");
     } catch (error) {
       if (!error.field) console.error(error);
       showError(error);
@@ -1941,6 +2003,7 @@ a { color: #246c63; text-underline-offset: 2px; }
   $("example-n").addEventListener("input", () => { $("example-k").max = $("example-n").value || 64; });
   $("change-chart").addEventListener("click", changeChart);
   $("source-details").addEventListener("toggle", fillTermList);
+  $("subword-details").addEventListener("toggle", showSubword);
   $("source-terms").addEventListener("click", event => {
     const item = event.target.closest("button[data-term]");
     if (!item || !analysis) return;
@@ -2008,7 +2071,8 @@ a { color: #246c63; text-underline-offset: 2px; }
     if (event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom) $("guide").close();
   } });
   $("save").addEventListener("click", exportSvg);
-  loadExample("snider-a");
+  const startExample = new URLSearchParams(location.search).get("start");
+  loadExample(Object.hasOwn(samples, startExample) ? startExample : "snider-a");
 })();
 
 </script>
