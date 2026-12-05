@@ -1,0 +1,998 @@
+---
+layout: none
+title: "Affine Le diagrams"
+permalink: /affine-le-diagrams/
+sitemap: false
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#214d48">
+  <meta name="description" content="Construct the reduced distinguished filling of an affine strip and trace its lifted boundary trips.">
+  <title>Affine Le diagrams</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #182f30;
+  --muted: #506564;
+  --line: #d4ded8;
+  --forest: #214d48;
+  --mint: #e8f2eb;
+  --serif: "STIX Two Text", "Baskerville", Georgia, serif;
+  --sans: "DM Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: #f5f7f4; color: var(--ink); font: 16px/1.45 var(--sans); }
+button, input, select { font: inherit; color: inherit }
+button, select { cursor: pointer }
+button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; font-weight: 570; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, .stage:focus-visible { outline: 3px solid #487bba; outline-offset: 3px }
+button:disabled { cursor: default; opacity: .42; }
+h1,h2,h3,p { margin: 0; }
+h1,h2,h3 { font-family: var(--serif); font-weight: 500; line-height: 1.1; }
+h1 { font-size: clamp(2.1rem,3.3vw,3rem); letter-spacing: -.047em; }
+h2 { font-size: 1.65rem; letter-spacing: -.035em; }
+.mast { background: #fcfdf9; border-top: 4px solid var(--forest); border-bottom: 1px solid var(--line); }
+.mast-inner, .workspace { width: min(1530px,100%); margin: 0 auto; }
+.mast-inner { min-height: 112px; padding: 20px clamp(20px,3.25vw,52px); display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.identity, .mast-actions, .data-head, .figure-head, .figure-foot, .trips-head, .trip-detail, .playback, .display-options, .legend, .legend-item, .guide-head { display: flex; align-items: center; }
+.identity { gap: 15px; }
+.mark { width: 50px; height: 50px; flex: none; }
+.subtitle { color: var(--muted); margin-top: 5px; font-size: .98rem; }
+.mast-actions { gap: 14px; }
+.mast-actions button { padding: 9px 13px; white-space: nowrap; font-size: .9rem; border-radius: 7px; }
+.mast-actions svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; }
+.secondary { background: #fff; border: 1px solid #b9c9c1; }
+.quiet { background: none; border: 1px solid transparent; }
+.quiet:hover,.secondary:hover { background: #eef3ed; }
+.workspace { display: grid; grid-template-columns: minmax(252px, 296px) minmax(0, 1fr); gap: 22px; padding: 27px clamp(20px,3.25vw,52px) 36px; align-items: start; }
+.sidebar, .work-area { min-width: 0; display: grid; gap: 19px; }
+.card { background: white; border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 2px 4px #203c3606; min-width: 0; }
+.config, .data { padding: 22px; }
+.config h2 { margin-bottom: 21px; }
+.config label,.examples label { display: block; font-weight: 600; font-size: .91rem; margin-bottom: 7px; }
+.math-input { display: flex; align-items: stretch; border: 1px solid #b8c8c1; border-radius: 7px; background: #fcfdfa; }
+.math-input:focus-within { border-color: #43756b; box-shadow: 0 0 0 2px #c5dfd4; }
+.math-input:has(input[aria-invalid="true"]) { border-color: #ad4134; }
+.math-input span { align-self: center; font: italic 1.23rem var(--serif); color: #4a6860; border-right: 1px solid var(--line); padding: 0 9px 0 11px; min-width: 32px; text-align: center; }
+.math-input input { padding: 11px 10px; font: .9rem/1.35 var(--mono); border: 0; background: none; width: 100%; min-width: 0; outline: none; }
+.math-input input:focus-visible { outline: none; }
+.hint, .hints { color: var(--muted); }
+.hint { font-size: .83rem; line-height: 1.4; margin: 7px 0 17px; }
+.primary { color: #fff; background: var(--forest); border: 1px solid var(--forest); border-radius: 7px; min-height: 41px; padding: 8px 16px; width: 100%; font-size: .93rem; }
+.primary:hover { background: #163d38; }
+.examples { margin-top: 21px; padding-top: 17px; border-top: 1px solid var(--line); }
+.examples select { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 15 15'%3E%3Cpath d='m3.7 5.7 3.8 3.8 3.8-3.8' fill='none' stroke='%23435d55' stroke-width='1.6'/%3E%3C/svg%3E") calc(100% - 11px) 50% no-repeat; width: 100%; border: 1px solid #c4d2c9; padding: 9px 29px 9px 11px; border-radius: 7px; font-size: .9rem; }
+.error { font-size: .9rem; color: #88392f; padding: 9px 11px; margin: 0 0 13px; border-left: 3px solid #b55547; background: #fcf1ed; }
+.data-head, .figure-head, .figure-foot, .trips-head, .trip-detail, .guide-head { justify-content: space-between; gap: 12px; }
+.data-head h2 { font-size: 1.42rem; }
+.grassmannian { padding: 3px 8px; color: var(--forest); background: #eef4ee; border-radius: 4px; font: italic .95rem/1.25 var(--serif); white-space: nowrap; }
+.metrics { margin: 15px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid #dce4dd; border-radius: 7px; background: #fbfcfa; }
+.metrics div { padding: 9px 12px 7px; }
+.metrics div:nth-child(odd) { border-right: 1px solid #dce4dd; }
+.metrics div:nth-child(-n+2) { border-bottom: 1px solid #dce4dd; }
+.metrics dt, .boundary-word > span { font-size: .85rem; color: var(--muted); }
+.metrics i { font-family: var(--serif); }
+.metrics dd { font: 1.55rem/1.15 var(--serif); margin: 4px 0 0; font-variant-numeric: lining-nums; }
+.boundary-word > div { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 7px; }
+.letter { background: #f0f2ee; color: #47574d; font: .78rem/1.4 var(--mono); padding: 2px 5px; border-radius: 3px; }
+.letter.up { background: #e0eee7; color: #2f6357; }
+.figure { overflow: hidden; }
+.figure-head { min-height: 69px; padding: 14px 22px; }
+.tabs { display: flex; border: 1px solid #d5e0d7; padding: 3px; background: #f2f5f0; border-radius: 7px; }
+.tabs button { font-size: .88rem; padding: 4px 14px; background: transparent; border: 1px solid transparent; color: var(--muted); border-radius: 4px; }
+.tabs button[aria-pressed="true"] { background: #fff; color: var(--forest); border-color: #c7d6cb; box-shadow: 0 1px 2px #24423810; }
+.stage-wrap { position: relative; background-color: #f5f8f3; background-image: radial-gradient(#bbccc275 .8px, transparent .9px); background-size: 14px 14px; border-block: 1px solid #d4e0d5; }
+.stage { width: 100%; height: clamp(310px, 43vh, 545px); overflow: auto; overscroll-behavior: contain; scrollbar-color: #c7d3cb transparent; }
+.stage svg { display: block; height: 100%; width: 100%; }
+#strip [data-trip] { cursor: pointer; }
+.zoom { display: flex; position: absolute; bottom: 12px; right: 13px; background: #fff; border: 1px solid #c7d5c9; border-radius: 6px; box-shadow: 0 1px 4px #23422f0b; }
+.zoom button { padding: 0; width: 31px; height: 28px; background: none; border: 0; font-size: 1rem; }
+.zoom button:hover:enabled,.step:hover:enabled { background: #edf4ed; }
+#fit { width: 33px; font-size: .76rem; border-inline: 1px solid #e0e6e0; }
+.figure-foot { padding: 13px 20px; min-height: 51px; flex-wrap: wrap; }
+.legend, .display-options { gap: 14px; flex-wrap: wrap; }
+.legend-item, .display-options label { color: var(--muted); font-size: .82rem; gap: 5px; }
+.legend-item svg { width: 21px; height: 18px; flex: none; }
+.display-options label { display: inline-flex; align-items: center; cursor: pointer; }
+.display-options input { accent-color: var(--forest); width: 15px; height: 15px; margin: 0; }
+.trip-panel { padding: 19px 22px 21px; }
+.trips-head h2 { font-size: 1.52rem; }
+.all { border: 1px solid #c6d5cb; border-radius: 20px; font-size: .82rem; padding: 4px 11px; color: var(--forest); background: white; }
+.all[aria-pressed="true"] { background: #eaf2ea; border-color: #cadbce; }
+.hints { font-size: .91rem; margin: 5px 0 13px; }
+.trip-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.trip-chip { font: 500 .92rem/1.4 var(--mono); border: 1px solid #ccd7cf; border-radius: 6px; background: #fff; padding: 6px 10px; gap: 7px; }
+.trip-chip .swatch { display: block; width: 4px; border-radius: 2px; height: 13px; background: var(--trip); }
+.trip-chip .mapsto { color: #63756d; font-family: var(--serif); }
+.trip-chip:hover,.trip-chip[aria-pressed="true"] { border-color: var(--trip); background: #f3f7f2; box-shadow: inset 0 0 0 .5px var(--trip); }
+.trip-detail { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; align-items: flex-start; flex-wrap: wrap; }
+.inspection { display: grid; gap: 3px; }
+.inspection strong { font: 600 .98rem/1.4 var(--sans); }
+.inspection span, .playback span { font: .83rem/1.4 var(--sans); color: var(--muted); }
+.playback { gap: 6px; }
+.playback span { margin-right: 2px; }
+.step,.close { border: 1px solid #c6d5cb; background: #fafcf9; border-radius: 5px; width: 28px; height: 28px; font: 1.25rem/1 var(--sans); }
+dialog { max-width: min(520px,calc(100vw - 26px)); border: 1px solid var(--line); padding: 26px; border-radius: 14px; color: var(--ink); box-shadow: 0 14px 90px #163e3433; }
+dialog::backdrop { background: #18392c55; }
+dialog h3 { margin-top: 20px; font-size: 1.22rem; }
+dialog p { margin-top: 6px; font-size: .95rem; color: var(--muted); }
+dialog .refs { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 12px; font-size: .85rem; }
+a { color: #246c63; text-underline-offset: 2px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 1500px) { .workspace { grid-template-columns: 315px minmax(0,1fr); } }
+@media (max-width: 950px) { .workspace { grid-template-columns: minmax(238px,27%) minmax(0,1fr); gap: 14px; padding-inline: 16px; } .config,.data { padding: 16px; } .mast-inner { padding-inline: 18px; } .figure-head,.trip-panel { padding-inline: 16px; } .figure-foot { padding-inline: 15px; gap: 8px; } }
+@media (max-width: 730px) {
+  .mast-inner { flex-wrap: wrap; min-height: 0; gap: 14px; padding-block: 18px 14px; }
+  .identity { gap: 10px; } .mark { width: 42px; height: 42px; } .subtitle { font-size: .88rem; }
+  .mast-actions { gap: 6px; } .mast-actions button { padding: 6px 9px; }
+  .workspace { display: flex; flex-direction: column; gap: 14px; padding-block: 15px; }
+  .sidebar { display: contents; } .config,.work-area,.data { width: 100%; } .config { order: 0; } .work-area { order: 1; gap: 14px; } .data { order: 2; }
+  .config h2 { margin-bottom: 13px; } .config form { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); column-gap: 12px; }
+  label[for="window"],label[for="indices"] { grid-row: 1; } .math-input { grid-row: 2; } .hint { grid-row: 3; margin-bottom: 12px; }
+  .primary,.error { grid-column: 1/-1; } .examples { display: flex; align-items: center; gap: 10px; padding: 0; margin-top: 13px; border: 0; }
+  .examples label { margin: 0; flex: none; } .examples select { min-width: 0; }
+  .stage { height: 340px; } .figure-head { min-height: 57px; } .metrics { grid-template-columns: repeat(4,1fr); } .metrics div:nth-child(n) { border: 0; } .metrics div + div { border-left: 1px solid var(--line); }
+}
+@media (max-width: 400px) { .workspace { padding-inline: 9px; } .config form { display: block; } .stage { height: 300px; } .figure-head { padding-inline: 12px; } .trip-chip { padding-inline: 8px; } }
+.empty-message { position: absolute; left: 0; right: 0; top: 47%; text-align: center; color: var(--muted); font: 1.18rem var(--serif); }
+
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="mast-inner">
+    <div class="identity">
+      <svg class="mark" viewBox="0 0 52 52" aria-hidden="true">
+        <rect width="52" height="52" rx="12" fill="#214d48"/>
+        <g fill="none" stroke-linecap="round" stroke-width="2.7">
+          <path d="M9 35h7a6 6 0 0 0 6-6v-6a6 6 0 0 1 6-6h14" stroke="#f5f8ec"/>
+          <path d="M9 25h3a6 6 0 0 0 6-6v-7m10 0v11a6 6 0 0 0 6 6h8" stroke="#b5d9ca"/>
+          <path d="M29 40v-2a5 5 0 0 1 5-5h8" stroke="#eab477"/>
+        </g>
+      </svg>
+      <div><h1>Affine Le diagrams</h1><p class="subtitle">Construct a periodic filling and trace its boundary trips.</p></div>
+    </div>
+    <div class="mast-actions">
+      <button class="quiet" id="guide-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5c4-1 6-.6 9 1.5C15 4.4 17 4 21 5v13c-4-1-6-.6-9 1.5C9 17.4 7 17 3 18zM12 6.5v13"/></svg>Reading guide</button>
+      <button class="secondary" id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>Export SVG</button>
+    </div>
+  </div>
+</header>
+
+<main class="workspace">
+  <aside class="sidebar">
+    <section class="card config">
+      <h2>Construction</h2>
+      <form id="construction" novalidate>
+        <label for="window">Bounded affine permutation</label>
+        <div class="math-input"><span aria-hidden="true">f</span><input id="window" name="window" spellcheck="false" autocomplete="off" aria-describedby="window-hint"></div>
+        <p class="hint" id="window-hint">Enter the window [f(1), …, f(n)].</p>
+        <label for="indices">Index set</label>
+        <div class="math-input"><span aria-hidden="true">I</span><input id="indices" name="indexSet" spellcheck="false" autocomplete="off" aria-describedby="index-hint"></div>
+        <p class="hint" id="index-hint">The up-step positions in the boundary path.</p>
+        <p class="error" id="error" role="alert" hidden></p>
+        <button class="primary" type="submit">Construct diagram</button>
+      </form>
+      <div class="examples">
+        <label for="examples">Load an example</label>
+        <select id="examples">
+          <option value="custom" hidden>Custom input</option>
+          <option value="snider-a">Snider · first chart</option>
+          <option value="snider-b">Snider · second chart</option>
+          <option value="martinez">Martinez · Figure 1 input</option>
+          <option value="elbows">Top cell · all elbows</option>
+          <option value="crossings">Coordinate point · all crossings</option>
+        </select>
+      </div>
+    </section>
+    <section class="card data">
+      <div class="data-head"><h2>Diagram data</h2><span class="grassmannian" id="grassmannian"></span></div>
+      <dl class="metrics">
+        <div><dt>Period <i>n</i></dt><dd id="data-n"></dd></div>
+        <div><dt>Rank <i>k</i></dt><dd id="data-k"></dd></div>
+        <div><dt>Crossings</dt><dd id="data-x"></dd></div>
+        <div><dt>Elbows</dt><dd id="data-e"></dd></div>
+      </dl>
+      <div class="boundary-word"><span>Boundary path</span><div id="word" aria-label="Boundary path"></div></div>
+    </section>
+  </aside>
+
+  <div class="work-area">
+    <section class="card figure">
+      <div class="figure-head"><h2>Periodic strip</h2>
+        <div class="tabs" role="group" aria-label="Diagram view">
+          <button id="trip-mode" aria-pressed="true">Trips</button><button id="tile-mode" aria-pressed="false">Le filling</button>
+        </div>
+      </div>
+      <div class="stage-wrap">
+        <div class="stage" id="stage" tabindex="0" aria-label="Interactive periodic strip">
+          <svg id="strip" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Periodic affine Le diagram"></svg>
+        </div>
+        <div class="zoom" aria-label="Diagram zoom">
+          <button id="minus" aria-label="Zoom out" title="Zoom out">−</button>
+          <button id="fit" aria-label="Reset zoom to fit" title="Fit diagram">Fit</button>
+          <button id="plus" aria-label="Zoom in" title="Zoom in">+</button>
+        </div>
+      </div>
+      <div class="figure-foot"><div class="legend" id="legend"></div>
+        <div class="display-options">
+          <label><input id="labels" type="checkbox" checked>Labels</label>
+          <label><input id="periods" type="checkbox" checked>Adjacent periods</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card trip-panel">
+      <div class="trips-head"><h2>Boundary trips</h2><button class="all" id="all" aria-pressed="true">Show all</button></div>
+      <p class="hints">Select a northern starting label to follow its trip to the southern boundary.</p>
+      <div class="trip-list" id="trip-list" role="group" aria-label="Select a boundary trip"></div>
+      <div class="trip-detail" id="trip-detail" hidden>
+        <div class="inspection"><strong id="trip-name"></strong><span id="trip-info"></span></div>
+        <div class="playback">
+          <span id="step-info" aria-live="polite"></span>
+          <button class="step" id="prev" title="Previous tile" aria-label="Previous tile">‹</button>
+          <button class="step" id="next" title="Next tile" aria-label="Next tile">›</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog id="guide" aria-labelledby="guide-title"><div class="guide-head"><h2 id="guide-title">Reading the diagram</h2><button id="guide-close" class="close" aria-label="Close guide">×</button></div>
+  <h3>Build the strip</h3><p>The window gives the integer values of <i>f</i> on 1 through <i>n</i>. Its mean displacement is the rank <i>k</i>. The set <i>I</i> chooses the <i>k</i> up-steps. The other steps go right. A translated copy of this path forms the northern boundary.</p>
+  <h3>Read the filling</h3><p>This applet uses the reduced distinguished filling, read from north to south. In one period there are <i>k</i>(<i>n</i> − <i>k</i>) tiles. A crossing (0) carries two strands straight through. An elbow (+) connects west to south and north to east. Pale tiles show neighboring periods.</p>
+  <h3>Follow a trip</h3><p>A strand enters at northern label <i>i</i> and leaves at southern label <i>f</i>(<i>i</i>). Translating by one period adds <i>n</i> to both labels. Select a trip to see its full lift, then step through its tiles. An empty affine patch has no filling.</p>
+  <p class="refs">Strip and distinguished-subword conventions follow <a href="https://arxiv.org/html/2607.15672v1#S3" target="_blank" rel="noopener">Martinez, §3</a>. The two-chart example is from <a href="https://arxiv.org/pdf/1011.3705" target="_blank" rel="noopener">Snider, Fig. 4.8</a>.</p>
+</dialog>
+<p id="status" class="sr" role="status"></p>
+<script>
+/* The periodic strip and northern distinguished convention follow Martinez,
+ * The Combinatorics of Affine Deodhar Diagrams, §§1 and 3 (arXiv:2607.15672).
+ * Coordinates are Cartesian. A tile is indexed by its lower-left corner.
+ */
+(() => {
+  "use strict";
+
+  function invalid(field, message) {
+    const error = new Error(message);
+    error.field = field;
+    throw error;
+  }
+
+  function parseList(value, field) {
+    const isWindow = field === "window";
+    const title = isWindow ? "window" : "index set";
+    if (Array.isArray(value)) {
+      if (value.some(item => !Number.isSafeInteger(item))) {
+        invalid(field, `Every entry in the ${title} must be an integer.`);
+      }
+      return [...value];
+    }
+    if (typeof value !== "string") invalid(field, `Enter the ${title} as a list of integers.`);
+    let content = value.trim();
+    if (!isWindow && content === "∅") return [];
+    const brackets = { "[": "]", "{": "}", "(": ")" };
+    const closing = brackets[content[0]];
+    if (closing) {
+      if (!content.endsWith(closing)) invalid(field, `Close the ${title} with ${closing}.`);
+      content = content.slice(1, -1).trim();
+    }
+    if (content.length === 0) return [];
+    if (!/^[+-]?\d+(?:(?:\s*,\s*|\s+)[+-]?\d+)*$/.test(content)) {
+      invalid(field, `Separate the integers in the ${title} with commas or spaces.`);
+    }
+    const entries = content.split(/[\s,]+/).map(Number);
+    if (entries.some(item => !Number.isSafeInteger(item))) {
+      invalid(field, `The ${title} contains an integer outside the supported numeric range.`);
+    }
+    return entries;
+  }
+
+  const parseWindow = value => parseList(value, "window");
+  const parseIndexSet = value => parseList(value, "indexSet");
+
+  function construct(windowInput, indexInput) {
+    const window = parseWindow(windowInput);
+    const indexSet = parseIndexSet(indexInput).sort((a, b) => a - b);
+    const n = window.length;
+    if (!n) invalid("window", "Enter at least one value for the affine permutation window.");
+
+    // inverse[r-1] is the actual lifted preimage of the southern label r.
+    const inverse = new Array(n);
+    let displacements = 0;
+    window.forEach((value, offset) => {
+      const i = offset + 1;
+      if (value < i || value > i + n) {
+        invalid("window", `For n = ${n}, f(${i}) must lie between ${i} and ${i+n}. You entered ${value}.`);
+      }
+      const sheet = Math.floor((value - 1) / n);
+      const residue = value - sheet * n;
+      if (inverse[residue - 1] !== undefined) {
+        invalid("window", `The residue ${residue} occurs twice. Each residue modulo ${n} must occur once.`);
+      }
+      inverse[residue - 1] = i - sheet * n;
+      displacements += value - i;
+    });
+
+    const k = displacements / n;
+    const width = n - k;
+    const upSteps = new Set(indexSet);
+    if (upSteps.size !== indexSet.length) invalid("indexSet", "Each index may appear only once in I.");
+    if (indexSet.some(i => i < 1 || i > n)) invalid("indexSet", `Choose indices between 1 and ${n}.`);
+    if (indexSet.length !== k) {
+      invalid("indexSet", `This window has rank k = ${k}. Enter exactly ${k} ${k === 1 ? "index" : "indices"} in I.`);
+    }
+
+    const steps = [];
+    const cells = [];
+    let x = 0;
+    let y = 0;
+    for (let label = 1; label <= n; label++) {
+      const kind = upSteps.has(label) ? "U" : "R";
+      steps.push({ label, kind, x, y });
+      if (kind === "U") {
+        y++;
+      } else {
+        for (let row = y; row < y + k; row++) cells.push({ x, y: row, kind: "elbow" });
+        x++;
+      }
+    }
+    const model = { n, k, width, window, indexSet, steps, cells, crossings: 0, elbows: 0 };
+    if (cells.length === 0) return model;
+
+    // Store an edge and its source label in the same representative period.
+    // Translating the edge by (width,k) translates its label by n.
+    const labels = new Map();
+    function key(kind, x, y, sheet) {
+      return `${kind}:${x - sheet * width}:${y - sheet * k}`;
+    }
+    function setEdge(kind, x, y, label) {
+      const sheet = Math.floor(x / width);
+      labels.set(key(kind, x, y, sheet), label - sheet * n);
+    }
+    function edge(kind, x, y) {
+      const sheet = Math.floor(x / width);
+      return labels.get(key(kind, x, y, sheet)) + sheet * n;
+    }
+    for (const step of steps) setEdge(step.kind, step.x, step.y, inverse[step.label - 1]);
+
+    // k*x-width*y increases strictly along both permitted travel directions
+    // (east and south), including across the periodic seam. Reverse it to
+    // scan from the southern boundary. Greedily undo each available descent
+    // to select the rightmost reduced subword for f.
+    function depth(cell) {
+      return k * cell.x - width * cell.y;
+    }
+    for (const cell of [...cells].sort((a, b) => depth(b) - depth(a))) {
+      const { x, y } = cell;
+      const south = edge("R", x, y);
+      const east = edge("U", x + 1, y);
+      if (!Number.isFinite(south) || !Number.isFinite(east)) {
+        throw new Error("A strand label is missing from the strip.");
+      }
+      if (south > east) {
+        cell.kind = "cross";
+        model.crossings++;
+        setEdge("R", x, y + 1, south);
+        setEdge("U", x, y, east);
+      } else {
+        model.elbows++;
+        setEdge("R", x, y + 1, east);
+        setEdge("U", x, y, south);
+      }
+    }
+    for (const step of steps) {
+      if (edge(step.kind, step.x, step.y + k) !== step.label) {
+        invalid("indexSet", "This index set is outside the positroid of f. The affine patch is empty, so this pair has no diagram.");
+      }
+    }
+    return model;
+  }
+
+  globalThis.AffineLe = { construct, parseWindow, parseIndexSet };
+  if (typeof module !== "undefined" && module.exports) module.exports = globalThis.AffineLe;
+})();
+
+</script>
+<script>
+// Trace in the infinite strip, with x east and y north. Only tile lookup is
+// periodic: coordinates and boundary labels stay lifted throughout a trip.
+(() => {
+  "use strict";
+
+  function midpoint(step, dx, dy) {
+    return {
+      x: step.x + dx + (step.kind === "R" ? 0.5 : 0),
+      y: step.y + dy + (step.kind === "U" ? 0.5 : 0)
+    };
+  }
+
+  function trace(diagram) {
+    const { n, k, width, steps, cells } = diagram;
+    const columns = Array.from({ length: width }, () => new Map());
+    for (const cell of cells) {
+      columns[cell.x].set(cell.y, { cell, visits: [] });
+    }
+
+    const trips = steps.map(step => {
+      const start = step.label;
+      const entryPoint = midpoint(step, 0, k);
+      const segments = [];
+      let point = entryPoint;
+      let enter = step.kind === "U" ? "W" : "N";
+      let x = step.x;
+      let y = step.y + k - (enter === "N" ? 1 : 0);
+
+      // Empty strips at ranks 0 and n have coincident boundary edges.
+      while (width > 0 && k > 0) {
+        const period = Math.floor(x / width);
+        const cellX = x - period * width;
+        const cellY = y - period * k;
+        const tile = columns[cellX].get(cellY);
+        if (!tile) break;
+
+        const { kind } = tile.cell;
+        const straight = kind === "cross";
+        const east = straight ? enter === "W" : enter === "N";
+        const exit = east ? "E" : "S";
+        const to = east ? { x: x + 1, y: y + 0.5 } : { x: x + 0.5, y };
+        const segment = { x, y, cellX, cellY, period, kind, enter, exit, from: point, to };
+        segments.push(segment);
+        tile.visits.push({ northernLabel: start - period * n, segment });
+
+        point = to;
+        if (east) {
+          x += 1;
+          enter = "W";
+        } else {
+          y -= 1;
+          enter = "N";
+        }
+      }
+
+      // On P, x+y progresses by one for each unit step. Its j-th edge
+      // midpoint has x+y = j-1/2, including in every translated period.
+      const end = point.x + point.y + 0.5;
+      const winding = Math.floor((end - 1) / n);
+      const residue = end - winding * n;
+      const south = midpoint(steps[residue - 1], winding * width, winding * k);
+      if (point.x !== south.x || point.y !== south.y) {
+        throw new Error("A strand left the tiling before reaching its southern boundary.");
+      }
+      return { start, end, residue, winding, entryPoint, exitPoint: point, segments };
+    });
+
+    // Every tile has two incoming strands. Shift the partner label back to
+    // the particular copy used by the displayed trip.
+    for (const column of columns) {
+      for (const { visits } of column.values()) {
+        if (visits.length !== 2 || visits[0].segment.enter === visits[1].segment.enter) {
+          throw new Error("The northern strands did not cover both branches of a tile.");
+        }
+        const [a, b] = visits;
+        a.segment.partner = b.northernLabel + a.segment.period * n;
+        b.segment.partner = a.northernLabel + b.segment.period * n;
+      }
+    }
+    return trips;
+  }
+
+  globalThis.AffineTrips = Object.freeze({ trace });
+  if (typeof module !== "undefined" && module.exports) module.exports = globalThis.AffineTrips;
+})();
+
+</script>
+<script>
+(() => {
+  "use strict";
+
+  const ns = "http://www.w3.org/2000/svg";
+  const palette = ["#19766b", "#ba5831", "#356daa", "#934a82", "#9c7116",
+    "#6056a2", "#b04760", "#667d38", "#167b95", "#95503c", "#8057a7"];
+  const color = start => palette[((start - 1) % palette.length + palette.length) % palette.length];
+  const p = (x, y) => `${x},${-y}`;
+
+  function element(parent, name, attrs = {}, content) {
+    const node = document.createElementNS(ns, name);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    if (content !== undefined) node.textContent = content;
+    parent.appendChild(node);
+    return node;
+  }
+
+  function curve(s, dx = 0, dy = 0) {
+    const first = p(s.from.x + dx, s.from.y + dy);
+    const last = p(s.to.x + dx, s.to.y + dy);
+    if (s.kind === "cross") return `M${first}L${last}`;
+    return `M${first}Q${p(s.x + 0.5 + dx, s.y + 0.5 + dy)} ${last}`;
+  }
+
+  function path(parent, d, stroke, thickness, attrs) {
+    return element(parent, "path", {
+      d, fill: "none", stroke, "stroke-width": thickness, "stroke-linecap": "round",
+      "stroke-linejoin": "round", ...attrs
+    });
+  }
+
+  function markTile(parent, x, y, kind) {
+    if (kind === "cross") {
+      element(parent, "ellipse", { cx: x + 0.5, cy: -y - 0.5, rx: 0.105, ry: 0.165,
+        stroke: "#617069", "stroke-width": 0.038, fill: "none" });
+    } else {
+      path(parent, `M${p(x + 0.35, y + 0.5)}h0.30M${p(x + 0.5, y + 0.65)}v0.30`,
+        "#36745d", 0.046);
+    }
+  }
+
+  function label(parent, x, y, value, north, active, trip, selectedColor) {
+    const radius = Math.max(0.207, 0.082 * String(value).length + 0.045);
+    const group = element(parent, "g", { "data-trip": trip, cursor: "pointer" });
+    element(group, "title", {}, `${north ? "Northern entrance" : "Southern exit"} ${value}`);
+    const ink = active ? selectedColor : "#20564e";
+    element(group, "circle", { cx: x, cy: -y, r: radius, fill: north ? ink : "#fff",
+      stroke: ink, "stroke-width": active ? 0.043 : 0.025 });
+    element(group, "text", { x, y: -y, dy: "0.34em", "text-anchor": "middle",
+      "font-size": 0.252, "font-family": "Arial, sans-serif", "font-weight": "600",
+      fill: north ? "#fff" : ink }, value);
+  }
+
+  function arrow(parent, s, ink) {
+    // Evaluate the tangent on the strand, so elbow arrows follow the bend.
+    const t = 0.65, u = 1 - t;
+    const cx = s.x + 0.5, cy = s.y + 0.5;
+    const x = u*u*s.from.x + 2*u*t*cx + t*t*s.to.x;
+    const y = u*u*s.from.y + 2*u*t*cy + t*t*s.to.y;
+    const vx = u*(cx-s.from.x) + t*(s.to.x-cx);
+    const vy = u*(cy-s.from.y) + t*(s.to.y-cy);
+    const length = Math.hypot(vx, vy);
+    const a = vx / length, b = vy / length;
+    const d = `M${p(x+0.105*a,y+0.105*b)}L${p(x-0.092*a-0.083*b,y-0.092*b+0.083*a)}L${p(x-0.092*a+0.083*b,y-0.092*b-0.083*a)}Z`;
+    element(parent, "path", { d, fill: ink, stroke: "#fff", "stroke-width": 0.015, "stroke-linejoin":"round" });
+  }
+
+  function emptyStrip(svg, model, trips, opts) {
+    const vertical = model.width === 0;
+    const n = model.n;
+    // The two boundaries coincide at these ranks. Separate the label pairs
+    // on opposite sides of their shared edge, keeping its actual position.
+    const primary = trips.map(t => t.entryPoint);
+    const first = primary[0], last = primary[primary.length - 1];
+    const x0 = first.x - (vertical ? 1.02 : 0.70);
+    const y0 = first.y - (vertical ? 0.70 : 1.02);
+    const w = last.x - first.x + (vertical ? 2.04 : 1.40);
+    const h = last.y - first.y + (vertical ? 1.40 : 2.04);
+    svg.setAttribute("viewBox", `${x0} ${-(y0+h)} ${w} ${h}`);
+    const halfX = vertical ? 0 : 0.5, halfY = vertical ? 0.5 : 0;
+    path(svg, `M${p(first.x-halfX,first.y-halfY)}L${p(last.x+halfX,last.y+halfY)}`, "#8fae9d", 0.028);
+    for (const trip of trips) {
+      const {x, y} = trip.entryPoint;
+      const active = opts.selected === trip.start;
+      const ink = color(trip.start);
+      const g = element(svg, "g", { opacity: opts.selected && !active ? 0.45 : 1, "data-trip": trip.start, cursor: "pointer" });
+      element(g, "title", {}, `${trip.start} → ${trip.end} · coincident boundary edges`);
+      element(g, "circle", { cx:x, cy:-y, r:active ? 0.10 : 0.062, fill:ink });
+      if (opts.labels) {
+        const a = vertical ? -0.38 : 0, b = vertical ? 0 : 0.38;
+        label(g,x+a,y+b,trip.start,true,active,trip.start,ink);
+        label(g,x-a,y-b,trip.end,false,active,trip.start,ink);
+      }
+    }
+  }
+
+  function draw(svg, model, trips, options) {
+    const opts = { mode:"trips", selected:null, step:-1, labels:true, periods:true, ...options };
+    const { n, k, width, steps, cells } = model;
+    svg.replaceChildren();
+    svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+    element(svg, "title", {}, `Affine Le diagram for [${model.window.join(", ")}]`);
+    element(svg, "desc", {}, `Rank ${k}, period ${n}, up-steps ${model.indexSet.join(", ")}. Northern starts are filled circles and southern exits are outlined circles.`);
+    if (!cells.length) {
+      emptyStrip(svg, model, trips, opts);
+      return;
+    }
+
+    const selected = trips.find(t => t.start === opts.selected);
+    const active = selected?.segments[opts.step];
+    const ink = selected ? color(selected.start) : "";
+    const filling = opts.mode === "filling";
+    const baseBottom = cells[0].y;
+    const baseTop = cells[cells.length - 1].y + 1;
+    const extraX = opts.periods ? Math.min(0.72 * width, 4) : 0;
+    const extraY = opts.periods ? Math.min(1.15, 0.43 * k) : 0;
+    const clip = { left:-extraX, right:width+extraX, bottom:baseBottom-extraY, top:baseTop+extraY };
+    if (selected) {
+      for (const s of selected.segments) {
+        clip.left = Math.min(clip.left,s.x);
+        clip.right = Math.max(clip.right,s.x+1);
+        clip.bottom = Math.min(clip.bottom,s.y);
+        clip.top = Math.max(clip.top,s.y+1);
+      }
+    }
+    const pad = 0.68;
+    svg.setAttribute("viewBox", `${clip.left-pad} ${-clip.top-pad} ${clip.right-clip.left+2*pad} ${clip.top-clip.bottom+2*pad}`);
+    const defs = element(svg, "defs");
+    const crop = element(defs, "clipPath", { id:"affineLeCrop", clipPathUnits:"userSpaceOnUse" });
+    element(crop, "rect", { x:clip.left, y:-clip.top, width:clip.right-clip.left, height:clip.top-clip.bottom });
+    const drawings = element(svg,"g",{"clip-path":"url(#affineLeCrop)"});
+    const tileLayer = element(drawings,"g");
+    const symbolLayer = element(drawings,"g");
+    const lineLayer = element(drawings,"g");
+    const markerLayer = element(svg,"g");
+    const selectedTiles = new Set((selected?.segments || []).map(s=>`${s.x},${s.y}`));
+    const byCell = new Map(cells.map(c => [`${c.x},${c.y}`,[]]));
+    const byExit = new Map(trips.map(t=>[t.residue,t.start]));
+    for (const t of trips) for (const s of t.segments) {
+      byCell.get(`${s.cellX},${s.cellY}`).push({ s, start:t.start });
+    }
+    const qMin = Math.floor(clip.left/width);
+    const qMax = Math.ceil(clip.right/width)-1;
+    const pipes = new Map();
+    const bridges = [];
+    const dimOther = selected && !filling;
+    for (let q=qMin;q<=qMax;q++) {
+      const ghost = q !== 0;
+      for (const c of cells) {
+        const x = c.x + q * width, y = c.y + q * k;
+        if (x+1 <= clip.left || x >= clip.right || y+1 <= clip.bottom || y >= clip.top) continue;
+        if (ghost && !opts.periods && !selectedTiles.has(`${x},${y}`)) continue;
+        const isStep = active && active.x === x && active.y === y;
+        element(tileLayer,"rect",{ x, y:-y-1, width:1, height:1, fill:isStep ? "#f9e8b6" : "#eef5ef",
+          stroke:isStep ? "#ad8531" : "#8fae9d", "stroke-width":isStep ? 0.045 : 0.018,
+          opacity:isStep || !ghost ? 1 : 0.36 });
+        if (filling) {
+          const g = ghost ? element(symbolLayer,"g",{opacity:0.28}) : symbolLayer;
+          markTile(g,x,y,c.kind);
+          continue;
+        }
+        for (const {s,start} of byCell.get(`${c.x},${c.y}`)) {
+          const dx = (q-s.period)*width, dy = (q-s.period)*k;
+          const key = `${ghost}:${start}`;
+          if (!pipes.has(key)) pipes.set(key,{ start,ghost,parts:[] });
+          pipes.get(key).parts.push(curve(s,dx,dy));
+          if (s.kind === "cross" && s.enter === "W") bridges.push({x,y,start,ghost});
+        }
+      }
+    }
+    // Draw physical boundary edges over internal gridlines, without drawing
+    // artificial edges along the cut between neighboring periods.
+    const boundary = element(tileLayer,"g");
+    const labelJobs = [];
+    for (let q=qMin-1;q<=qMax+1;q++) for (const step of steps) {
+      for (const north of [true,false]) {
+        const up = step.kind === "U";
+        const x=step.x+q*width, y=step.y+q*k+(north?k:0);
+        const insideX = x-(up && !north ? 1 : 0), insideY = y-(!up && north ? 1 : 0);
+        const ghost = insideX < 0 || insideX >= width;
+        const value = step.label + q*n;
+        const chosen = selected && (north ? selected.start : selected.end) === value;
+        if (!chosen && (insideX+1 <= clip.left || insideX >= clip.right || insideY+1 <= clip.bottom || insideY >= clip.top)) continue;
+        if (ghost && !opts.periods && !chosen) continue;
+        path(boundary,`M${p(x,y)}${up ? "v-1" : "h1"}`,"#537b6c",0.033,{opacity:ghost ? 0.28 : 0.84});
+        if (!opts.labels && !chosen) continue;
+        let mx=x+(up?0:0.5), my=y+(up?0.5:0);
+        if (!chosen && ghost && (mx<=clip.left+0.16 || mx>=clip.right-0.16 || my<=clip.bottom+0.16 || my>=clip.top-0.16)) continue;
+        const trip = north ? step.label : byExit.get(step.label);
+        const prev = steps[(step.label+n-2)%n].kind;
+        const next = steps[step.label % n].kind;
+        // Fan labels apart at inside corners of the staircase.
+        const tangent = north ? (up && prev==="R" ? 0.14 : !up && next==="U" ? -0.14 : 0)
+          : (up && next==="R" ? -0.14 : !up && prev==="U" ? 0.14 : 0);
+        const outward = north ? 0.30 : -0.30;
+        const lx = mx+(up ? -outward : tangent), ly = my+(up ? tangent : outward);
+        labelJobs.push({mx,my,lx,ly,chosen,ghost,trip,value,north});
+      }
+    }
+    for (const {start,ghost,parts} of pipes.values()) {
+      const opacity = dimOther ? (ghost ? 0.13 : 0.25) : (ghost ? 0.25 : 1);
+      const d=parts.join("");
+      path(lineLayer,d,color(start),0.072,{opacity,"data-trip":start,cursor:"pointer"});
+      path(lineLayer,d,"transparent",0.195,{"data-trip":start,cursor:"pointer","pointer-events":"stroke"});
+    }
+    for (const {x,y,start,ghost} of bridges) {
+      const d = `M${p(x+0.31,y+0.5)}h0.38`;
+      path(lineLayer,d,"#eef5ef",0.135,{opacity:ghost ? 0.45 : 1,"pointer-events":"none"});
+      path(lineLayer,d,color(start),0.072,{opacity:dimOther ? (ghost?0.13:0.25) : (ghost?0.25:1),"data-trip":start,cursor:"pointer"});
+    }
+    if (selected && !filling) {
+      const g = element(lineLayer,"g",{"data-trip":selected.start,cursor:"pointer"});
+      const d = selected.segments.map(s=>curve(s)).join("");
+      path(g,d,"#fff",0.154);
+      path(g,d,ink,0.095);
+      if (active) {
+        path(g,curve(active),"#fff",0.18);
+        path(g,curve(active),ink,0.119);
+      }
+      const last = active || selected.segments.at(-1);
+      if (last) arrow(g,last,ink);
+    }
+    // Selected endpoints always sit atop adjacent-period or inactive labels.
+    labelJobs.sort((a,b)=>Number(Boolean(a.chosen))-Number(Boolean(b.chosen)));
+    for (const j of labelJobs) {
+      const {mx,my,lx,ly,chosen,ghost,trip,value,north} = j;
+      const g=element(markerLayer,"g",{opacity:chosen ? 1 : ghost ? 0.34 : selected ? 0.61 : 1});
+      if (opts.labels) {
+        path(g,`M${p(mx,my)}L${p(lx,ly)}`,chosen?ink:"#6f9484",0.033,{"pointer-events":"none"});
+        label(g,lx,ly,value,north,chosen,trip,ink);
+      } else if (chosen) {
+        element(g,"circle",{cx:mx,cy:-my,r:0.084,fill:north?ink:"#fff",stroke:ink,"stroke-width":0.035});
+      }
+    }
+  }
+
+  globalThis.DiagramView = Object.freeze({ draw, color });
+})();
+
+</script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const samples = {
+    "snider-a": [[5, 4, 6, 8, 7, 9, 10], [1, 2, 4]],
+    "snider-b": [[5, 4, 6, 8, 7, 9, 10], [4, 6, 7]],
+    martinez: [[4, 10, 7, 9, 11, 8, 12, 14, 13, 16, 17], [2, 5, 8, 10, 11]],
+    elbows: [[4, 5, 6, 7, 8, 9, 10], [2, 4, 6]],
+    crossings: [[1, 8, 3, 4, 11, 6], [2, 5]]
+  };
+  let model = null;
+  let trips = [];
+  let mode = "trips";
+  let selected = null;
+  let step = -1;
+  let zoom = 1;
+  let emptyMessage = null;
+
+  function report(text) { $("status").textContent = text; }
+
+  function renderDiagram() {
+    if (!model) return;
+    DiagramView.draw($("strip"), model, trips, {
+      mode, selected, step, labels: $("labels").checked, periods: $("periods").checked
+    });
+    $("trip-mode").setAttribute("aria-pressed", mode === "trips");
+    $("tile-mode").setAttribute("aria-pressed", mode === "filling");
+    const swatch = (symbol, label) =>
+      '<span class="legend-item"><svg viewBox="0 0 22 18" aria-hidden="true">' + symbol + '</svg>' + label + '</span>';
+    const circle = (filled, letter) =>
+      '<circle cx="11" cy="9" r="7.5" fill="' + (filled ? '#214d48' : 'white') + '" stroke="#214d48"/>' +
+      '<text x="11" y="12" text-anchor="middle" font-family="sans-serif" font-size="9" fill="' + (filled ? 'white' : '#214d48') + '">' + letter + '</text>';
+    $("legend").innerHTML = mode === "trips"
+      ? swatch(circle(true, "i"), "Northern entry") + swatch(circle(false, "j"), "Southern exit")
+      : swatch('<text x="11" y="15" text-anchor="middle" font-size="17" fill="#25554e">+</text>', "Elbow") +
+        swatch('<text x="11" y="14" text-anchor="middle" font-family="monospace" font-size="14" fill="#4d5954">0</text>', "Crossing");
+  }
+
+  function syncZoom() {
+    const stage = $("stage");
+    const svg = $("strip");
+    svg.style.width = zoom * 100 + "%";
+    svg.style.height = zoom * 100 + "%";
+    $("minus").disabled = !model || zoom <= 1;
+    $("plus").disabled = !model || zoom >= 7;
+    $("fit").disabled = !model;
+    if (zoom === 1) {
+      stage.scrollLeft = 0;
+      stage.scrollTop = 0;
+    }
+  }
+
+  function changeZoom(factor) {
+    const stage = $("stage");
+    const centerX = (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth;
+    const centerY = (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight;
+    zoom = Math.min(7, Math.max(1, zoom * factor));
+    syncZoom();
+    stage.scrollLeft = centerX * stage.scrollWidth - stage.clientWidth / 2;
+    stage.scrollTop = centerY * stage.scrollHeight - stage.clientHeight / 2;
+  }
+
+  function showDetails() {
+    const trip = selected === null ? null : trips[selected - 1];
+    $("trip-detail").hidden = !trip;
+    $("all").setAttribute("aria-pressed", !trip);
+    $("trip-list").querySelectorAll("button").forEach(button => {
+      button.setAttribute("aria-pressed", Number(button.dataset.trip) === selected);
+    });
+    if (!trip) return;
+    $("trip-name").textContent = "Trip " + trip.start + " ↦ " + trip.end;
+    const residue = "Exit residue " + trip.residue + " mod " + model.n;
+    const lift = trip.winding === 0 ? "first label window" : "next label window";
+    $("trip-info").textContent = residue + " · " + lift + " · " + trip.segments.length + (trip.segments.length === 1 ? " tile" : " tiles");
+    const segment = trip.segments[step];
+    if (segment) {
+      const tile = segment.kind === "cross" ? "Crossing" : "Elbow";
+      $("step-info").textContent = (step + 1) + "/" + trip.segments.length + " · " + tile + " · " + segment.enter + " → " + segment.exit + " · meets " + segment.partner;
+    } else {
+      $("step-info").textContent = trip.segments.length ? "Whole trip" : "Coincident boundary edges";
+    }
+    $("prev").disabled = step < 0;
+    $("next").disabled = step + 1 >= trip.segments.length;
+  }
+
+  function selectTrip(start) {
+    if (!model) return;
+    selected = start;
+    step = -1;
+    mode = "trips";
+    zoom = 1;
+    renderDiagram();
+    syncZoom();
+    showDetails();
+    if (start === null) report("Showing all boundary trips.");
+    else report("Selected trip " + start + " to " + trips[start - 1].end + ".");
+  }
+
+  function outputData() {
+    $("grassmannian").textContent = "Gr(" + model.k + ", " + model.n + ")";
+    [["n", model.n], ["k", model.k], ["x", model.crossings], ["e", model.elbows]].forEach(([key, value]) => {
+      $("data-" + key).textContent = value;
+    });
+    const word = model.steps.map(s => s.kind).join("");
+    $("word").setAttribute("aria-label", word);
+    const wordFragment = document.createDocumentFragment();
+    for (const s of model.steps) {
+      const tag = document.createElement("span");
+      tag.className = "letter" + (s.kind === "U" ? " up" : "");
+      tag.textContent = s.kind;
+      tag.title = "Step " + s.label + (s.kind === "U" ? " · up" : " · right");
+      wordFragment.append(tag);
+    }
+    $("word").replaceChildren(wordFragment);
+    const buttons = document.createDocumentFragment();
+    for (const trip of trips) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "trip-chip";
+      button.dataset.trip = trip.start;
+      button.style.setProperty("--trip", DiagramView.color(trip.start));
+      button.setAttribute("aria-label", "Trace trip " + trip.start + " to " + trip.end);
+      button.setAttribute("aria-pressed", "false");
+      button.innerHTML = '<span class="swatch" aria-hidden="true"></span><span>' + trip.start +
+        '</span><span class="mapsto" aria-hidden="true">↦</span><span>' + trip.end + '</span>';
+      buttons.append(button);
+    }
+    $("trip-list").replaceChildren(buttons);
+  }
+
+  function clearError() {
+    $("error").hidden = true;
+    for (const [id, hint] of [["window", "window-hint"], ["indices", "index-hint"]]) {
+      $(id).removeAttribute("aria-invalid");
+      $(id).setAttribute("aria-describedby", hint);
+    }
+    if (emptyMessage) emptyMessage.remove();
+    emptyMessage = null;
+  }
+
+  function showError(error) {
+    model = null;
+    trips = [];
+    selected = null;
+    $("error").hidden = false;
+    $("error").textContent = error.message;
+    const id = error.field === "window" ? "window" : error.field === "indexSet" ? "indices" : null;
+    if (id) {
+      $(id).setAttribute("aria-invalid", "true");
+      $(id).setAttribute("aria-describedby", "error");
+      $(id).focus();
+    }
+    $("strip").replaceChildren();
+    emptyMessage = document.createElement("p");
+    emptyMessage.className = "empty-message";
+    emptyMessage.textContent = error.field ? "No diagram for these inputs." : "The diagram could not be constructed.";
+    $("stage").append(emptyMessage);
+    $("trip-list").replaceChildren();
+    $("legend").replaceChildren();
+    $("word").replaceChildren();
+    $("word").setAttribute("aria-label", "No boundary path");
+    $("grassmannian").textContent = "";
+    for (const key of ["n", "k", "x", "e"]) $("data-" + key).textContent = "—";
+    $("trip-detail").hidden = true;
+  }
+
+  function build() {
+    clearError();
+    try {
+      const built = AffineLe.construct($("window").value, $("indices").value);
+      const traced = AffineTrips.trace(built);
+      if (traced.some(trip => trip.end !== built.window[trip.start - 1])) {
+        throw new Error("The traced endpoints disagree with the entered window.");
+      }
+      model = built;
+      trips = traced;
+      selected = null;
+      step = -1;
+      outputData();
+      renderDiagram();
+      showDetails();
+      $("examples").value = Object.keys(samples).find(key => {
+        const [f, I] = samples[key];
+        return f.join() === model.window.join() && I.join() === model.indexSet.join();
+      }) || "custom";
+      report("Constructed a diagram with " + model.crossings + " crossings, " + model.elbows + " elbows, and " + model.n + " trips.");
+    } catch (error) {
+      if (!error.field) console.error(error);
+      showError(error);
+    }
+    for (const id of ["save", "trip-mode", "tile-mode", "labels", "periods", "all"]) $(id).disabled = !model;
+    zoom = 1;
+    syncZoom();
+  }
+
+  function loadExample(key) {
+    const [window, indexSet] = samples[key];
+    $("window").value = "[" + window.join(", ") + "]";
+    $("indices").value = "{" + indexSet.join(", ") + "}";
+    build();
+  }
+
+  function switchMode(view) {
+    mode = view;
+    selected = null;
+    step = -1;
+    zoom = 1;
+    renderDiagram();
+    showDetails();
+    syncZoom();
+  }
+
+  function exportSvg() {
+    const svg = $("strip").cloneNode(true);
+    svg.removeAttribute("style");
+    svg.removeAttribute("id");
+    const box = $("strip").viewBox.baseVal;
+    const width = 1200;
+    svg.setAttribute("width", width);
+    svg.setAttribute("height", Math.round(width * box.height / box.width));
+    const blob = new Blob([new XMLSerializer().serializeToString(svg)], {type:"image/svg+xml;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "affine-le-" + model.window.join("-") + "-I-" + (model.indexSet.join("-") || "empty") +
+      "-" + (selected ? "trip-" + selected : mode) + ".svg";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  $("construction").addEventListener("submit", event => { event.preventDefault(); build(); });
+  $("construction").addEventListener("input", () => { $("examples").value = "custom"; });
+  $("examples").addEventListener("change", () => { if (samples[$("examples").value]) loadExample($("examples").value); });
+  $("trip-mode").addEventListener("click", () => switchMode("trips"));
+  $("tile-mode").addEventListener("click", () => switchMode("filling"));
+  $("all").addEventListener("click", () => selectTrip(null));
+  for (const id of ["trip-list", "strip"]) {
+    $(id).addEventListener("click", event => {
+      const item = event.target.closest("[data-trip]");
+      if (item) selectTrip(Number(item.dataset.trip));
+    });
+  }
+  $("prev").addEventListener("click", () => { if (step >= 0) { step--; renderDiagram(); showDetails(); } });
+  $("next").addEventListener("click", () => {
+    if (selected && step + 1 < trips[selected - 1].segments.length) { step++; renderDiagram(); showDetails(); }
+  });
+  $("minus").addEventListener("click", () => changeZoom(1 / 1.4));
+  $("plus").addEventListener("click", () => changeZoom(1.4));
+  $("fit").addEventListener("click", () => { zoom = 1; syncZoom(); });
+  $("labels").addEventListener("change", renderDiagram);
+  $("periods").addEventListener("change", renderDiagram);
+  $("guide-open").addEventListener("click", () => $("guide").showModal());
+  $("guide-close").addEventListener("click", () => $("guide").close());
+  $("guide").addEventListener("click", event => { if (event.target === $("guide")) {
+    const b = $("guide").getBoundingClientRect();
+    if (event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom) $("guide").close();
+  } });
+  $("save").addEventListener("click", exportSvg);
+  loadExample("snider-a");
+})();
+
+</script>
+</body>
+</html>
