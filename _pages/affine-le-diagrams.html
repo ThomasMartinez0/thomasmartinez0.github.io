@@ -364,7 +364,8 @@ a { color: #246c63; text-underline-offset: 2px; }
   <h3>Check the source necklace</h3><p>At cut <i>a</i>, take all integers <i>j</i> with <i>j</i> &lt; <i>a</i> ≤ <i>f</i>(<i>j</i>). Their entry labels <i>j</i>, reduced to 1 through <i>n</i>, form the source term <i>J</i><sub><i>a</i></sub>. Weak separation fails for a term <i>J</i> when four cyclically ordered labels alternate between <i>I</i> ∖ <i>J</i> and <i>J</i> ∖ <i>I</i>. Expand the result to see the witnesses or use a source term as your index set. <a href="https://arxiv.org/html/2607.15672v1#S2.SS2" target="_blank" rel="noopener">Necklace conventions</a></p>
   <h3>Read the anti-distinguished filling</h3><p>Read the strip word from north to south and take the leftmost reduced subexpression for the prescribed trips. Entering strands carry their lifted southern destinations. In each tile, cross if the west strand’s destination exceeds the north strand’s destination. Otherwise put a dot there for an elbow. The displayed crossings are empty squares.</p>
   <p>To check the anti-distinguished condition, follow two lifted strands from the southern boundary. If they have crossed an odd number of times, they must cross again before they can meet at an elbow. In this reduced filling each pair crosses at most once. <a href="https://arxiv.org/html/2607.15672v1#S4" target="_blank" rel="noopener">Martinez, §4</a></p>
-  <h3>Expand the dots into bridges</h3><p>Place a bridge at each omitted letter. In the strip drawing the black endpoint lies on the west–south strand and the white endpoint on the north–east strand. These colors record the cyclic order of the incident edges after reflecting gallery time to read the strip from north to south. A crossing carries two independent through-strands. <a href="https://arxiv.org/html/2210.04778v3#S3.SS3" target="_blank" rel="noopener">GLSBS ribbon convention, §3.3</a></p>
+  <h3>Expand the dots into bridges</h3><p>Place a bridge at each omitted letter. The black endpoint lies on the west–south strand and the white endpoint on the north–east strand. Their colors record the cyclic order after reflecting gallery time to read the strip from north to south.</p>
+  <p>The northern boundary is the terminal end of this reflected gallery. The Bridges view removes each northern end and its entire wire edge up to the first bridge, across any intervening crossings. Each southern end stays marked. A wire that meets no bridges leaves an isolated southern mark. <a href="https://arxiv.org/html/2210.04778v3#S3.SS2" target="_blank" rel="noopener">GLSBS, §3.2 and Fig. 7(c)</a></p>
   <h3>Follow a trip</h3><p>A strand enters at northern label <i>i</i> and leaves at southern label <i>f</i>(<i>i</i>). Translating by one period adds <i>n</i> to both labels. Select a trip to see its full lift, then step through its tiles. An empty affine patch has no filling.</p>
   <h3>Read the quiver</h3><p>Number all tiles in north-to-south word order. Each omitted letter gives a bridge and a quiver vertex with that tile number. For a strip word <i>i</i>₁ ⋯ <i>i</i>ₘ, the film construction uses the reversed gallery with every letter barred. Follow a film toward the southern boundary. A film that closes gives a mutable vertex, and a film still open there gives a frozen vertex. <a href="https://arxiv.org/html/2506.10382v2#S5.SS3" target="_blank" rel="noopener">Bao–Ye seed convention</a></p>
   <p>Arrows record signed film intersections and have at least one mutable endpoint. An arrow’s weight counts its multiplicity. When you select an elbow, a period offset on a neighbor tells you which translated copy meets it. Turn off <b>Adjacent periods</b> to see the quotient in one period, or turn off <b>Frozen vertices</b> to see the principal quiver.</p>
@@ -1042,11 +1043,19 @@ a { color: #246c63; text-underline-offset: 2px; }
     return node;
   }
 
-  function curve(s, dx = 0, dy = 0) {
-    const first = p(s.from.x + dx, s.from.y + dy);
+  function curve(s, dx = 0, dy = 0, fromBridge = false) {
+    let first = p(s.from.x + dx, s.from.y + dy);
     const last = p(s.to.x + dx, s.to.y + dy);
     if (s.kind === "cross") return `M${first}L${last}`;
-    return `M${first}Q${p(s.x + 0.5 + dx, s.y + 0.5 + dy)} ${last}`;
+    let cx = s.x + 0.5, cy = s.y + 0.5;
+    if (fromBridge) {
+      // The bridge vertex is halfway along the quadratic. De Casteljau
+      // subdivision retains its exact southern half, including the tangent.
+      first = p((s.from.x + 2*cx + s.to.x)/4 + dx, (s.from.y + 2*cy + s.to.y)/4 + dy);
+      cx = (cx + s.to.x)/2;
+      cy = (cy + s.to.y)/2;
+    }
+    return `M${first}Q${p(cx + dx, cy + dy)} ${last}`;
   }
 
   function path(parent, d, stroke, thickness, attrs) {
@@ -1077,6 +1086,7 @@ a { color: #246c63; text-underline-offset: 2px; }
   }
 
   function drawBridgeTile(parent, cell, visits, period, model, id, selected) {
+    if (!visits.length) return;
     const x = cell.x + period * model.width, y = cell.y + period * model.k;
     const elbow = cell.kind === "elbow";
     const action = `Inspect quiver vertex ${id}`;
@@ -1091,13 +1101,15 @@ a { color: #246c63; text-underline-offset: 2px; }
     // At a selected descent, W carries the larger destination. Its passive
     // row lies in front in the blue (time,column) projection.
     for (const enter of ["N", "W"]) {
-      const { s } = visits.find(visit => visit.s.enter === enter);
-      if (!elbow && enter === "W") {
-        path(g, `M${p(x+0.36,y+0.5)}h0.28`, "#eef5ef", 0.133);
+      const visit = visits.find(v => v.s.enter === enter);
+      if (!visit) continue;
+      const { s, fromBridge } = visit;
+      if (!elbow && visits.length === 2 && enter === "W") {
+        path(g, `M${p(x+0.36,y+0.5)}h0.28`, "#eef5ef", 0.133, {"data-crossing-gap":id});
       }
       const copy = period - s.period;
-      path(g, curve(s,copy*model.width,copy*model.k), wire, 0.049,
-        { "data-wire": enter + s.exit });
+      path(g, curve(s,copy*model.width,copy*model.k,fromBridge), wire, 0.049,
+        { "data-wire": enter + s.exit, "data-start":fromBridge ? "bridge" : "port" });
     }
     if (!elbow) return;
 
@@ -1135,6 +1147,14 @@ a { color: #246c63; text-underline-offset: 2px; }
       fill: north ? "#fff" : ink }, value);
   }
 
+  function southernVertex(parent, x, y, value, isolated, ghost) {
+    const node = element(parent,"circle",{
+      cx:x, cy:-y, r:0.082, fill:"#245849", stroke:"#fff", "stroke-width":0.024,
+      opacity:ghost ? 0.45 : 1, "data-south-boundary":value, "data-isolated":isolated
+    });
+    element(node,"title",{},`Southern marked vertex ${value}${isolated ? " · isolated" : ""}`);
+  }
+
   function arrow(parent, s, ink) {
     // Evaluate the tangent on the strand, so elbow arrows follow the bend.
     const t = 0.65, u = 1 - t;
@@ -1162,9 +1182,16 @@ a { color: #246c63; text-underline-offset: 2px; }
     const h = last.y - first.y + (vertical ? 1.40 : 2.04);
     svg.setAttribute("viewBox", `${x0} ${-(y0+h)} ${w} ${h}`);
     const halfX = vertical ? 0 : 0.5, halfY = vertical ? 0.5 : 0;
-    path(svg, `M${p(first.x-halfX,first.y-halfY)}L${p(last.x+halfX,last.y+halfY)}`, "#8fae9d", 0.028);
+    const bridges = opts.mode === "bridges";
+    path(svg, `M${p(first.x-halfX,first.y-halfY)}L${p(last.x+halfX,last.y+halfY)}`, "#8fae9d", 0.028,
+      bridges ? {"stroke-dasharray":"0.06 0.08","data-boundary-guide":"south"} : {});
     for (const trip of trips) {
       const {x, y} = trip.entryPoint;
+      if (bridges) {
+        southernVertex(svg,x,y,trip.end,true,false);
+        if (opts.labels) label(svg,x+(vertical?0.38:0),y-(vertical?0:0.38),trip.end,false,false,trip.start);
+        continue;
+      }
       const interactive = opts.mode !== "quiver";
       const active = interactive && opts.selected === trip.start;
       const ink = interactive ? color(trip.start) : "#749286";
@@ -1316,7 +1343,7 @@ a { color: #246c63; text-underline-offset: 2px; }
     const descriptions = {
       quiver:"Frozen vertices are outlined squares. Mutable vertices are filled circles. Numbers on arrows give their multiplicities.",
       filling:"The north-to-south word uses its leftmost reduced subexpression. Each dot marks an elbow. Cells for selected crossings are empty.",
-      bridges:"Bridge numbers follow north-to-south word order. Reflecting the chronological gallery displays the lower-column endpoint in black on the west–south wire and the higher-column endpoint in white on the north–east wire.",
+      bridges:"The graph retains each wire from its first bridge to its southern marked vertex. A wire with no bridge leaves an isolated southern vertex. Bridge numbers follow north-to-south word order.",
       trips:"Northern starts are filled circles and southern exits are outlined circles."
     };
     element(svg,"desc",{},`Rank ${k}, period ${n}, up-steps ${model.indexSet.join(", ")}. ${descriptions[opts.mode]}`);
@@ -1370,8 +1397,17 @@ a { color: #246c63; text-underline-offset: 2px; }
     const selectedTiles = new Set((selected?.segments || []).map(s=>`${s.x},${s.y}`));
     const byCell = new Map(cells.map(c => [`${c.x},${c.y}`,[]]));
     const byExit = new Map(trips.map(t=>[t.residue,t.start]));
-    for (const t of trips) for (const s of t.segments) {
-      byCell.get(`${s.cellX},${s.cellY}`).push({ s, start:t.start });
+    const isolatedExits = new Set();
+    for (const t of trips) {
+      // Follow the whole lifted trip before indexing it by tile orbit. A
+      // tile near the seam may retain a wire first attached a period away.
+      let attached = !bridgeMode;
+      for (const s of t.segments) {
+        if (!attached && s.kind === "cross") continue;
+        byCell.get(`${s.cellX},${s.cellY}`).push({ s, start:t.start, fromBridge:!attached });
+        attached = true;
+      }
+      if (!attached) isolatedExits.add(t.residue);
     }
     const qMin = Math.floor(clip.left/width);
     const qMax = Math.ceil(clip.right/width)-1;
@@ -1425,9 +1461,17 @@ a { color: #246c63; text-underline-offset: 2px; }
         const chosen = selected && (north ? selected.start : selected.end) === value;
         if (!chosen && (insideX+1 <= clip.left || insideX >= clip.right || insideY+1 <= clip.bottom || insideY >= clip.top)) continue;
         if (ghost && !opts.periods && !chosen) continue;
-        path(boundary,`M${p(x,y)}${up ? "v-1" : "h1"}`,"#537b6c",0.033,{opacity:ghost ? 0.28 : 0.84});
+        const boundaryStyle = bridgeMode
+          ? {opacity:ghost ? 0.15 : 0.45,"stroke-dasharray":"0.06 0.08","data-boundary-guide":north?"north":"south"}
+          : {opacity:ghost ? 0.28 : 0.84};
+        path(boundary,`M${p(x,y)}${up ? "v-1" : "h1"}`,"#537b6c",0.033,boundaryStyle);
+        if (bridgeMode && north) continue;
+        const mx=x+(up?0:0.5), my=y+(up?0.5:0);
+        const isolated = bridgeMode && isolatedExits.has(step.label);
+        if (bridgeMode && mx>=clip.left && mx<=clip.right && my>=clip.bottom && my<=clip.top) {
+          southernVertex(markerLayer,mx,my,value,isolated,ghost);
+        }
         if (!opts.labels && !chosen) continue;
-        let mx=x+(up?0:0.5), my=y+(up?0.5:0);
         if (!chosen && ghost && (mx<=clip.left+0.16 || mx>=clip.right-0.16 || my<=clip.bottom+0.16 || my>=clip.top-0.16)) continue;
         const trip = north ? step.label : byExit.get(step.label);
         const prev = steps[(step.label+n-2)%n].kind;
@@ -1437,7 +1481,7 @@ a { color: #246c63; text-underline-offset: 2px; }
           : (up && next==="R" ? -0.14 : !up && prev==="U" ? 0.14 : 0);
         const outward = north ? 0.30 : -0.30;
         const lx = mx+(up ? -outward : tangent), ly = my+(up ? tangent : outward);
-        labelJobs.push({mx,my,lx,ly,chosen,ghost,trip,value,north});
+        labelJobs.push({mx,my,lx,ly,chosen,ghost,trip,value,north,isolated});
       }
     }
     for (const {start,ghost,parts} of pipes.values()) {
@@ -1470,7 +1514,7 @@ a { color: #246c63; text-underline-offset: 2px; }
       const {mx,my,lx,ly,chosen,ghost,trip,value,north} = j;
       const g=element(markerLayer,"g",{opacity:chosen ? 1 : ghost ? 0.34 : quiverMode ? 0.66 : selected ? 0.61 : 1});
       if (opts.labels) {
-        path(g,`M${p(mx,my)}L${p(lx,ly)}`,chosen?ink:"#6f9484",0.033,{"pointer-events":"none"});
+        if (!j.isolated) path(g,`M${p(mx,my)}L${p(lx,ly)}`,chosen?ink:"#6f9484",0.033,{"pointer-events":"none"});
         label(g,lx,ly,value,north,chosen,quiverMode ? null : trip,ink);
       } else if (chosen) {
         element(g,"circle",{cx:mx,cy:-my,r:0.084,fill:north?ink:"#fff",stroke:ink,"stroke-width":0.035});
@@ -1601,8 +1645,8 @@ a { color: #246c63; text-underline-offset: 2px; }
           cell.westDestination + " (west) < " + cell.northDestination + " (north), so the leftmost scan skips this letter.";
       } else {
         $("bridge-hint").textContent = model.elbows
-          ? "Each omitted letter gives one black–white bridge. Click a bridge to see its quiver vertex."
-          : "This filling has no dots, so it has no bridges.";
+          ? "Follow a wire from its southern mark to its last bridge. Click a bridge to see its quiver vertex."
+          : "This filling has no bridges. Each southern mark is isolated.";
       }
     }
     const swatch = (symbol, label) =>
