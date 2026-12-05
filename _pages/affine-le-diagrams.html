@@ -163,9 +163,6 @@ a { color: #246c63; text-underline-offset: 2px; }
 #bridge-picker label { font-size: .9rem; font-weight: 600; }
 #bridge-pick, #bridge-vertex { border: 1px solid #bdcec3; background-color: #fff; padding: 5px 8px; font-size: .88rem; border-radius: 5px; }
 #bridge-vertex:enabled:hover { background: #eef3ed; }
-.stage-wrap[data-view="films"] { background-image: none; }
-.film-bar { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; border-top: 1px solid var(--line); padding: 10px 20px; background: #f9fbf8; }
-.film-bar p { font-size: .9rem; color: var(--muted); }
 #vertex-film { border-radius: 5px; padding: 5px 8px; font-size: .88rem; justify-self: start; }
 @media (max-width: 850px) {
   .tabs { max-width: 100%; flex-wrap: wrap; }
@@ -304,12 +301,8 @@ a { color: #246c63; text-underline-offset: 2px; }
     <section class="card figure">
       <div class="figure-head"><h2 id="figure-title">Affine Le filling</h2>
         <div class="tabs" role="group" aria-label="Diagram view">
-          <button id="tile-mode" aria-pressed="true">Le filling</button><button id="bridge-mode" aria-pressed="false">Bridges</button><button id="film-mode" aria-pressed="false">Soap films</button><button id="trip-mode" aria-pressed="false">Trips</button><button id="quiver-mode" aria-pressed="false">Quiver</button>
+          <button id="tile-mode" aria-pressed="true">Le filling</button><button id="bridge-mode" aria-pressed="false">Bridges</button><button id="trip-mode" aria-pressed="false">Trips</button><button id="quiver-mode" aria-pressed="false">Quiver</button>
         </div>
-      </div>
-      <div class="film-bar" id="film-bar" hidden>
-        <label id="film-picker" class="vertex-pick" for="film-pick">Film from <select id="film-pick"></select></label>
-        <p id="film-summary"></p>
       </div>
       <div class="stage-wrap">
         <div class="stage" id="stage" tabindex="0" aria-label="Interactive periodic strip">
@@ -1254,7 +1247,7 @@ a { color: #246c63; text-underline-offset: 2px; }
     const h = last.y - first.y + (vertical ? 1.40 : 2.04);
     svg.setAttribute("viewBox", `${x0} ${-(y0+h)} ${w} ${h}`);
     const halfX = vertical ? 0 : 0.5, halfY = vertical ? 0.5 : 0;
-    const bridges = opts.mode === "bridges" || opts.mode === "films";
+    const bridges = opts.mode === "bridges";
     path(svg, `M${p(first.x-halfX,first.y-halfY)}L${p(last.x+halfX,last.y+halfY)}`, "#8fae9d", 0.028,
       bridges ? {"stroke-dasharray":"0.06 0.08","data-boundary-guide":"south"} : {});
     for (const trip of trips) {
@@ -1459,20 +1452,18 @@ a { color: #246c63; text-underline-offset: 2px; }
     svg.replaceChildren();
     svg.setAttribute("preserveAspectRatio","xMidYMid meet");
     const quiverMode=opts.mode==="quiver";
-    const filmMode=opts.mode==="films";
-    const filling=opts.mode==="filling", bridgeMode=opts.mode==="bridges" || filmMode;
+    const filling=opts.mode==="filling", bridgeMode=opts.mode==="bridges";
     const film=bridgeMode ? opts.film : null;
     const filmPeriod=film && opts.periods && Number.isSafeInteger(opts.filmPeriod) ? opts.filmPeriod : 0;
     const filmDescription=film ? `The teal region shows the whole film from bridge ${film.birthId}${opts.periods?` in period ${filmPeriod}`:" folded into one period"}. The bronze connector identifies its bridge.` : "";
     const lifted=quiverMode && opts.periods && Array.isArray(opts.quiver?.liftArrows);
     const name=quiverMode?(lifted?"Periodic quiver":"Quotient quiver in one representative period"):
-      filmMode?"Soap film on the periodic bridge diagram":bridgeMode?"Periodic bridge diagram":filling?"Affine Le filling":"Affine Le diagram";
+      film?`Soap film from bridge ${film.birthId}`:bridgeMode?"Periodic bridge diagram":filling?"Affine Le filling":"Affine Le diagram";
     element(svg, "title", {}, `${name} for [${model.window.join(", ")}]`);
     const descriptions = {
       quiver:"Frozen vertices are outlined squares. Mutable vertices are filled circles. Numbers on arrows give their multiplicities.",
       filling:"The north-to-south word uses its leftmost reduced subexpression. Each dot marks an elbow. Cells for selected crossings are empty.",
       bridges:"The graph retains each wire from its first bridge to its southern marked vertex. A wire with no bridge leaves an isolated southern vertex. Bridge numbers follow north-to-south word order."+(film?" "+filmDescription:""),
-      films:filmDescription || (model.elbows ? "Select a bridge to see its whole soap film." : "This diagram has no bridges."),
       trips:"Northern starts are filled circles and southern exits are outlined circles."
     };
     element(svg,"desc",{},`Rank ${k}, period ${n}, up-steps ${model.indexSet.join(", ")}. ${descriptions[opts.mode]}`);
@@ -1695,17 +1686,19 @@ a { color: #246c63; text-underline-offset: 2px; }
   const views = {
     filling: { button: "tile-mode", title: "Affine Le filling" },
     bridges: { button: "bridge-mode", title: "Bridge gadgets" },
-    films: { button: "film-mode", title: "Bridge soap films" },
     trips: { button: "trip-mode", title: "Boundary trips" },
     quiver: { button: "quiver-mode", title: "Richardson quiver" }
   };
-  const viewFromHash = () => Object.hasOwn(views, location.hash.slice(1)) ? location.hash.slice(1) : "filling";
+  function viewFromHash() {
+    const view = location.hash.slice(1);
+    if (view === "films") return "bridges";
+    return Object.hasOwn(views, view) ? view : "filling";
+  }
   let mode = viewFromHash();
   let quiver = null;
   let visibleQuiver = null;
   let selectedVertex = null;
   let selectedBridge = null;
-  let firstFilmBridge = null;
   let film = null;
   let filmPeriod = 0;
   let selected = null;
@@ -1772,10 +1765,9 @@ a { color: #246c63; text-underline-offset: 2px; }
   function renderDiagram() {
     if (!model) return;
     const drawingQuiver = mode === "quiver";
-    const drawingFilm = mode === "films";
     if (drawingQuiver && !visibleQuiver) prepareQuiver();
-    const showingFilm = drawingFilm || (mode === "bridges" && selectedBridge !== null);
-    if (showingFilm) prepareFilm();
+    const showingFilm = mode === "bridges" && selectedBridge !== null;
+    if (showingFilm && film?.birthId !== selectedBridge) film = AffineLeQuiver.traceFilm(model, selectedBridge);
     DiagramView.draw($("strip"), model, trips, {
       mode, selected, step, quiver: visibleQuiver, selectedVertex, selectedBridge, film: showingFilm ? film : null, filmPeriod,
       labels: $("labels").checked, periods: $("periods").checked
@@ -1783,14 +1775,12 @@ a { color: #246c63; text-underline-offset: 2px; }
     $("figure-title").textContent = views[mode].title;
     $("stage").parentElement.dataset.view = mode;
     $("strip").setAttribute("aria-label", views[mode].title + " on the periodic strip");
-    $("strip").setAttribute("role", mode === "bridges" || mode === "filling" || drawingFilm ? "group" : "img");
+    $("strip").setAttribute("role", mode === "bridges" || mode === "filling" ? "group" : "img");
     for (const [key, view] of Object.entries(views)) $(view.button).setAttribute("aria-pressed", key === mode);
     $("frozen-option").hidden = !drawingQuiver;
     $("quiver-panel").hidden = !drawingQuiver;
     $("trips-panel").hidden = mode !== "trips";
     $("bridge-tools").hidden = mode !== "bridges";
-    $("film-bar").hidden = !drawingFilm;
-    if (drawingFilm) showFilm();
     if (mode === "bridges") {
       $("bridge-picker").hidden = !model.elbows;
       $("bridge-pick").value = selectedBridge == null ? "" : String(selectedBridge);
@@ -1815,7 +1805,7 @@ a { color: #246c63; text-underline-offset: 2px; }
         ($("frozen").checked ? swatch('<rect x="5" y="3" width="12" height="12" rx="2" fill="#fff9eb" stroke="#77512f" stroke-width="2"/>', "Frozen") : "");
       return;
     }
-    if (drawingFilm || mode === "bridges") {
+    if (mode === "bridges") {
       const bridgeKey = swatch('<path d="M5 14L17 4" stroke="#24312d" stroke-width="2"/><circle cx="5" cy="14" r="3.3" fill="#24312d"/><circle cx="17" cy="4" r="3.3" fill="white" stroke="#24312d" stroke-width="1.5"/>', "Bridge at an elbow");
       const filmKey = swatch('<rect x="3" y="3" width="16" height="12" rx="2" fill="#399f92" fill-opacity=".55"/>', "Soap film");
       $("legend").innerHTML = bridgeKey + (showingFilm && film ? filmKey : "");
@@ -1825,22 +1815,6 @@ a { color: #246c63; text-underline-offset: 2px; }
     } else {
       $("legend").innerHTML = swatch(circle(true, "i"), "Northern entry") + swatch(circle(false, "j"), "Southern exit");
     }
-  }
-
-  function prepareFilm() {
-    selectedBridge ??= firstFilmBridge;
-    if (selectedBridge === null || film?.birthId === selectedBridge) return;
-    film = AffineLeQuiver.traceFilm(model, selectedBridge);
-  }
-
-  function showFilm() {
-    $("film-picker").hidden = !film;
-    if (!film) {
-      $("film-summary").textContent = "This filling has no bridges from which a soap film can start.";
-      return;
-    }
-    $("film-pick").value = String(film.birthId);
-    $("film-summary").textContent = filmOutcome();
   }
 
   function filmOutcome() {
@@ -2051,7 +2025,6 @@ a { color: #246c63; text-underline-offset: 2px; }
     $("trips-panel").hidden = true;
     $("bridge-tools").hidden = true;
     film = null;
-    $("film-bar").hidden = true;
     trips = [];
     gallery = [];
     selected = null;
@@ -2100,21 +2073,16 @@ a { color: #246c63; text-underline-offset: 2px; }
       selectedBridge = null;
       filmPeriod = 0;
       film = null;
-      firstFilmBridge = null;
       const bridgeOptions = document.createDocumentFragment();
-      const filmOptions = document.createDocumentFragment();
       bridgeOptions.append(new Option("All bridges", ""));
       gallery = AffineLeQuiver.orderedCells(model);
       gallery.forEach((cell, i) => {
         if (cell.kind !== "elbow") return;
-        firstFilmBridge ??= i + 1;
-        const option = new Option("Bridge " + (i + 1), i + 1);
-        bridgeOptions.append(option);
-        filmOptions.append(option.cloneNode(true));
+        bridgeOptions.append(new Option("Bridge " + (i + 1), i + 1));
       });
-      if (gallery[preferredFilm - 1]?.kind === "elbow") firstFilmBridge = preferredFilm;
+      if (mode === "bridges" && gallery[preferredFilm - 1]?.kind === "elbow") selectedBridge = preferredFilm;
+      if (location.hash === "#films") resolveFilmBookmark();
       $("bridge-pick").replaceChildren(bridgeOptions);
-      $("film-pick").replaceChildren(filmOptions);
       trips = traced;
       selected = null;
       step = -1;
@@ -2190,10 +2158,6 @@ a { color: #246c63; text-underline-offset: 2px; }
   }
 
   function switchMode(view) {
-    if (view === "films" && mode === "quiver" && selectedVertex !== null) {
-      selectedBridge = selectedVertex;
-      filmPeriod = 0;
-    }
     mode = view;
     if (location.hash !== "#" + view) location.hash = view;
     selected = null;
@@ -2228,7 +2192,7 @@ a { color: #246c63; text-underline-offset: 2px; }
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    const filmView = (mode === "films" || mode === "bridges") && selectedBridge !== null;
+    const filmView = mode === "bridges" && selectedBridge !== null;
     const subject = filmView ? "film-" + selectedBridge : selected ? "trip-" + selected : mode;
     link.download = "affine-le-" + model.window.join("-") + "-I-" + (model.indexSet.join("-") || "empty") +
       "-" + subject + ".svg";
@@ -2261,15 +2225,21 @@ a { color: #246c63; text-underline-offset: 2px; }
   for (const [key, view] of Object.entries(views)) $(view.button).addEventListener("click", () => switchMode(key));
   window.addEventListener("hashchange", () => {
     const view = viewFromHash();
+    if (location.hash === "#films") {
+      resolveFilmBookmark();
+      switchMode("bridges");
+      return;
+    }
     if (view !== mode) switchMode(view);
   });
   $("bridge-pick").addEventListener("change", () => selectBridge(Number($("bridge-pick").value) || null));
   $("bridge-vertex").addEventListener("click", () => openBridgeVertex(selectedBridge));
   $("vertex-film").addEventListener("click", () => {
-    switchMode("films");
-    $("film-pick").focus({preventScroll: true});
+    selectedBridge = selectedVertex;
+    filmPeriod = 0;
+    switchMode("bridges");
+    $("bridge-pick").focus({preventScroll: true});
   });
-  $("film-pick").addEventListener("change", () => selectBridge(Number($("film-pick").value)));
   function activateGadget(event) {
     const tile = event.target.closest("[data-dot], [data-bridge]");
     if (!tile || (event.type === "keydown" && event.key !== "Enter" && event.key !== " ")) return;
@@ -2280,7 +2250,7 @@ a { color: #246c63; text-underline-offset: 2px; }
       filmPeriod = period;
       switchMode("bridges");
       if (event.type === "keydown") $("bridge-pick").focus({preventScroll: true});
-    } else if ((mode === "bridges" || mode === "films") && tile.hasAttribute("data-bridge")) {
+    } else if (mode === "bridges" && tile.hasAttribute("data-bridge")) {
       selectBridge(Number(tile.dataset.bridge), period);
       if (event.type === "keydown") {
         const target = '[data-bridge="' + selectedBridge + '"][data-period="' + period + '"]';
@@ -2325,6 +2295,17 @@ a { color: #246c63; text-underline-offset: 2px; }
     if (event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom) $("guide").close();
   } });
   $("save").addEventListener("click", exportSvg);
+  // Keep saved film links on their original example and bridge.
+  function resolveFilmBookmark() {
+    const url = new URL(location.href);
+    const requested = Number(url.searchParams.get("bridge"));
+    if (gallery[requested - 1]?.kind === "elbow") selectedBridge = requested;
+    else if (selectedBridge === null && model?.elbows) selectedBridge = gallery.findIndex(cell => cell.kind === "elbow") + 1;
+    filmPeriod = 0;
+    if (selectedBridge !== null && url.protocol !== "file:") url.searchParams.set("bridge", selectedBridge);
+    url.hash = "bridges";
+    history.replaceState(history.state, "", url);
+  }
   const params = new URLSearchParams(location.search);
   const startExample = params.get("start");
   loadExample(Object.hasOwn(samples, startExample) ? startExample : "snider-a", Number(params.get("bridge")) || null);
