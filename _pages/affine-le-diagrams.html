@@ -11,7 +11,7 @@ sitemap: false
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#214d48">
-  <meta name="description" content="Construct an affine Le diagram, trace its lifted boundary trips, and draw its Richardson quiver on the elbows.">
+  <meta name="description" content="Construct an affine Le diagram, expand its dots into bridges, trace its trips, and check weak separation from the source Grassmann necklace.">
   <title>Affine Le diagrams</title>
   <style>
 :root {
@@ -87,6 +87,7 @@ h2 { font-size: 1.65rem; letter-spacing: -.035em; }
 .tabs button { font-size: .88rem; padding: 4px 14px; background: transparent; border: 1px solid transparent; color: var(--muted); border-radius: 4px; }
 .tabs button[aria-pressed="true"] { background: #fff; color: var(--forest); border-color: #c7d6cb; box-shadow: 0 1px 2px #24423810; }
 .stage-wrap { position: relative; background-color: #f5f8f3; background-image: radial-gradient(#bbccc275 .8px, transparent .9px); background-size: 14px 14px; border-block: 1px solid #d4e0d5; }
+.stage-wrap[data-view="filling"], .stage-wrap[data-view="bridges"] { background-image: none; }
 .stage { width: 100%; height: clamp(310px, 43vh, 545px); overflow: auto; overscroll-behavior: contain; scrollbar-color: #c7d3cb transparent; }
 .stage svg { display: block; height: 100%; width: 100%; }
 #strip [data-trip] { cursor: pointer; }
@@ -150,6 +151,15 @@ a { color: #246c63; text-underline-offset: 2px; }
 .vertex-link:hover { background: #e2eee4; }
 .figure-head { flex-wrap: wrap; }
 .tabs button { white-space: nowrap; }
+.bridge-tools { padding: 12px 20px 15px; border-top: 1px solid var(--line); }
+.bridge-tools p { font-size: .9rem; color: var(--muted); }
+#bridge-picker { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+#bridge-picker label { font-size: .9rem; font-weight: 600; }
+#bridge-pick, #bridge-vertex { border: 1px solid #bdcec3; background-color: #fff; padding: 5px 8px; font-size: .88rem; border-radius: 5px; }
+#bridge-vertex:enabled:hover { background: #eef3ed; }
+#strip [role="button"]:focus-visible { outline: 2px solid #487bba; outline-offset: 2px; }
+#separation-hint:empty { margin: 0 0 10px; }
+@media (max-width: 400px) { .tabs { flex-wrap: wrap; max-width: 100%; } }
 @media (max-width: 460px) { .tabs button { padding-inline: 9px; } }
 .chart-change,.generator button { width: 100%; padding: 8px 10px; font-size: .88rem; border-radius: 7px; min-height: 37px; }
 .chart-change { margin-top: 7px; color: var(--forest); background: #f3f7f2; border: 1px solid #cad9cd; }
@@ -203,7 +213,7 @@ a { color: #246c63; text-underline-offset: 2px; }
           <path d="M29 40v-2a5 5 0 0 1 5-5h8" stroke="#eab477"/>
         </g>
       </svg>
-      <div><h1>Affine Le diagrams</h1><p class="subtitle">Explore a periodic filling, its boundary trips, and its quiver.</p></div>
+      <div><h1>Affine Le diagrams</h1><p class="subtitle">Explore a periodic filling, its bridges, boundary trips, and quiver.</p></div>
     </div>
     <div class="mast-actions">
       <button class="quiet" id="guide-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5c4-1 6-.6 9 1.5C15 4.4 17 4 21 5v13c-4-1-6-.6-9 1.5C9 17.4 7 17 3 18zM12 6.5v13"/></svg>Reading guide</button>
@@ -234,8 +244,9 @@ a { color: #246c63; text-underline-offset: 2px; }
           <option value="custom" hidden>Custom input</option>
           <option value="snider-a">Snider · first chart</option>
           <option value="snider-b">Snider · second chart</option>
-          <option value="separation">Weak separation · different answers</option>
-          <option value="neither">Weak separation · neither necklace</option>
+          <option value="source-yes">Source necklace · weakly separated</option>
+          <option value="separation">Source necklace · alternating labels</option>
+          <option value="neither">Snider · source obstruction</option>
           <option value="martinez">Martinez · Figure 1 input</option>
           <option value="square">Gr(2, 4) · three-arrow quiver</option>
           <option value="elbows">Top cell · all elbows</option>
@@ -266,9 +277,9 @@ a { color: #246c63; text-underline-offset: 2px; }
 
   <div class="work-area">
     <section class="card figure">
-      <div class="figure-head"><h2 id="figure-title">Periodic strip</h2>
+      <div class="figure-head"><h2 id="figure-title">Affine Le filling</h2>
         <div class="tabs" role="group" aria-label="Diagram view">
-          <button id="trip-mode" aria-pressed="true">Trips</button><button id="tile-mode" aria-pressed="false">Le filling</button><button id="quiver-mode" aria-pressed="false">Quiver</button>
+          <button id="tile-mode" aria-pressed="true">Le filling</button><button id="bridge-mode" aria-pressed="false">Bridges</button><button id="trip-mode" aria-pressed="false">Trips</button><button id="quiver-mode" aria-pressed="false">Quiver</button>
         </div>
       </div>
       <div class="stage-wrap">
@@ -288,18 +299,22 @@ a { color: #246c63; text-underline-offset: 2px; }
           <label id="frozen-option" hidden><input id="frozen" type="checkbox" checked>Frozen vertices</label>
         </div>
       </div>
+      <div class="bridge-tools" id="bridge-tools" hidden>
+        <p id="bridge-hint"></p>
+        <div id="bridge-picker">
+          <label for="bridge-pick">Inspect a bridge</label>
+          <select id="bridge-pick"></select>
+          <button id="bridge-vertex" class="secondary" type="button" disabled>Show quiver vertex</button>
+        </div>
+      </div>
     </section>
 
     <section class="card separation-panel" aria-labelledby="separation-title">
-      <div class="data-head"><h2 id="separation-title">Weak separation</h2><span id="separation-index" class="set-label"></span></div>
-      <p class="hints" id="separation-hint">Does the index set separate weakly from every term of the necklace?</p>
+      <div class="data-head"><h2 id="separation-title">Source Grassmann necklace</h2><span id="separation-index" class="set-label"></span></div>
+      <p class="hints" id="separation-hint"></p>
       <div id="necklace-results">
-        <details id="target-details" class="necklace-details">
-          <summary><span>Target Grassmann necklace</span><span class="verdict" id="target-verdict"></span></summary>
-          <div id="target-terms" class="necklace-terms"></div>
-        </details>
         <details id="source-details" class="necklace-details">
-          <summary><span>Source Grassmann necklace</span><span class="verdict" id="source-verdict"></span></summary>
+          <summary><span>Weakly separated from every source term?</span><span class="verdict" id="source-verdict"></span></summary>
           <div id="source-terms" class="necklace-terms"></div>
         </details>
       </div>
@@ -333,9 +348,9 @@ a { color: #246c63; text-underline-offset: 2px; }
 
 <dialog id="guide" aria-labelledby="guide-title"><div class="guide-head"><h2 id="guide-title">Reading the diagram</h2><button id="guide-close" class="close" aria-label="Close guide">×</button></div>
   <h3>Build the strip</h3><p>The window gives the integer values of <i>f</i> on 1 through <i>n</i>. Its mean displacement is the rank <i>k</i>. The set <i>I</i> chooses the <i>k</i> up-steps. The other steps go right. A translated copy of this path forms the northern boundary.</p>
-  <h3>Check weak separation</h3><p>At cut <i>a</i>, take all lifts <i>j</i> with <i>j</i> &lt; <i>a</i> ≤ <i>f</i>(<i>j</i>). Their exit labels <i>f</i>(<i>j</i>) give the target necklace term, and their entry labels <i>j</i> give the source term, all reduced to 1 through <i>n</i>. The target is the cyclically minimal Grassmann necklace. The applet tests each convention separately.</p>
-  <p>For a term <i>J</i>, weak separation fails if four cyclically ordered labels alternate between <i>I</i> ∖ <i>J</i> and <i>J</i> ∖ <i>I</i>. Expand a necklace to inspect each test or use one of its terms as your index set. <a href="https://arxiv.org/html/2607.15672v1#S2.SS2" target="_blank" rel="noopener">Necklace conventions</a></p>
-  <h3>Read the filling</h3><p>This applet uses the reduced distinguished filling, read from north to south. In one period there are <i>k</i>(<i>n</i> − <i>k</i>) tiles. A crossing (0) carries two strands straight through. An elbow (+) connects west to south and north to east. Pale tiles show neighboring periods.</p>
+  <h3>Check the source necklace</h3><p>At cut <i>a</i>, take all integers <i>j</i> with <i>j</i> &lt; <i>a</i> ≤ <i>f</i>(<i>j</i>). Their entry labels <i>j</i>, reduced to 1 through <i>n</i>, form the source term <i>J</i><sub><i>a</i></sub>. Weak separation fails for a term <i>J</i> when four cyclically ordered labels alternate between <i>I</i> ∖ <i>J</i> and <i>J</i> ∖ <i>I</i>. Expand the result to see the witnesses or use a source term as your index set. <a href="https://arxiv.org/html/2607.15672v1#S2.SS2" target="_blank" rel="noopener">Necklace conventions</a></p>
+  <h3>Read the Le filling</h3><p>A dot marks each elbow (+). A crossing (0) leaves its square empty. In one period there are <i>k</i>(<i>n</i> − <i>k</i>) squares. The strands must realize <i>f</i>. Reading from the northern boundary, once two lifted strands cross, they cannot meet at a later elbow in this reduced distinguished filling.</p>
+  <h3>Expand the dots into bridges</h3><p>At each dot, the west and south arms meet at a black vertex. The north and east arms meet at a white vertex. A short edge joins the two vertices. In an empty square the two strands pass straight across each other independently. Each bridge gives one quiver vertex with the same tile number. <a href="https://arxiv.org/pdf/2210.04778#page=12" target="_blank" rel="noopener">GLSBS bridge convention, §3.2</a></p>
   <h3>Follow a trip</h3><p>A strand enters at northern label <i>i</i> and leaves at southern label <i>f</i>(<i>i</i>). Translating by one period adds <i>n</i> to both labels. Select a trip to see its full lift, then step through its tiles. An empty affine patch has no filling.</p>
   <h3>Read the quiver</h3><p>Each elbow carries one quiver vertex. Its number is the tile’s position in the sweep from the northern to the southern boundary, counting both crossings and elbows. The applet computes the positive chronological film quiver for this rightmost subexpression. A vertex is mutable when its film closes on the way back to the northern boundary. An open film gives a frozen vertex.</p>
   <p>Arrows record signed film intersections and have at least one mutable endpoint. An arrow’s weight counts its multiplicity. When you select an elbow, a period offset on a neighbor tells you which translated copy meets it. Turn off <b>Adjacent periods</b> to see the quotient in one period, or turn off <b>Frozen vertices</b> to see the principal quiver.</p>
@@ -859,10 +874,14 @@ a { color: #246c63; text-underline-offset: 2px; }
     }
   }
 
+  function orderedCells(model) {
+    const depth = cell => model.k * cell.x - model.width * cell.y;
+    return [...model.cells].sort((a, b) => depth(a) - depth(b) || a.x - b.x);
+  }
+
   function compute(model) {
-    const { n, k, width } = model;
-    const depth = cell => k * cell.x - width * cell.y;
-    const gallery = [...model.cells].sort((a, b) => depth(a) - depth(b) || a.x - b.x);
+    const { n, k } = model;
+    const gallery = orderedCells(model);
     // At (x,y) the frontier replaces its U,R edges by R,U. The first
     // frontier slot has lifted index x+y+1-k measured from (0,k).
     const level = cell => cell.x + cell.y + 1 - k;
@@ -984,7 +1003,7 @@ a { color: #246c63; text-underline-offset: 2px; }
     return answer;
   }
 
-  globalThis.AffineLeQuiver = { compute };
+  globalThis.AffineLeQuiver = { compute, orderedCells };
   if (typeof module !== "undefined" && module.exports) module.exports = globalThis.AffineLeQuiver;
 })();
 
@@ -1021,14 +1040,64 @@ a { color: #246c63; text-underline-offset: 2px; }
     });
   }
 
-  function markTile(parent, x, y, kind) {
-    if (kind === "cross") {
-      element(parent, "ellipse", { cx: x + 0.5, cy: -y - 0.5, rx: 0.105, ry: 0.165,
-        stroke: "#617069", "stroke-width": 0.038, fill: "none" });
-    } else {
-      path(parent, `M${p(x + 0.35, y + 0.5)}h0.30M${p(x + 0.5, y + 0.65)}v0.30`,
-        "#36745d", 0.046);
+  function cellAction(x, y, period, name, id, action) {
+    return {
+      [`data-${name}`]: id, "data-x": x, "data-y": y, "data-period": period,
+      role: "button", tabindex: period === 0 ? 0 : -1, cursor: "pointer",
+      "aria-label": action
+    };
+  }
+
+  function drawDot(parent, x, y, period, id) {
+    const action = `Show bridge ${id}`;
+    const dot = element(parent, "circle", {
+      ...cellAction(x, y, period, "dot", id, action),
+      cx: x + 0.5, cy: -y - 0.5, r: 0.107, fill: "#203c32",
+      stroke: "transparent", "stroke-width": 0.22, "pointer-events": "all",
+      opacity: period === 0 ? 1 : 0.32
+    });
+    element(dot, "title", {}, action);
+  }
+
+  function drawBridgeTile(parent, cell, visits, period, model, id, selected) {
+    const x = cell.x + period * model.width, y = cell.y + period * model.k;
+    const elbow = cell.kind === "elbow";
+    const action = `Inspect quiver vertex ${id}`;
+    const attrs = elbow ? cellAction(x, y, period, "bridge", id, action) :
+      { "data-crossing": id, "data-x": x, "data-y": y, "data-period": period };
+    const g = element(parent, "g", { ...attrs, opacity: period === 0 ? 1 : 0.36 });
+    if (elbow) element(g, "title", {}, `Bridge ${id} · ${action}`);
+    const wire = "#476055";
+    // North and west are the incoming ports. The gap at a crossing keeps the
+    // two uninterrupted paths distinguishable in this projection.
+    for (const enter of ["N", "W"]) {
+      const { s } = visits.find(visit => visit.s.enter === enter);
+      if (!elbow && enter === "W") {
+        path(g, `M${p(x+0.36,y+0.5)}h0.28`, "#eef5ef", 0.133);
+      }
+      const copy = period - s.period;
+      path(g, curve(s,copy*model.width,copy*model.k), wire, 0.049,
+        { "data-wire": enter + s.exit });
     }
+    if (!elbow) return;
+
+    // At t=1/2 on the two quadratic elbows the coordinates are 3/8 and
+    // 5/8. In the positive gallery W–S occupies the lower active slot.
+    const black = p(x+0.375,y+0.375), white = p(x+0.625,y+0.625);
+    const connector = `M${black}L${white}`;
+    if (selected) {
+      g.setAttribute("data-selected", "true");
+      path(g,connector,"#efd082",0.245,{"data-bridge-highlight":id});
+    }
+    path(g,connector,"#232d28",0.057,{"data-bridge-edge":id});
+    const endpoint = (at, shade) => element(g,"circle",{
+      "data-endpoint":shade, cx:x+at, cy:-y-at, r:0.079,
+      fill:shade === "black" ? "#202923" : "#fff", stroke:"#202923", "stroke-width":0.035
+    });
+    endpoint(0.375,"black");
+    endpoint(0.625,"white");
+    // Enlarge the bridge's click target without adding a visible mark.
+    path(g,connector,"transparent",0.30,{"pointer-events":"stroke"});
   }
 
   function label(parent, x, y, value, north, active, trip, selectedColor) {
@@ -1216,19 +1285,30 @@ a { color: #246c63; text-underline-offset: 2px; }
     svg.replaceChildren();
     svg.setAttribute("preserveAspectRatio","xMidYMid meet");
     const quiverMode=opts.mode==="quiver";
+    const filling=opts.mode==="filling", bridgeMode=opts.mode==="bridges";
     const lifted=quiverMode && opts.periods && Array.isArray(opts.quiver?.liftArrows);
-    const name=quiverMode?(lifted?"Periodic quiver":"Quotient quiver in one representative period"):"Affine Le diagram";
+    const name=quiverMode?(lifted?"Periodic quiver":"Quotient quiver in one representative period"):
+      bridgeMode?"Periodic bridge diagram":filling?"Affine Le filling":"Affine Le diagram";
     element(svg, "title", {}, `${name} for [${model.window.join(", ")}]`);
-    element(svg, "desc", {}, `Rank ${k}, period ${n}, up-steps ${model.indexSet.join(", ")}. ${quiverMode ? "Frozen vertices are outlined squares. Mutable vertices are filled circles. Numbers on arrows give their multiplicities." : "Northern starts are filled circles and southern exits are outlined circles."}`);
+    const descriptions = {
+      quiver:"Frozen vertices are outlined squares. Mutable vertices are filled circles. Numbers on arrows give their multiplicities.",
+      filling:"Each dot marks an elbow. Cells for crossings are empty.",
+      bridges:"Each elbow has a bridge from the black west–south wire to the white north–east wire. Straight wires pass through ordinary crossings.",
+      trips:"Northern starts are filled circles and southern exits are outlined circles."
+    };
+    element(svg,"desc",{},`Rank ${k}, period ${n}, up-steps ${model.indexSet.join(", ")}. ${descriptions[opts.mode]}`);
     if (!cells.length) {
       emptyStrip(svg, model, trips, opts);
       return;
     }
 
-    const selected = quiverMode ? null : trips.find(t => t.start === opts.selected);
+    const selected = opts.mode === "trips" ? trips.find(t => t.start === opts.selected) : null;
     const active = selected?.segments[opts.step];
     const ink = selected ? color(selected.start) : "";
-    const filling = opts.mode === "filling";
+    const slotIds = new Map();
+    if (filling || bridgeMode) {
+      AffineLeQuiver.orderedCells(model).forEach((cell,i) => slotIds.set(cell,i+1));
+    }
     const baseBottom = cells[0].y;
     const baseTop = cells[cells.length - 1].y + 1;
     const extraX = opts.periods ? Math.min(0.72 * width, 4) : 0;
@@ -1285,10 +1365,18 @@ a { color: #246c63; text-underline-offset: 2px; }
         element(tileLayer,"rect",{ x, y:-y-1, width:1, height:1, fill:isStep ? "#f9e8b6" : "#eef5ef",
           stroke:isStep ? "#ad8531" : "#8fae9d", "stroke-width":isStep ? 0.045 : 0.018,
           opacity:isStep || !ghost ? 1 : 0.36 });
-        if (filling || quiverMode) {
-          const g = quiverMode ? element(symbolLayer,"g",{opacity:ghost ? 0.10 : 0.21})
-            : ghost ? element(symbolLayer,"g",{opacity:0.28}) : symbolLayer;
-          markTile(g,x,y,c.kind);
+        if (filling) {
+          if (c.kind === "elbow") drawDot(symbolLayer,x,y,q,slotIds.get(c));
+          continue;
+        }
+        if (quiverMode) {
+          if (c.kind === "elbow") element(symbolLayer,"circle",{cx:x+0.5,cy:-y-0.5,r:0.07,
+            fill:"#47675a",opacity:ghost ? 0.10 : 0.20});
+          continue;
+        }
+        if (bridgeMode) {
+          const id=slotIds.get(c);
+          drawBridgeTile(symbolLayer,c,byCell.get(`${c.x},${c.y}`),q,model,id,opts.selectedBridge===id);
           continue;
         }
         for (const {s,start} of byCell.get(`${c.x},${c.y}`)) {
@@ -1378,6 +1466,7 @@ a { color: #246c63; text-underline-offset: 2px; }
   const samples = {
     "snider-a": [[5, 4, 6, 8, 7, 9, 10], [1, 2, 4]],
     "snider-b": [[5, 4, 6, 8, 7, 9, 10], [4, 6, 7]],
+    "source-yes": [[2, 5, 4, 7], [2, 4]],
     separation: [[2, 5, 4, 7], [1, 3]],
     neither: [[5, 4, 6, 8, 7, 9, 10], [2, 3, 7]],
     martinez: [[4, 10, 7, 9, 11, 8, 12, 14, 13, 16, 17], [2, 5, 8, 10, 11]],
@@ -1387,10 +1476,18 @@ a { color: #246c63; text-underline-offset: 2px; }
   };
   let model = null;
   let trips = [];
-  let mode = location.hash === "#quiver" ? "quiver" : "trips";
+  const views = {
+    filling: { button: "tile-mode", title: "Affine Le filling" },
+    bridges: { button: "bridge-mode", title: "Bridge gadgets" },
+    trips: { button: "trip-mode", title: "Boundary trips" },
+    quiver: { button: "quiver-mode", title: "Richardson quiver" }
+  };
+  const viewFromHash = () => Object.hasOwn(views, location.hash.slice(1)) ? location.hash.slice(1) : "filling";
+  let mode = viewFromHash();
   let quiver = null;
   let visibleQuiver = null;
   let selectedVertex = null;
+  let selectedBridge = null;
   let selected = null;
   let step = -1;
   let zoom = 1;
@@ -1398,7 +1495,6 @@ a { color: #246c63; text-underline-offset: 2px; }
   let analysis = null;
 
   const formatSet = set => "{" + set.join(", ") + "}";
-  const necklaceTypes = ["target", "source"];
 
   function report(text) { $("status").textContent = text; }
 
@@ -1409,21 +1505,21 @@ a { color: #246c63; text-underline-offset: 2px; }
     el.hidden = !message;
   }
 
-  function fillTermList(type) {
-    const area = $(type + "-terms");
-    if (!analysis || !$(type + "-details").open || area.childElementCount) return;
+  function fillTermList() {
+    const area = $("source-terms");
+    if (!analysis || !$("source-details").open || area.childElementCount) return;
     const help = document.createElement("p");
     help.textContent = "Select a term to use it as I.";
     const list = document.createElement("div");
     list.className = "term-list";
-    for (const term of analysis[type].terms) {
+    for (const term of analysis.source.terms) {
       const row = document.createElement("div");
       row.className = "term-row";
       const use = document.createElement("button");
       use.type = "button";
       use.dataset.term = term.index;
       use.textContent = "J" + String(term.index).replace(/\d/g, d => "₀₁₂₃₄₅₆₇₈₉"[Number(d)]) + " = " + formatSet(term.set);
-      use.setAttribute("aria-label", "Use " + type + " term " + term.index + ", " + formatSet(term.set) + ", as the index set");
+      use.setAttribute("aria-label", "Use source term " + term.index + ", " + formatSet(term.set) + ", as the index set");
       const note = document.createElement("span");
       note.className = "term-note";
       if (term.witness) {
@@ -1442,19 +1538,15 @@ a { color: #246c63; text-underline-offset: 2px; }
   function showSeparation(hint) {
     $("necklace-results").hidden = !analysis;
     $("separation-index").textContent = analysis ? "I = " + formatSet(analysis.indexSet) : "";
-    $("separation-hint").textContent = hint || (analysis?.inPositroid
-      ? "Is I weakly separated from every term? Expand a necklace to inspect the comparisons."
-      : "This index set gives an empty patch. Its weak-separation tests are shown below.");
-    for (const type of necklaceTypes) {
-      $(type + "-terms").replaceChildren();
-      if (!analysis) continue;
-      const result = analysis[type];
-      const verdict = $(type + "-verdict");
-      verdict.className = "verdict " + (result.weaklySeparated ? "yes" : "no");
-      const count = result.failures.length;
-      verdict.textContent = result.weaklySeparated ? "Yes" : "No · " + count + (count === 1 ? " term fails" : " terms fail");
-      fillTermList(type);
-    }
+    $("separation-hint").textContent = hint || (analysis?.inPositroid ? "" : "This index set gives an empty patch. You can still check weak separation.");
+    $("source-terms").replaceChildren();
+    if (!analysis) return;
+    const result = analysis.source;
+    const verdict = $("source-verdict");
+    verdict.className = "verdict " + (result.weaklySeparated ? "yes" : "no");
+    const count = result.failures.length;
+    verdict.textContent = result.weaklySeparated ? "Yes" : "No · " + count + (count === 1 ? " term fails" : " terms fail");
+    fillTermList();
   }
 
   function renderDiagram() {
@@ -1462,17 +1554,26 @@ a { color: #246c63; text-underline-offset: 2px; }
     const drawingQuiver = mode === "quiver";
     if (drawingQuiver && !visibleQuiver) prepareQuiver();
     DiagramView.draw($("strip"), model, trips, {
-      mode, selected, step, quiver: visibleQuiver, selectedVertex,
+      mode, selected, step, quiver: visibleQuiver, selectedVertex, selectedBridge,
       labels: $("labels").checked, periods: $("periods").checked
     });
-    $("figure-title").textContent = drawingQuiver ? "Richardson quiver" : "Periodic strip";
-    $("strip").setAttribute("aria-label", drawingQuiver ? "Richardson quiver on the elbows of the periodic strip" : "Periodic affine Le diagram");
-    $("quiver-mode").setAttribute("aria-pressed", drawingQuiver);
+    $("figure-title").textContent = views[mode].title;
+    $("stage").parentElement.dataset.view = mode;
+    $("strip").setAttribute("aria-label", views[mode].title + " on the periodic strip");
+    $("strip").setAttribute("role", mode === "bridges" || mode === "filling" ? "group" : "img");
+    for (const [key, view] of Object.entries(views)) $(view.button).setAttribute("aria-pressed", key === mode);
     $("frozen-option").hidden = !drawingQuiver;
     $("quiver-panel").hidden = !drawingQuiver;
-    $("trips-panel").hidden = drawingQuiver;
-    $("trip-mode").setAttribute("aria-pressed", mode === "trips");
-    $("tile-mode").setAttribute("aria-pressed", mode === "filling");
+    $("trips-panel").hidden = mode !== "trips";
+    $("bridge-tools").hidden = mode !== "bridges";
+    if (mode === "bridges") {
+      $("bridge-picker").hidden = !model.elbows;
+      $("bridge-pick").value = selectedBridge == null ? "" : String(selectedBridge);
+      $("bridge-vertex").disabled = selectedBridge == null;
+      $("bridge-hint").textContent = model.elbows
+        ? "Each dot opens into one black–white bridge. Click a bridge to see its quiver vertex."
+        : "This filling has no dots, so it has no bridges.";
+    }
     const swatch = (symbol, label) =>
       '<span class="legend-item"><svg viewBox="0 0 22 18" aria-hidden="true">' + symbol + '</svg>' + label + '</span>';
     const circle = (filled, letter) =>
@@ -1483,10 +1584,14 @@ a { color: #246c63; text-underline-offset: 2px; }
         ($("frozen").checked ? swatch('<rect x="5" y="3" width="12" height="12" rx="2" fill="#fff9eb" stroke="#77512f" stroke-width="2"/>', "Frozen") : "");
       return;
     }
-    $("legend").innerHTML = mode === "trips"
-      ? swatch(circle(true, "i"), "Northern entry") + swatch(circle(false, "j"), "Southern exit")
-      : swatch('<text x="11" y="15" text-anchor="middle" font-size="17" fill="#25554e">+</text>', "Elbow") +
-        swatch('<text x="11" y="14" text-anchor="middle" font-family="monospace" font-size="14" fill="#4d5954">0</text>', "Crossing");
+    if (mode === "bridges") {
+      $("legend").innerHTML = swatch('<path d="M5 14L17 4" stroke="#24312d" stroke-width="2"/><circle cx="5" cy="14" r="3.3" fill="#24312d"/><circle cx="17" cy="4" r="3.3" fill="white" stroke="#24312d" stroke-width="1.5"/>', "Bridge at an elbow");
+    } else if (mode === "filling") {
+      $("legend").innerHTML = swatch('<circle cx="11" cy="9" r="4" fill="#234d43"/>', "Elbow · select a dot to see its bridge") +
+        swatch('<rect x="4" y="2" width="14" height="14" fill="#eef5ef" stroke="#8fae9d"/>', "Empty = crossing");
+    } else {
+      $("legend").innerHTML = swatch(circle(true, "i"), "Northern entry") + swatch(circle(false, "j"), "Southern exit");
+    }
   }
 
   function prepareQuiver() {
@@ -1603,6 +1708,7 @@ a { color: #246c63; text-underline-offset: 2px; }
     selected = start;
     step = -1;
     mode = "trips";
+    if (location.hash !== "#trips") location.hash = "trips";
     zoom = 1;
     renderDiagram();
     syncZoom();
@@ -1657,6 +1763,8 @@ a { color: #246c63; text-underline-offset: 2px; }
     model = null;
     quiver = visibleQuiver = selectedVertex = null;
     $("quiver-panel").hidden = true;
+    $("trips-panel").hidden = true;
+    $("bridge-tools").hidden = true;
     trips = [];
     selected = null;
     $("error").hidden = false;
@@ -1700,6 +1808,13 @@ a { color: #246c63; text-underline-offset: 2px; }
       }
       model = built;
       quiver = visibleQuiver = selectedVertex = null;
+      selectedBridge = null;
+      const bridgeOptions = document.createDocumentFragment();
+      bridgeOptions.append(new Option("All bridges", ""));
+      AffineLeQuiver.orderedCells(model).forEach((cell, i) => {
+        if (cell.kind === "elbow") bridgeOptions.append(new Option("Bridge " + (i + 1), i + 1));
+      });
+      $("bridge-pick").replaceChildren(bridgeOptions);
       trips = traced;
       selected = null;
       step = -1;
@@ -1716,7 +1831,7 @@ a { color: #246c63; text-underline-offset: 2px; }
       showError(error);
     }
     showSeparation(analysis ? "" : "Enter a valid window and a rank-sized index set to check weak separation.");
-    for (const id of ["save", "trip-mode", "tile-mode", "quiver-mode", "labels", "periods", "frozen", "all"]) $(id).disabled = !model;
+    for (const id of ["save", ...Object.values(views).map(view => view.button), "labels", "periods", "frozen", "all"]) $(id).disabled = !model;
     zoom = 1;
     syncZoom();
   }
@@ -1774,12 +1889,25 @@ a { color: #246c63; text-underline-offset: 2px; }
 
   function switchMode(view) {
     mode = view;
+    if (location.hash !== "#" + view) location.hash = view;
     selected = null;
     step = -1;
     zoom = 1;
     renderDiagram();
     showDetails();
     syncZoom();
+  }
+
+  function openBridgeVertex(id) {
+    if (!model || id == null) return;
+    selectedVertex = id;
+    if (!quiver) quiver = AffineLeQuiver.compute(model);
+    if (!$("frozen").checked && quiver.vertices.find(v => v.id === id)?.frozen) {
+      $("frozen").checked = true;
+    }
+    visibleQuiver = null;
+    switchMode("quiver");
+    $("vertex-pick").focus({ preventScroll: true });
   }
 
   function exportSvg() {
@@ -1812,20 +1940,39 @@ a { color: #246c63; text-underline-offset: 2px; }
   $("generate-form").addEventListener("submit", generateExample);
   $("example-n").addEventListener("input", () => { $("example-k").max = $("example-n").value || 64; });
   $("change-chart").addEventListener("click", changeChart);
-  for (const type of necklaceTypes) {
-    $(type + "-details").addEventListener("toggle", () => fillTermList(type));
-    $(type + "-terms").addEventListener("click", event => {
-      const item = event.target.closest("button[data-term]");
-      if (!item || !analysis) return;
-      const index = Number(item.dataset.term);
-      applyExample(analysis.window, analysis[type].terms[index - 1].set);
-      $(type + "-terms").querySelector('button[data-term="' + index + '"]')?.focus();
-    });
-  }
+  $("source-details").addEventListener("toggle", fillTermList);
+  $("source-terms").addEventListener("click", event => {
+    const item = event.target.closest("button[data-term]");
+    if (!item || !analysis) return;
+    const index = Number(item.dataset.term);
+    applyExample(analysis.window, analysis.source.terms[index - 1].set);
+    $("source-terms").querySelector('button[data-term="' + index + '"]')?.focus();
+  });
   $("examples").addEventListener("change", () => { if (samples[$("examples").value]) loadExample($("examples").value); });
-  $("trip-mode").addEventListener("click", () => switchMode("trips"));
-  $("tile-mode").addEventListener("click", () => switchMode("filling"));
-  $("quiver-mode").addEventListener("click", () => switchMode("quiver"));
+  for (const [key, view] of Object.entries(views)) $(view.button).addEventListener("click", () => switchMode(key));
+  window.addEventListener("hashchange", () => {
+    const view = viewFromHash();
+    if (view !== mode) switchMode(view);
+  });
+  $("bridge-pick").addEventListener("change", () => {
+    selectedBridge = Number($("bridge-pick").value) || null;
+    renderDiagram();
+  });
+  $("bridge-vertex").addEventListener("click", () => openBridgeVertex(selectedBridge));
+  function activateGadget(event) {
+    const tile = event.target.closest("[data-dot], [data-bridge]");
+    if (!tile || (event.type === "keydown" && event.key !== "Enter" && event.key !== " ")) return;
+    event.preventDefault();
+    if (mode === "filling" && tile.hasAttribute("data-dot")) {
+      selectedBridge = Number(tile.dataset.dot);
+      switchMode("bridges");
+      $("bridge-pick").focus({ preventScroll: true });
+    } else if (mode === "bridges" && tile.hasAttribute("data-bridge")) {
+      openBridgeVertex(Number(tile.dataset.bridge));
+    }
+  }
+  $("strip").addEventListener("click", activateGadget);
+  $("strip").addEventListener("keydown", activateGadget);
   $("frozen").addEventListener("change", () => { visibleQuiver = null; renderDiagram(); });
   $("vertex-pick").addEventListener("change", () => selectVertex(Number($("vertex-pick").value) || null));
   $("clear-vertex").addEventListener("click", () => selectVertex(null));
