@@ -151,6 +151,43 @@ a { color: #246c63; text-underline-offset: 2px; }
 .figure-head { flex-wrap: wrap; }
 .tabs button { white-space: nowrap; }
 @media (max-width: 460px) { .tabs button { padding-inline: 9px; } }
+.chart-change,.generator button { width: 100%; padding: 8px 10px; font-size: .88rem; border-radius: 7px; min-height: 37px; }
+.chart-change { margin-top: 7px; color: var(--forest); background: #f3f7f2; border: 1px solid #cad9cd; }
+.chart-change:hover { background: #e7f0e7; }
+.chart-change i, .sizes i { font-family: var(--serif); }
+.generator { margin-top: 17px; padding-top: 16px; border-top: 1px solid var(--line); }
+.generator h3 { font-size: 1.25rem; }
+.sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 9px; }
+.sizes label { color: var(--muted); margin: 0; }
+.sizes input { display: block; width: 100%; min-width: 0; padding: 6px 9px; margin-top: 4px; background: #fcfdfa; border: 1px solid #b8c8c1; border-radius: 6px; font: .93rem var(--mono); }
+.helper-feedback { margin-top: 7px; font-size: .85rem; color: var(--forest); }
+.helper-feedback.problem { color: #88392f; }
+.separation-panel { padding: 19px 22px; }
+.separation-panel h2 { font-size: 1.52rem; }
+.set-label { color: var(--muted); font: .92rem var(--mono); overflow-wrap: anywhere; }
+.separation-panel > .data-head { flex-wrap: wrap; }
+.necklace-details { border-top: 1px solid var(--line); }
+.necklace-details summary { display: flex; align-items: center; gap: 9px; cursor: pointer; padding: 10px 0; font-size: .93rem; font-weight: 550; list-style: none; }
+.necklace-details summary::-webkit-details-marker { display: none; }
+.necklace-details summary::before { content: ""; width: 6px; height: 6px; border: solid #496a5e; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+.necklace-details[open] summary::before { transform: rotate(45deg); }
+.verdict { margin-left: auto; border-radius: 5px; font-size: .84rem; padding: 2px 8px; white-space: nowrap; }
+.verdict.yes { color: #175341; background: #e6f3e9; }
+.verdict.no { color: #813e23; background: #fbecdd; }
+.necklace-terms { padding: 0 0 12px 15px; }
+.necklace-terms p { color: var(--muted); font-size: .86rem; margin-bottom: 8px; }
+.term-list { display: grid; gap: 5px; }
+.term-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.term-row button { justify-content: flex-start; overflow-wrap: anywhere; text-align: left; background: #f7faf6; border: 1px solid #cad7cc; border-radius: 5px; padding: 4px 7px; font: .85rem/1.4 var(--mono); }
+.term-row button:hover { background: #e7f0e8; }
+.term-note { font-size: .84rem; color: var(--muted); }
+.term-note.failed { color: #813e23; }
+@media (max-width: 730px) {
+  .config .generator { display: block; }
+  .generator .sizes { display: inline-grid; width: min(100%,165px); margin: 9px 10px 4px 0; vertical-align: bottom; }
+  .generator .secondary { width: auto; margin-bottom: 4px; }
+  .separation-panel { padding-inline: 16px; }
+}
 
 </style>
 </head>
@@ -189,18 +226,31 @@ a { color: #246c63; text-underline-offset: 2px; }
         <p class="error" id="error" role="alert" hidden></p>
         <button class="primary" type="submit">Construct diagram</button>
       </form>
+      <button class="chart-change" id="change-chart" type="button">Try another <i>I</i> for this <i>f</i></button>
+      <p class="helper-feedback" id="chart-status" role="status" hidden></p>
       <div class="examples">
         <label for="examples">Load an example</label>
         <select id="examples">
           <option value="custom" hidden>Custom input</option>
           <option value="snider-a">Snider · first chart</option>
           <option value="snider-b">Snider · second chart</option>
+          <option value="separation">Weak separation · different answers</option>
+          <option value="neither">Weak separation · neither necklace</option>
           <option value="martinez">Martinez · Figure 1 input</option>
           <option value="square">Gr(2, 4) · three-arrow quiver</option>
           <option value="elbows">Top cell · all elbows</option>
           <option value="crossings">Coordinate point · all crossings</option>
         </select>
       </div>
+      <form class="generator" id="generate-form" novalidate>
+        <h3>Generate an example</h3>
+        <div class="sizes">
+          <label for="example-n">Period <i>n</i><input id="example-n" type="number" min="1" max="64" step="1" value="7" required></label>
+          <label for="example-k">Rank <i>k</i><input id="example-k" type="number" min="0" max="7" step="1" value="3" required></label>
+        </div>
+        <button class="secondary" type="submit">Generate a random example</button>
+        <p id="generator-status" class="helper-feedback" role="status" hidden></p>
+      </form>
     </section>
     <section class="card data">
       <div class="data-head"><h2>Diagram data</h2><span class="grassmannian" id="grassmannian"></span></div>
@@ -240,6 +290,21 @@ a { color: #246c63; text-underline-offset: 2px; }
       </div>
     </section>
 
+    <section class="card separation-panel" aria-labelledby="separation-title">
+      <div class="data-head"><h2 id="separation-title">Weak separation</h2><span id="separation-index" class="set-label"></span></div>
+      <p class="hints" id="separation-hint">Does the index set separate weakly from every term of the necklace?</p>
+      <div id="necklace-results">
+        <details id="target-details" class="necklace-details">
+          <summary><span>Target Grassmann necklace</span><span class="verdict" id="target-verdict"></span></summary>
+          <div id="target-terms" class="necklace-terms"></div>
+        </details>
+        <details id="source-details" class="necklace-details">
+          <summary><span>Source Grassmann necklace</span><span class="verdict" id="source-verdict"></span></summary>
+          <div id="source-terms" class="necklace-terms"></div>
+        </details>
+      </div>
+    </section>
+
     <section class="card trip-panel" id="trips-panel">
       <div class="trips-head"><h2>Boundary trips</h2><button class="all" id="all" aria-pressed="true">Show all</button></div>
       <p class="hints">Select a northern starting label to follow its trip to the southern boundary.</p>
@@ -268,6 +333,8 @@ a { color: #246c63; text-underline-offset: 2px; }
 
 <dialog id="guide" aria-labelledby="guide-title"><div class="guide-head"><h2 id="guide-title">Reading the diagram</h2><button id="guide-close" class="close" aria-label="Close guide">×</button></div>
   <h3>Build the strip</h3><p>The window gives the integer values of <i>f</i> on 1 through <i>n</i>. Its mean displacement is the rank <i>k</i>. The set <i>I</i> chooses the <i>k</i> up-steps. The other steps go right. A translated copy of this path forms the northern boundary.</p>
+  <h3>Check weak separation</h3><p>At cut <i>a</i>, take all lifts <i>j</i> with <i>j</i> &lt; <i>a</i> ≤ <i>f</i>(<i>j</i>). Their exit labels <i>f</i>(<i>j</i>) give the target necklace term, and their entry labels <i>j</i> give the source term, all reduced to 1 through <i>n</i>. The target is the cyclically minimal Grassmann necklace. The applet tests each convention separately.</p>
+  <p>For a term <i>J</i>, weak separation fails if four cyclically ordered labels alternate between <i>I</i> ∖ <i>J</i> and <i>J</i> ∖ <i>I</i>. Expand a necklace to inspect each test or use one of its terms as your index set. <a href="https://arxiv.org/html/2607.15672v1#S2.SS2" target="_blank" rel="noopener">Necklace conventions</a></p>
   <h3>Read the filling</h3><p>This applet uses the reduced distinguished filling, read from north to south. In one period there are <i>k</i>(<i>n</i> − <i>k</i>) tiles. A crossing (0) carries two strands straight through. An elbow (+) connects west to south and north to east. Pale tiles show neighboring periods.</p>
   <h3>Follow a trip</h3><p>A strand enters at northern label <i>i</i> and leaves at southern label <i>f</i>(<i>i</i>). Translating by one period adds <i>n</i> to both labels. Select a trip to see its full lift, then step through its tiles. An empty affine patch has no filling.</p>
   <h3>Read the quiver</h3><p>Each elbow carries one quiver vertex. Its number is the tile’s position in the sweep from the northern to the southern boundary, counting both crossings and elbows. The applet computes the positive chronological film quiver for this rightmost subexpression. A vertex is mutable when its film closes on the way back to the northern boundary. An open film gives a frozen vertex.</p>
@@ -293,10 +360,11 @@ a { color: #246c63; text-underline-offset: 2px; }
     const isWindow = field === "window";
     const title = isWindow ? "window" : "index set";
     if (Array.isArray(value)) {
-      if (value.some(item => !Number.isSafeInteger(item))) {
+      const entries = [...value];
+      if (entries.some(item => !Number.isSafeInteger(item))) {
         invalid(field, `Every entry in the ${title} must be an integer.`);
       }
-      return [...value];
+      return entries;
     }
     if (typeof value !== "string") invalid(field, `Enter the ${title} as a list of integers.`);
     let content = value.trim();
@@ -321,9 +389,8 @@ a { color: #246c63; text-underline-offset: 2px; }
   const parseWindow = value => parseList(value, "window");
   const parseIndexSet = value => parseList(value, "indexSet");
 
-  function construct(windowInput, indexInput) {
+  function inspectWindow(windowInput) {
     const window = parseWindow(windowInput);
-    const indexSet = parseIndexSet(indexInput).sort((a, b) => a - b);
     const n = window.length;
     if (!n) invalid("window", "Enter at least one value for the affine permutation window.");
 
@@ -346,13 +413,112 @@ a { color: #246c63; text-underline-offset: 2px; }
 
     const k = displacements / n;
     const width = n - k;
+    return { n, k, width, window, inverse };
+  }
+
+  function validatePair(windowInput, indexInput) {
+    const inspected = inspectWindow(windowInput);
+    const { n, k } = inspected;
+    const indexSet = parseIndexSet(indexInput).sort((a, b) => a - b);
     const upSteps = new Set(indexSet);
     if (upSteps.size !== indexSet.length) invalid("indexSet", "Each index may appear only once in I.");
     if (indexSet.some(i => i < 1 || i > n)) invalid("indexSet", `Choose indices between 1 and ${n}.`);
     if (indexSet.length !== k) {
       invalid("indexSet", `This window has rank k = ${k}. Enter exactly ${k} ${k === 1 ? "index" : "indices"} in I.`);
     }
+    return { ...inspected, indexSet, upSteps };
+  }
 
+  // Scan the symmetric difference in circular label order. Four successive
+  // alternating runs give crossing chords. Rotate the witness so its first
+  // and third labels always belong to I (Oh–Postnikov–Speyer, Definition 3.1).
+  function separationWitness(indexSet, term) {
+    const runs = [];
+    let i = 0, j = 0, previous = null;
+    while (i < indexSet.length || j < term.length) {
+      const left = indexSet[i] ?? Infinity, right = term[j] ?? Infinity;
+      if (left === right) {
+        i++;
+        j++;
+        continue;
+      }
+      const fromI = left < right;
+      const label = fromI ? indexSet[i++] : term[j++];
+      if (fromI === previous) continue;
+      previous = fromI;
+      runs.push(label);
+      if (runs.length === 4) {
+        if (fromI) runs.push(runs.shift());
+        return runs;
+      }
+    }
+    return null;
+  }
+
+  function lowerBound(sorted, label) {
+    let lo = 0, hi = sorted.length;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (sorted[mid] < label) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+
+  // Componentwise order on sorted lifts to [cut, cut+n).
+  function cyclicallyDominates(indexSet, target, cut, n) {
+    const i = lowerBound(indexSet, cut), j = lowerBound(target, cut);
+    for (let p = 0; p < indexSet.length; p++) {
+      const value = indexSet[(i + p) % indexSet.length];
+      const bound = target[(j + p) % target.length];
+      if (value + (value < cut ? n : 0) < bound + (bound < cut ? n : 0)) return false;
+    }
+    return true;
+  }
+
+  function analyze(windowInput, indexInput) {
+    const { n, k, window, indexSet, inverse } = validatePair(windowInput, indexInput);
+    const residue = value => ((value - 1) % n + n) % n + 1;
+    // At cut 1 the relevant lifts of the source indices are 1-n,...,0.
+    // Martinez §2.2 labels the same crossing strands by either endpoint.
+    const sourceSet = [], targetSet = [];
+    window.forEach((value, i) => {
+      if (value > n) {
+        sourceSet.push(i + 1);
+        targetSet.push(residue(value));
+      }
+    });
+    targetSet.sort((a, b) => a - b);
+    const sourceTerms = [], targetTerms = [];
+    let inPositroid = true;
+    function term(index, set) {
+      return { index, set: set.slice(), witness: separationWitness(indexSet, set) };
+    }
+    function replace(sorted, remove, add) {
+      sorted.splice(lowerBound(sorted, remove), 1);
+      sorted.splice(lowerBound(sorted, add), 0, add);
+    }
+    for (let cut = 1; cut <= n; cut++) {
+      sourceTerms.push(term(cut, sourceSet));
+      targetTerms.push(term(cut, targetSet));
+      if (inPositroid) inPositroid = cyclicallyDominates(indexSet, targetSet, cut, n);
+      // Advancing the cut removes the strand landing at cut, then inserts
+      // the one starting there. A loop or coloop leaves both terms unchanged.
+      const next = residue(window[cut - 1]);
+      if (next !== cut) {
+        replace(sourceSet, residue(inverse[cut - 1]), cut);
+        replace(targetSet, cut, next);
+      }
+    }
+    function necklace(terms) {
+      const failures = terms.filter(t => t.witness);
+      return { terms, failures, weaklySeparated: failures.length === 0 };
+    }
+    return { n, k, window, indexSet, inPositroid, source: necklace(sourceTerms), target: necklace(targetTerms) };
+  }
+
+  function construct(windowInput, indexInput) {
+    const { n, k, width, window, indexSet, inverse, upSteps } = validatePair(windowInput, indexInput);
     const steps = [];
     const cells = [];
     let x = 0;
@@ -419,8 +585,128 @@ a { color: #246c63; text-underline-offset: 2px; }
     return model;
   }
 
-  globalThis.AffineLe = { construct, parseWindow, parseIndexSet };
+  globalThis.AffineLe = { analyze, construct, inspectWindow, parseWindow, parseIndexSet };
   if (typeof module !== "undefined" && module.exports) module.exports = globalThis.AffineLe;
+})();
+
+</script>
+<script>
+(() => {
+  "use strict";
+
+  function shuffle(items) {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
+  }
+
+  const ascending = (a, b) => a - b;
+  const equal = (a, b) => Array.isArray(b) && a.length === b.length && a.every((v, i) => v === b[i]);
+  const groundSet = n => Array.from({ length: n }, (_, i) => i + 1);
+
+  function randomPair(n, k, previous = null) {
+    if (!Number.isSafeInteger(n) || !Number.isSafeInteger(k) || n < 1 || k < 0 || k > n) {
+      throw new RangeError("Choose integer dimensions with n ≥ 1 and 0 ≤ k ≤ n.");
+    }
+    const labels = groundSet(n);
+    const top = labels.map(i => i + k);
+    const indexSet = shuffle(labels).slice(0, k).sort(ascending);
+    if (k === 0 || k === n) return { window: top, indexSet };
+
+    // Every filling is a subword of the all-crossing strip word. Its product
+    // is bounded and lies below t_I, even when this sampled word is unreduced.
+    // The app reconstructs the canonical reduced filling from the resulting f.
+    const strip = AffineLe.construct(top, indexSet);
+    const density = 0.08 + 0.84 * Math.random();
+    for (const cell of strip.cells) cell.kind = Math.random() < density ? "cross" : "elbow";
+    const read = () => AffineTrips.trace(strip).map(trip => trip.end);
+    let window = read();
+    if (equal(indexSet, previous?.indexSet) && equal(window, previous?.window)) {
+      // The two strands in a tile have distinct residues. Exchanging its
+      // connections therefore changes the boundary permutation.
+      const cell = strip.cells[Math.floor(Math.random() * strip.cells.length)];
+      cell.kind = cell.kind === "cross" ? "elbow" : "cross";
+      window = read();
+    }
+    return { window, indexSet };
+  }
+
+  function targetNecklace(window) {
+    const n = window.length;
+    // Store each target necklace basis as increasing integers in [a,a+n).
+    // At a=1, a target is active if its preimage is in the previous period.
+    let row = window.filter(value => value > n).map(value => value - n).sort(ascending);
+    const necklace = [];
+    for (let a = 1; a <= n; a++) {
+      necklace.push(row);
+      if (row[0] === a) row = [...row.slice(1), window[a - 1]].sort(ascending);
+    }
+    return necklace;
+  }
+
+  function exchangeChoices(basis, locked, incoming, necklace) {
+    const n = necklace.length;
+    const doubled = basis.concat(basis.map(a => a + n));
+    let possible = basis.filter(a => !locked.has(a));
+    let begin = 0;
+    for (let a = 1; a <= n && possible.length; a++) {
+      if (basis[begin] < a) begin++;
+      const row = necklace[a - 1];
+      const j = incoming < a ? incoming + n : incoming;
+      // Adding j and removing i violates precisely the tight cyclic intervals
+      // containing j but excluding i. For each left endpoint a, these intervals
+      // are nested, so only the first tight right endpoint at or after j matters.
+      let b = j, used = 0, rank = 0;
+      while (used < basis.length && doubled[begin + used] <= b) used++;
+      while (rank < row.length && row[rank] <= b) rank++;
+      while (rank > used) {
+        b = doubled[begin + used++];
+        while (rank < row.length && row[rank] <= b) rank++;
+      }
+      possible = possible.filter(i => (i < a ? i + n : i) <= b);
+    }
+    return possible;
+  }
+
+  function anotherIndexSet(model) {
+    const { window, indexSet } = model;
+    const n = window.length;
+    const necklace = targetNecklace(window);
+    let basis = necklace[0].slice();
+    const k = basis.length;
+    const complete = Array.isArray(indexSet) && indexSet.length === k &&
+      new Set(indexSet).size === k && indexSet.every(i => Number.isInteger(i) && i >= 1 && i <= n);
+    const old = new Set(complete ? indexSet : []);
+    const order = shuffle(groundSet(n).filter(i => window[i - 1] !== i));
+    if (complete) {
+      // A nonloop outside I extends to a basis different from I, whether or
+      // not I is compatible. If no such nonloop exists, I is the unique basis.
+      const first = order.findIndex(i => !old.has(i));
+      if (first < 0) return null;
+      [order[0], order[first]] = [order[first], order[0]];
+    }
+    // Matroid greedy in random priority order. Start with a *full* known
+    // basis and exchange unlocked elements to keep every intermediate basis
+    // feasible. Every compatible alternative can be obtained by some order.
+    const locked = new Set();
+    for (const incoming of order) {
+      if (locked.size === k) break;
+      if (!basis.includes(incoming)) {
+        const choices = exchangeChoices(basis, locked, incoming, necklace);
+        if (!choices.length) continue;
+        const outgoing = choices[Math.floor(Math.random() * choices.length)];
+        basis[basis.indexOf(outgoing)] = incoming;
+        basis.sort(ascending);
+      }
+      locked.add(incoming);
+    }
+    return basis;
+  }
+
+  globalThis.AffineLeExamples = Object.freeze({ randomPair, anotherIndexSet });
+  if (typeof module !== "undefined" && module.exports) module.exports = globalThis.AffineLeExamples;
 })();
 
 </script>
@@ -1092,6 +1378,8 @@ a { color: #246c63; text-underline-offset: 2px; }
   const samples = {
     "snider-a": [[5, 4, 6, 8, 7, 9, 10], [1, 2, 4]],
     "snider-b": [[5, 4, 6, 8, 7, 9, 10], [4, 6, 7]],
+    separation: [[2, 5, 4, 7], [1, 3]],
+    neither: [[5, 4, 6, 8, 7, 9, 10], [2, 3, 7]],
     martinez: [[4, 10, 7, 9, 11, 8, 12, 14, 13, 16, 17], [2, 5, 8, 10, 11]],
     square: [[3, 4, 5, 6], [1, 2]],
     elbows: [[4, 5, 6, 7, 8, 9, 10], [2, 4, 6]],
@@ -1107,8 +1395,67 @@ a { color: #246c63; text-underline-offset: 2px; }
   let step = -1;
   let zoom = 1;
   let emptyMessage = null;
+  let analysis = null;
+
+  const formatSet = set => "{" + set.join(", ") + "}";
+  const necklaceTypes = ["target", "source"];
 
   function report(text) { $("status").textContent = text; }
+
+  function feedback(id, message, problem = false) {
+    const el = $(id);
+    el.textContent = message;
+    el.classList.toggle("problem", problem);
+    el.hidden = !message;
+  }
+
+  function fillTermList(type) {
+    const area = $(type + "-terms");
+    if (!analysis || !$(type + "-details").open || area.childElementCount) return;
+    const help = document.createElement("p");
+    help.textContent = "Select a term to use it as I.";
+    const list = document.createElement("div");
+    list.className = "term-list";
+    for (const term of analysis[type].terms) {
+      const row = document.createElement("div");
+      row.className = "term-row";
+      const use = document.createElement("button");
+      use.type = "button";
+      use.dataset.term = term.index;
+      use.textContent = "J" + String(term.index).replace(/\d/g, d => "₀₁₂₃₄₅₆₇₈₉"[Number(d)]) + " = " + formatSet(term.set);
+      use.setAttribute("aria-label", "Use " + type + " term " + term.index + ", " + formatSet(term.set) + ", as the index set");
+      const note = document.createElement("span");
+      note.className = "term-note";
+      if (term.witness) {
+        const [a, b, c, d] = term.witness;
+        note.classList.add("failed");
+        note.textContent = "No · " + a + ", " + b + ", " + c + ", " + d + " alternate cyclically (" + a + ", " + c + " in I ∖ J and " + b + ", " + d + " in J ∖ I).";
+      } else {
+        note.textContent = "Yes";
+      }
+      row.append(use, note);
+      list.append(row);
+    }
+    area.replaceChildren(help, list);
+  }
+
+  function showSeparation(hint) {
+    $("necklace-results").hidden = !analysis;
+    $("separation-index").textContent = analysis ? "I = " + formatSet(analysis.indexSet) : "";
+    $("separation-hint").textContent = hint || (analysis?.inPositroid
+      ? "Is I weakly separated from every term? Expand a necklace to inspect the comparisons."
+      : "This index set gives an empty patch. Its weak-separation tests are shown below.");
+    for (const type of necklaceTypes) {
+      $(type + "-terms").replaceChildren();
+      if (!analysis) continue;
+      const result = analysis[type];
+      const verdict = $(type + "-verdict");
+      verdict.className = "verdict " + (result.weaklySeparated ? "yes" : "no");
+      const count = result.failures.length;
+      verdict.textContent = result.weaklySeparated ? "Yes" : "No · " + count + (count === 1 ? " term fails" : " terms fail");
+      fillTermList(type);
+    }
+  }
 
   function renderDiagram() {
     if (!model) return;
@@ -1336,8 +1683,17 @@ a { color: #246c63; text-underline-offset: 2px; }
 
   function build() {
     clearError();
+    feedback("chart-status", "");
+    feedback("generator-status", "");
+    analysis = null;
     try {
-      const built = AffineLe.construct($("window").value, $("indices").value);
+      analysis = AffineLe.analyze($("window").value, $("indices").value);
+      if (analysis.n <= 64) {
+        $("example-n").value = analysis.n;
+        $("example-k").max = analysis.n;
+        $("example-k").value = analysis.k;
+      }
+      const built = AffineLe.construct(analysis.window, analysis.indexSet);
       const traced = AffineTrips.trace(built);
       if (traced.some(trip => trip.end !== built.window[trip.start - 1])) {
         throw new Error("The traced endpoints disagree with the entered window.");
@@ -1359,6 +1715,7 @@ a { color: #246c63; text-underline-offset: 2px; }
       if (!error.field) console.error(error);
       showError(error);
     }
+    showSeparation(analysis ? "" : "Enter a valid window and a rank-sized index set to check weak separation.");
     for (const id of ["save", "trip-mode", "tile-mode", "quiver-mode", "labels", "periods", "frozen", "all"]) $(id).disabled = !model;
     zoom = 1;
     syncZoom();
@@ -1366,9 +1723,53 @@ a { color: #246c63; text-underline-offset: 2px; }
 
   function loadExample(key) {
     const [window, indexSet] = samples[key];
+    applyExample(window, indexSet);
+  }
+
+  function applyExample(window, indexSet) {
     $("window").value = "[" + window.join(", ") + "]";
-    $("indices").value = "{" + indexSet.join(", ") + "}";
+    $("indices").value = formatSet(indexSet);
     build();
+  }
+
+  function generateExample(event) {
+    event.preventDefault();
+    const n = $("example-n").valueAsNumber;
+    const k = $("example-k").valueAsNumber;
+    if (!Number.isInteger(n) || n < 1 || n > 64) {
+      feedback("generator-status", "Choose a period from 1 through 64.", true);
+      $("example-n").focus();
+      return;
+    }
+    if (!Number.isInteger(k) || k < 0 || k > n) {
+      feedback("generator-status", "Choose an integer rank from 0 through " + n + ".", true);
+      $("example-k").focus();
+      return;
+    }
+    const pair = AffineLeExamples.randomPair(n, k, model);
+    applyExample(pair.window, pair.indexSet);
+    if (k === 0 || k === n) feedback("generator-status", "There is just one example at this rank and period.");
+  }
+
+  function changeChart() {
+    let inspected;
+    try {
+      inspected = AffineLe.inspectWindow($("window").value);
+    } catch (error) {
+      build();
+      return;
+    }
+    let current = null;
+    try {
+      current = AffineLe.parseIndexSet($("indices").value);
+    } catch { /* The generator can supply a basis for an unfinished index set. */ }
+    const next = AffineLeExamples.anotherIndexSet({ ...inspected, indexSet: current });
+    if (next !== null) {
+      applyExample(inspected.window, next);
+    } else {
+      applyExample(inspected.window, current);
+      feedback("chart-status", "This permutation has only one compatible index set.");
+    }
   }
 
   function switchMode(view) {
@@ -1402,7 +1803,25 @@ a { color: #246c63; text-underline-offset: 2px; }
   }
 
   $("construction").addEventListener("submit", event => { event.preventDefault(); build(); });
-  $("construction").addEventListener("input", () => { $("examples").value = "custom"; });
+  $("construction").addEventListener("input", () => {
+    $("examples").value = "custom";
+    analysis = null;
+    showSeparation("Construct the edited example to check weak separation.");
+    feedback("chart-status", "");
+  });
+  $("generate-form").addEventListener("submit", generateExample);
+  $("example-n").addEventListener("input", () => { $("example-k").max = $("example-n").value || 64; });
+  $("change-chart").addEventListener("click", changeChart);
+  for (const type of necklaceTypes) {
+    $(type + "-details").addEventListener("toggle", () => fillTermList(type));
+    $(type + "-terms").addEventListener("click", event => {
+      const item = event.target.closest("button[data-term]");
+      if (!item || !analysis) return;
+      const index = Number(item.dataset.term);
+      applyExample(analysis.window, analysis[type].terms[index - 1].set);
+      $(type + "-terms").querySelector('button[data-term="' + index + '"]')?.focus();
+    });
+  }
   $("examples").addEventListener("change", () => { if (samples[$("examples").value]) loadExample($("examples").value); });
   $("trip-mode").addEventListener("click", () => switchMode("trips"));
   $("tile-mode").addEventListener("click", () => switchMode("filling"));
