@@ -163,6 +163,22 @@ a { color: #246c63; text-underline-offset: 2px; }
 #bridge-picker label { font-size: .9rem; font-weight: 600; }
 #bridge-pick, #bridge-vertex { border: 1px solid #bdcec3; background-color: #fff; padding: 5px 8px; font-size: .88rem; border-radius: 5px; }
 #bridge-vertex:enabled:hover { background: #eef3ed; }
+.south-tools, .source-trip-row, .film-factor-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; }
+.south-tools { margin-top: 12px; }
+.film-coordinates { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; }
+.film-coordinates h3 { flex-basis: 100%; font-size: 1.24rem; }
+#chamber-value { font: 1.12rem var(--serif); }
+.source-trip-row, .film-factor-row { flex-basis: 100%; }
+.source-trip-row > span { font-size: .87rem; color: var(--muted); }
+#chamber-trips { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; }
+#chamber-trips button { font-size: .85rem; padding: 2px 8px; }
+#compute-factor, #check-cover, #open-south { padding: 5px 9px; border-radius: 5px; font-size: .86rem; }
+#open-south { margin-top: 12px; }
+#film-factor { flex: 1 1 220px; overflow-wrap: anywhere; }
+#region-pick, #chamber-pick { max-width: 100%; }
+.vertex-pick { min-width: 0; max-width: 100%; }
+#strip [data-south-trip], #strip [data-film-label] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#strip [data-south-boundary]:focus-visible { stroke: #386da6; stroke-width: .065; }
 #vertex-film { border-radius: 5px; padding: 5px 8px; font-size: .88rem; justify-self: start; }
 @media (max-width: 850px) {
   .tabs { max-width: 100%; flex-wrap: wrap; }
@@ -328,6 +344,19 @@ a { color: #246c63; text-underline-offset: 2px; }
           <select id="bridge-pick"></select>
           <button id="bridge-vertex" class="secondary" type="button" disabled>Show quiver vertex</button>
         </div>
+        <div class="south-tools">
+          <label class="vertex-pick" for="south-pick">Southern trip <select id="south-pick"></select></label>
+          <p id="south-detail" aria-live="polite"></p>
+        </div>
+        <section id="film-coordinates" class="film-coordinates" hidden aria-labelledby="coordinates-title">
+          <h3 id="coordinates-title">Film coordinates</h3>
+          <label class="vertex-pick" for="chamber-pick">Chamber <select id="chamber-pick"></select></label>
+          <output id="chamber-value" for="chamber-pick"></output>
+          <label class="vertex-pick" id="region-location" for="region-pick">Location <select id="region-pick"></select></label>
+          <div class="source-trip-row"><span>Source trips</span><div id="chamber-trips" role="group" aria-label="Trace a source trip"></div></div>
+          <div class="film-factor-row"><button type="button" id="check-cover" class="secondary">Check covering films</button><p id="region-cover" aria-live="polite"></p></div>
+          <div class="film-factor-row"><button type="button" id="compute-factor" class="secondary">Build film factor</button><p id="film-factor" aria-live="polite"></p></div>
+        </section>
       </div>
     </section>
 
@@ -343,9 +372,10 @@ a { color: #246c63; text-underline-offset: 2px; }
     </section>
 
     <section class="card trip-panel" id="trips-panel">
-      <div class="trips-head"><h2>Boundary trips</h2><button class="all" id="all" aria-pressed="true">Show all</button></div>
+      <div class="trips-head"><h2>North-to-south trips</h2><button class="all" id="all" aria-pressed="true">Show all</button></div>
       <p class="hints">Select a northern starting label to follow its trip to the southern boundary.</p>
       <div class="trip-list" id="trip-list" role="group" aria-label="Select a boundary trip"></div>
+      <button class="secondary" id="open-south" type="button">Trace a southern trip on Bridges</button>
       <div class="trip-detail" id="trip-detail" hidden>
         <div class="inspection"><strong id="trip-name"></strong><span id="trip-info"></span></div>
         <div class="playback">
@@ -378,6 +408,10 @@ a { color: #246c63; text-underline-offset: 2px; }
   <p>The northern boundary is the terminal end of this reflected gallery. The Bridges view removes each northern end and its entire wire edge up to the first bridge, across any intervening crossings. Each southern end stays marked. A wire that meets no bridges leaves an isolated southern mark. <a href="https://arxiv.org/html/2210.04778v3#S3.SS2" target="_blank" rel="noopener">GLSBS, §3.2 and Fig. 7(c)</a></p>
   <h3>Show a soap film</h3><p>Click a bridge to shade its whole soap film. With <b>Adjacent periods</b> on, the film starts at the copy you clicked. Turn adjacent periods off to fold it into one period. A film that closes inside the strip gives a mutable quiver vertex. A film that reaches the southern boundary gives a frozen vertex. <a href="https://arxiv.org/html/2210.04778v3#S3.SS4" target="_blank" rel="noopener">GLSBS, §3.4</a></p>
   <h3>Follow a trip</h3><p>A strand enters at northern label <i>i</i> and leaves at southern label <i>f</i>(<i>i</i>). Translating by one period adds <i>n</i> to both labels. Select a trip to see its full lift, then step through its tiles. An empty affine patch has no filling.</p>
+  <h3>Trace a southern trip</h3><p>On <b>Bridges</b>, select a southern boundary mark. Follow the rightmost turn at a black vertex and the leftmost turn at a white vertex. Continue along the wire at a projected crossing. The endpoint is <i>f</i>(<i>j</i>) − <i>n</i> for starts <i>j</i> whose residue lies in <i>I</i>, and <i>f</i>(<i>j</i>) otherwise. An isolated mark gives a stationary trip.</p>
+  <h3>Read a chamber coordinate</h3><p>Start with the index set <i>I</i> on the northern exterior. Crossing a directed trip from its left side to its right adds one copy of its southern starting label. Crossing back removes one. This convention gives the source Grassmann necklace along the southern boundary. When the counts give a rank-<i>k</i> set <i>J</i>, the chamber carries the chart coordinate Δ<sub>J</sub>/Δ<sub>I</sub>. A film can cover several chambers, and a chamber can be shared by several films. Select a chamber to trace the trips in its label.</p>
+  <p><b>Build film factor</b> divides the birth chamber’s coordinate by the factors of earlier films covering that chamber, counting translated copies. This gives a candidate rational function for the bridge. The chamber-minor factorization in finite type A motivates the calculation. Identifying these source-trip ratios with the affine Richardson chamber minors requires a further comparison. <a href="https://arxiv.org/html/2210.04778v3#S7.SS2" target="_blank" rel="noopener">GLSBS, §§7.2–7.3</a></p>
+  <p>In the Gr(3,6) split example with <i>I</i> = {2,3,5}, films 2 and 4 meet in the chamber labelled {3,4,6}. Their birth labels are {2,3,6} and {3,4,5}. Here Δ<sub>356</sub> vanishes on the positroid, so the Plücker relation gives Δ<sub>235</sub>Δ<sub>346</sub> = Δ<sub>236</sub>Δ<sub>345</sub>. Dividing by Δ<sub>235</sub><sup>2</sup> gives the overlap coordinate as the product of the two birth coordinates.</p>
   <h3>Read the quiver</h3><p>Number all tiles in north-to-south word order. Each omitted letter gives a bridge and a quiver vertex with that tile number. For a strip word <i>i</i>₁ ⋯ <i>i</i>ₘ, the film construction uses the reversed gallery with every letter barred. Follow a film toward the southern boundary. A film that closes gives a mutable vertex, and a film still open there gives a frozen vertex. <a href="https://arxiv.org/html/2506.10382v2#S5.SS3" target="_blank" rel="noopener">Bao–Ye seed convention</a></p>
   <p>Arrows record signed film intersections and have at least one mutable endpoint. An arrow’s weight counts its multiplicity. When you select an elbow, a period offset on a neighbor tells you which translated copy meets it. Turn off <b>Adjacent periods</b> to see the quotient in one period, or turn off <b>Frozen vertices</b> to see the principal quiver.</p>
   <p class="refs">Strip and distinguished-subword conventions follow <a href="https://arxiv.org/html/2607.15672v1#S3" target="_blank" rel="noopener">Martinez, §3</a>. The two-chart example is from <a href="https://arxiv.org/pdf/1011.3705" target="_blank" rel="noopener">Snider, Fig. 4.8</a>.</p>
@@ -836,7 +870,94 @@ a { color: #246c63; text-underline-offset: 2px; }
     return trips;
   }
 
-  globalThis.AffineTrips = Object.freeze({ trace });
+  // Split each directed wire at its bridge endpoint or at the projected
+  // crossing. The latter subdivision labels the two adjacent faces on each
+  // half-edge. A projected crossing never changes the chosen wire.
+  const armFaces={
+    WS:[["before","lower"],["after","lower"]],
+    NE:[["upper","before"],["upper","after"]],
+    WE:[["before","lower"],["upper","after"]],
+    NS:[["upper","before"],["after","lower"]]
+  };
+
+  function wireArm(s, sheet, diagram, second, forward) {
+    const period=s.period+sheet, dx=sheet*diagram.width, dy=sheet*diagram.k;
+    const x=s.x+dx, y=s.y+dy, west=s.enter==="W", elbow=s.kind==="elbow";
+    const name=elbow ? (west ? "black" : "white") : "center";
+    const z=elbow ? (west ? 0.375 : 0.625) : 0.5;
+    const mid={x:x+z,y:y+z};
+    const port=second ? s.to : s.from;
+    const point={x:port.x+dx,y:port.y+dy};
+    const control=elbow ? {x:(point.x+x+0.5)/2,y:(point.y+y+0.5)/2} : null;
+    const a=second ? mid : point, b=second ? point : mid;
+    const enter=second ? name : s.enter, exit=second ? s.exit : name;
+    const [left,right]=armFaces[s.enter+s.exit][second?1:0];
+    return {kind:"wire",x,y,cellX:s.cellX,cellY:s.cellY,period,control,
+      from:forward?a:b,to:forward?b:a,enter:forward?enter:exit,exit:forward?exit:enter,
+      leftFace:forward?left:right,rightFace:forward?right:left};
+  }
+
+  function traceBridges(diagram, pipes=trace(diagram)) {
+    const {n,width,k,steps}=diagram;
+    const arrivals=new Array(n), elbowAt=new Map();
+    for (const pipe of pipes) {
+      const wire={pipe,first:pipe.segments.findIndex(s=>s.kind==="elbow")};
+      arrivals[pipe.residue-1]=wire;
+      if (wire.first<0) continue;
+      for (let i=wire.first;i<pipe.segments.length;i++) {
+        const s=pipe.segments[i];
+        if (s.kind!=="elbow") continue;
+        const key=`${s.cellX},${s.cellY}`;
+        if (!elbowAt.has(key)) elbowAt.set(key,{});
+        elbowAt.get(key)[s.enter]={wire,i};
+      }
+    }
+
+    return steps.map(step=>{
+      const start=step.label, entryPoint=midpoint(step,0,0), segments=[];
+      let wire=arrivals[start-1], sheet=-wire.pipe.winding, i=wire.pipe.segments.length-1;
+      const isolated=wire.first<0;
+      let downstream=false;
+      // Outward half-edges in the reflected ribbon order give the following
+      // black/right and white/left rule at both colors. Arriving upstream
+      // takes the bridge; arriving from the bridge continues upstream.
+      // At the first (bivalent) endpoint the northern tail has been removed,
+      // so a bridge arrival must go downstream. Every later vertex on that
+      // downstream wire continues straight to its southern boundary.
+      while (!isolated && i>=0 && i<wire.pipe.segments.length) {
+        const s=wire.pipe.segments[i];
+        if (downstream) {
+          segments.push(wireArm(s,sheet,diagram,false,true),wireArm(s,sheet,diagram,true,true));
+          i++;
+          continue;
+        }
+        const incoming=wireArm(s,sheet,diagram,true,false);
+        segments.push(incoming);
+        if (s.kind==="cross") {
+          segments.push(wireArm(s,sheet,diagram,false,false));
+          i--;
+          continue;
+        }
+        const partner=elbowAt.get(`${s.cellX},${s.cellY}`)[s.enter==="W" ? "N" : "W"];
+        wire=partner.wire;
+        i=partner.i;
+        const other=wire.pipe.segments[i];
+        sheet+=s.period-other.period;
+        downstream=i===wire.first;
+        const outgoing=wireArm(other,sheet,diagram,downstream,downstream);
+        const fromBlack=incoming.exit==="black";
+        segments.push({kind:"bridge",x:incoming.x,y:incoming.y,cellX:s.cellX,cellY:s.cellY,
+          period:incoming.period,from:incoming.to,to:outgoing.from,enter:incoming.exit,exit:outgoing.enter,
+          leftFace:fromBlack?"before":"after",rightFace:fromBlack?"after":"before"},outgoing);
+        i+=downstream ? 1 : -1;
+      }
+      const end=wire.pipe.end+sheet*n, winding=Math.floor((end-1)/n), residue=end-winding*n;
+      const exitPoint=midpoint(steps[residue-1],winding*width,winding*k);
+      return {start,end,residue,winding,isolated,entryPoint,exitPoint,segments};
+    });
+  }
+
+  globalThis.AffineTrips = Object.freeze({ trace, traceBridges });
   if (typeof module !== "undefined" && module.exports) module.exports = globalThis.AffineTrips;
 })();
 
@@ -966,7 +1087,7 @@ a { color: #246c63; text-underline-offset: 2px; }
     return { birthId, frozen: closureCut === null, closureCut, cuts: Object.freeze(cuts), stages };
   }
 
-  function compute(model) {
+  function sweep(model, recordAfterFace) {
     const { n, k } = model;
     const gallery = orderedCells(model);
     // The numerical film API encodes s_0 by n; generatorIndex returns 0.
@@ -1030,8 +1151,8 @@ a { color: #246c63; text-underline-offset: 2px; }
       const a = at(baseline, h), b = at(baseline, h + 1);
       const solid = cell.kind === "elbow";
       if (solid !== (a < b)) throw Error("The Le filling and the leftmost subexpression disagree.");
-      const left = solid ? face(h) : [];
-      const side = solid ? [...face(h - 1), ...face(h + 1)] : [];
+      const left = solid && !recordAfterFace ? face(h) : [];
+      const side = solid && !recordAfterFace ? [...face(h - 1), ...face(h + 1)] : [];
       const touched = new Set([...rowFilms[mod(h, n)], ...rowFilms[mod(h + 1, n)]]);
       for (const film of touched) {
         unindexFilm(film);
@@ -1045,12 +1166,19 @@ a { color: #246c63; text-underline-offset: 2px; }
         if (film.changes.size) indexFilm(film);
         else live.delete(film.id);
       }
-      if (!solid) continue;
+      if (!solid) {
+        if (recordAfterFace) recordAfterFace(p + 1, h, face(h));
+        continue;
+      }
 
       const id = p + 1;
       const film = { id, changes: new Map([[h, b], [h + 1, a]]) };
       indexFilm(film);
       live.add(id);
+      if (recordAfterFace) {
+        recordAfterFace(id, h, face(h));
+        continue;
+      }
       vertices.push({ id, x: cell.x, y: cell.y, color: word[p], frozen: false });
       // L and R are in paper order. Reversing chronological time interchanges
       // the central faces, which offsets the minus sign of the barred gallery.
@@ -1085,8 +1213,306 @@ a { color: #246c63; text-underline-offset: 2px; }
     return answer;
   }
 
-  globalThis.AffineLeQuiver = { compute, orderedCells, generatorIndex, traceFilm };
+  function compute(model) {
+    return sweep(model, null);
+  }
+
+  // A comparator changes only its central projected height. Its two side
+  // faces keep their previous coverage. Visiting the changed height once is
+  // enough to reconstruct all four local faces, without forming a quiver.
+  function visitFilmFaces(model, recordAfterFace) {
+    sweep(model, recordAfterFace);
+  }
+
+  globalThis.AffineLeQuiver = { compute, orderedCells, generatorIndex, traceFilm, visitFilmFaces };
   if (typeof module !== "undefined" && module.exports) module.exports = globalThis.AffineLeQuiver;
+})();
+
+</script>
+<script>
+/* Source chamber labels of the trimmed southern trips, in the Δ_I chart. */
+(() => {
+  "use strict";
+
+  const le = () => globalThis.AffineLe || require("./construction.js");
+  const quiver = () => globalThis.AffineLeQuiver || require("./quiver.js");
+  const trips = () => globalThis.AffineTrips || require("./trips.js");
+  const mod = (value, n) => ((value % n) + n) % n;
+  const tileKey = (x, y) => x + "," + y;
+  const offsets = { before: [.18, .82], after: [.82, .18], lower: [.12, .12], upper: [.88, .88] };
+  const atlasDetails = new WeakMap();
+
+  function sector(cell, u, v) {
+    if (cell.kind === "cross") {
+      if (u < .5) return v < .5 ? "lower" : "before";
+      return v < .5 ? "after" : "upper";
+    }
+    // The two quadratic elbows use the tile center as their control point.
+    if (u < .5) {
+      const t = 1 - Math.sqrt(1 - 2 * u);
+      if (v < (1 - t * t) / 2) return "lower";
+    } else {
+      const t = Math.sqrt(2 * u - 1);
+      if (v > 1 - t + t * t / 2) return "upper";
+    }
+    return v > u ? "before" : "after";
+  }
+
+  function sourceLabels(model, paths = trips().traceBridges(model)) {
+    const { n, k, width, indexSet } = model;
+    const gallery = quiver().orderedCells(model);
+    const target = le().analyze(model.window, indexSet).target.terms;
+    // X is a basis precisely when |X∩[a,b]| ≤ |I_a∩[a,b]| for every cyclic
+    // interval. Precompute each cyclically minimal basis' interval ranks.
+    const ranks = target.map(({ index, set }) => {
+      const included = new Set(set);
+      let rank = 0;
+      return Array.from({ length: n }, (_, t) => rank += +included.has(mod(index - 1 + t, n) + 1));
+    });
+    const known = new Map();
+    function intern(multiplicities) {
+      const key = multiplicities.join(",");
+      if (known.has(key)) return known.get(key);
+      const indices = [];
+      multiplicities.forEach((value, i) => { if (value === 1) indices.push(i + 1); });
+      const isSubset = indices.length === k && multiplicities.every(value => value === 0 || value === 1);
+      let inPositroid = isSubset;
+      for (let a = 0; inPositroid && a < n; a++) {
+        let count = 0;
+        for (let t = 0; t < n; t++) {
+          count += multiplicities[(a + t) % n];
+          if (count > ranks[a][t]) { inPositroid = false; break; }
+        }
+      }
+      const label = Object.freeze({ multiplicities: Object.freeze(multiplicities), indices: Object.freeze(indices), isSubset, inPositroid });
+      known.set(key, label);
+      return label;
+    }
+
+    // Crossing a directed trip to its right adds its source. From the SW
+    // sector to the SE sector, an arm entering from S contributes +1 and an
+    // arm exiting at S contributes −1. Period translates keep the same source
+    // residue. Summing both passes cancels a trip's backtracking edge.
+    const charges = new Map();
+    for (const path of paths) for (const arm of path.segments) {
+      const delta = +(arm.enter === "S") - +(arm.exit === "S");
+      if (!delta) continue;
+      const key = tileKey(arm.cellX, arm.cellY);
+      if (!charges.has(key)) charges.set(key, new Map());
+      const values = charges.get(key), i = path.start - 1;
+      values.set(i, (values.get(i) || 0) + delta);
+    }
+    const northern = Array(n).fill(0);
+    for (const i of indexSet) northern[i - 1] = 1;
+    const exterior = intern(northern);
+    const frontier = Array(n).fill(exterior), tiles = new Map();
+    for (const cell of gallery) {
+      const key = tileKey(cell.x, cell.y), h = cell.x + cell.y + 1 - k;
+      const before = frontier[mod(h, n)], lower = frontier[mod(h - 1, n)], upper = frontier[mod(h + 1, n)];
+      let after = lower;
+      if (charges.has(key)) {
+        const v = lower.multiplicities.slice();
+        for (const [i, amount] of charges.get(key)) v[i] += amount;
+        after = intern(v);
+      }
+      tiles.set(key, { cell, before, after, lower, upper });
+      frontier[mod(h, n)] = after;
+    }
+    function locate(x, y) {
+      if (!width) return undefined;
+      const period = Math.floor(x / width);
+      return tiles.get(tileKey(x - period * width, y - period * k));
+    }
+    const atlas = {
+      // Labels are deck invariant. x,y can belong to any lifted tile.
+      face(x, y, side) {
+        if (!Object.hasOwn(offsets, side)) throw Error("Unknown tile sector.");
+        return locate(x, y)?.[side] || exterior;
+      },
+      // Query in the interior of a chamber; points on a wire have two sides.
+      at(x, y) {
+        const cx = Math.floor(x), cy = Math.floor(y), tile = locate(cx, cy);
+        return tile ? tile[sector(tile.cell, x - cx, y - cy)] : exterior;
+      }
+    };
+    function isBasis(indices) {
+      const counts = Array(n).fill(0);
+      for (const i of indices) counts[i - 1]++;
+      return intern(counts).inPositroid;
+    }
+    atlasDetails.set(atlas, { model, gallery, factors: new Map(), isBasis });
+    return atlas;
+  }
+
+  function filmRegions(model, atlas, film) {
+    const regions = [], byLabel = new Map();
+    let birthLabel;
+    for (const { id, x, y, h } of film.stages) {
+      const before = film.cuts[id - 1].columns, after = film.cuts[id].columns;
+      const sectors = [["before", h, before], ["after", h, after], ["lower", h - 1, before], ["upper", h + 1, before]];
+      for (const [side, base, columns] of sectors) for (const height of columns) {
+        const period = (height - base) / model.n;
+        if (!Number.isInteger(period)) continue;
+        const tx = x + period * model.width, ty = y + period * model.k;
+        const [dx, dy] = offsets[side], label = atlas.face(x, y, side);
+        const region = { id, x: tx, y: ty, side, period, point: { x: tx + dx, y: ty + dy }, label };
+        const key = label.multiplicities.join(",");
+        if (!byLabel.has(key)) byLabel.set(key, { ...label, regions: [] });
+        const group = byLabel.get(key);
+        group.regions.push(region);
+        regions.push(region);
+        if (id === film.birthId && period === 0 && side === "after") birthLabel = group;
+      }
+    }
+    return { regions, labels: [...byLabel.values()], birthLabel };
+  }
+
+  const coverageByModel = new WeakMap();
+  function coverage(model) {
+    if (coverageByModel.has(model)) return coverageByModel.get(model);
+    const frontier = Array(model.n).fill([]), tiles = [];
+    quiver().visitFilmFaces(model, (id, h, films) => {
+      const counts = new Map();
+      for (const { id: bridge } of films) counts.set(bridge, (counts.get(bridge) || 0) + 1);
+      const after = [...counts].sort((a, b) => a[0] - b[0]).map(([id, multiplicity]) => ({ id, multiplicity }));
+      // Each translated film orbit has the same multiplicity after a deck shift.
+      tiles[id] = {
+        before: frontier[mod(h, model.n)], after,
+        lower: frontier[mod(h - 1, model.n)], upper: frontier[mod(h + 1, model.n)]
+      };
+      frontier[mod(h, model.n)] = after;
+    });
+    coverageByModel.set(model, tiles);
+    return tiles;
+  }
+
+  function coveringFilms(model, { id, side }) {
+    return coverage(model)[id]?.[side] || [];
+  }
+
+  function addPower(expression, indices, exponent) {
+    const key = indices.join(",");
+    const power = (expression.get(key)?.exponent || 0n) + exponent;
+    if (power === 0n) expression.delete(key);
+    else expression.set(key, { indices, exponent: power });
+  }
+
+  // Solve the birth-chamber product equations formally. This is a candidate
+  // coordinate for the affine film, not a comparison theorem identifying all
+  // affine grid minors with these Grassmannian minors.
+  function filmFactor(model, atlas, bridgeId) {
+    const data = atlasDetails.get(atlas);
+    if (!data || data.model !== model) throw Error("Use the trip labels for this diagram.");
+    const { gallery, factors } = data;
+    if (gallery[bridgeId - 1]?.kind !== "elbow") throw Error("Choose a bridge for the film factor.");
+    if (!factors.has(bridgeId)) {
+      const pending = [bridgeId], needed = new Set();
+      while (pending.length) {
+        const id = pending.pop();
+        if (needed.has(id) || factors.has(id)) continue;
+        needed.add(id);
+        for (const parent of coveringFilms(model, { id, side: "after" })) {
+          if (parent.id < id) pending.push(parent.id);
+        }
+      }
+      for (const id of [...needed].sort((a, b) => a - b)) {
+        const cell = gallery[id - 1], label = atlas.face(cell.x, cell.y, "after");
+        const covers = coveringFilms(model, { id, side: "after" });
+        const parents = covers.filter(parent => parent.id < id);
+        let reason;
+        if (!label.isSubset) reason = "The birth chamber has a signed winding label.";
+        else if (!label.inPositroid) reason = "The birth chamber Plücker coordinate vanishes on this positroid.";
+        else if (covers.find(parent => parent.id === id)?.multiplicity !== 1) reason = "The birth chamber has no unique newborn film.";
+        const unavailable = parents.find(parent => !factors.get(parent.id)?.expression);
+        if (!reason && unavailable) reason = "The factor of bridge " + unavailable.id + " is unavailable.";
+        const expression = reason ? null : new Map();
+        if (expression) {
+          addPower(expression, label.indices, 1n);
+          addPower(expression, model.indexSet, -1n);
+          for (const parent of parents) {
+            for (const term of factors.get(parent.id).expression.values()) {
+              addPower(expression, term.indices, -BigInt(parent.multiplicity) * term.exponent);
+            }
+          }
+        }
+        factors.set(id, { expression, parents, reason });
+      }
+    }
+    const { expression, parents, reason } = factors.get(bridgeId);
+    const powers = expression ? [...expression.values()].map(({ indices, exponent }) => ({
+      indices, exponent: Number.isSafeInteger(Number(exponent)) ? Number(exponent) : exponent.toString()
+    })) : [];
+    return { available: !!expression, powers, parents, ...(reason ? { reason } : {}) };
+  }
+
+  // In Δ_Sac Δ_Sbd = Δ_Sab Δ_Scd + Δ_Sad Δ_Sbc, eliminating a nonbasis
+  // factor gives an exact two-term equality on this positroid. Apply this
+  // certificate only after common invertible factors have canceled formally.
+  function shortPluckerCertificate(positive, negative, isBasis) {
+    if (positive.length !== 2 || negative.length !== 2) return null;
+    const all = [...positive, ...negative];
+    const common = all[0].filter(i => all.every(set => set.includes(i)));
+    if (common.length !== all[0].length - 2) return null;
+    const pairs = all.map(set => set.filter(i => !common.includes(i)));
+    const four = [...new Set(pairs.flat())].sort((a, b) => a - b);
+    if (four.length !== 4) return null;
+    // Classify a pairing by the partner of the smallest index. Only the
+    // pairing with partner four[2] crosses in cyclic order.
+    function partner(p, q) {
+      if (p.some(i => q.includes(i))) return undefined;
+      const pair = p.includes(four[0]) ? p : q;
+      return pair.find(i => i !== four[0]);
+    }
+    const a = partner(pairs[0], pairs[1]), b = partner(pairs[2], pairs[3]);
+    if (!a || !b || a === b || (a !== four[2] && b !== four[2])) return null;
+    const other = four.find(i => i !== four[0] && i !== a && i !== b);
+    const complete = pair => [...common, ...pair].sort((i, j) => i - j);
+    const third = [complete([four[0], other]), complete(four.filter(i => i !== four[0] && i !== other))];
+    const vanishing = third.filter(indices => !isBasis(indices));
+    return vanishing.length ? vanishing : null;
+  }
+
+  function compareRegion(model, atlas, region) {
+    const data = atlasDetails.get(atlas);
+    if (!data || data.model !== model) throw Error("Use the trip labels for this diagram.");
+    const cell = data.gallery[region.id - 1];
+    if (!cell) throw Error("Choose a region in the diagram.");
+    const label = atlas.face(cell.x, cell.y, region.side);
+    const covering = coveringFilms(model, region);
+    if (!label.inPositroid) return { status: "unavailable", covering };
+    const ratio = new Map();
+    addPower(ratio, label.indices, 1n);
+    addPower(ratio, model.indexSet, -1n);
+    for (const { id, multiplicity } of covering) {
+      if (!data.factors.has(id)) filmFactor(model, atlas, id);
+      const expression = data.factors.get(id).expression;
+      if (!expression) return { status: "unavailable", covering };
+      for (const term of expression.values()) addPower(ratio, term.indices, -BigInt(multiplicity) * term.exponent);
+    }
+    if (!ratio.size) return { status: "identical", covering };
+    // Different characters under column rescaling rule out an equality
+    // of these nonzero rational functions.
+    const weight = Array(model.n).fill(0n);
+    let degree = 0n;
+    for (const { indices, exponent } of ratio.values()) {
+      if (exponent > 0n) degree += exponent;
+      for (const i of indices) weight[i - 1] += exponent;
+    }
+    if (weight.some(value => value !== 0n)) return { status: "different-weight", covering };
+    if (degree === 2n) {
+      const positive = [], negative = [];
+      for (const { indices, exponent } of ratio.values()) {
+        const target = exponent > 0n ? positive : negative;
+        for (let j = 0; j < Math.abs(Number(exponent)); j++) target.push(indices);
+      }
+      const vanishing = shortPluckerCertificate(positive, negative, data.isBasis);
+      if (vanishing) return { status: "plucker", covering, vanishing };
+    }
+    return { status: "unverified", covering };
+  }
+
+  globalThis.AffineCoordinates = { sourceLabels, filmRegions, coveringFilms, filmFactor, compareRegion };
+  if (typeof module !== "undefined" && module.exports) module.exports = globalThis.AffineCoordinates;
 })();
 
 </script>
@@ -1200,10 +1626,13 @@ a { color: #246c63; text-underline-offset: 2px; }
     path(g,connector,"none",0.30,{opacity:0,"pointer-events":"stroke","data-hit-target":"bridge"});
   }
 
-  function label(parent, x, y, value, north, active, trip, selectedColor) {
+  function label(parent, x, y, value, north, active, trip, selectedColor, southTrip=false) {
     const radius = Math.max(0.207, 0.082 * String(value).length + 0.045);
-    const group = element(parent, "g", trip == null ? {} : { "data-trip": trip, cursor: "pointer" });
-    element(group, "title", {}, `${north ? "Northern entrance" : "Southern exit"} ${value}`);
+    const target = southTrip ? {"data-south-trip":value,cursor:"pointer"} :
+      trip == null ? {} : { "data-trip": trip, cursor: "pointer" };
+    const group = element(parent, "g", target);
+    element(group, "title", {}, southTrip ? `Trace the trip from southern vertex ${value}` :
+      `${north ? "Northern entrance" : "Southern exit"} ${value}`);
     const ink = active ? selectedColor : "#20564e";
     element(group, "circle", { cx: x, cy: -y, r: radius, fill: north ? ink : "#fff",
       stroke: ink, "stroke-width": active ? 0.043 : 0.025 });
@@ -1212,12 +1641,59 @@ a { color: #246c63; text-underline-offset: 2px; }
       fill: north ? "#fff" : ink }, value);
   }
 
-  function southernVertex(parent, x, y, value, isolated, ghost) {
+  function southernVertex(parent, x, y, value, isolated, ghost, pick=value) {
     const node = element(parent,"circle",{
       cx:x, cy:-y, r:0.082, fill:"#245849", stroke:"#fff", "stroke-width":0.024,
-      opacity:ghost ? 0.45 : 1, "data-south-boundary":value, "data-isolated":isolated
+      opacity:ghost ? 0.45 : 1, "data-south-boundary":value, "data-south-trip":pick, "data-isolated":isolated,
+      role:"button",tabindex:ghost?-1:0,cursor:"pointer","aria-label":`Trace the trip from southern vertex ${pick}`
     });
     element(node,"title",{},`Southern marked vertex ${value}${isolated ? " · isolated" : ""}`);
+  }
+
+  function plabicOverlay(lineLayer,markers,model,trip,sheet,step,lifted) {
+    const start=trip.start+sheet*model.n, end=trip.end+sheet*model.n, ink=color(trip.start);
+    const pos=(pt,shift)=>p(pt.x+shift*model.width,pt.y+shift*model.k);
+    const group=element(lineLayer,"g",{"data-plabic-trip":start,"pointer-events":"none"});
+    element(group,"title",{},`Southern trip ${start} → ${end}`);
+    const pieces=trip.segments;
+    const shiftFor=s=>lifted ? sheet : -s.period;
+    function continuation(s,shift) {
+      return s.control ? `Q${pos(s.control,shift)} ${pos(s.to,shift)}` : `L${pos(s.to,shift)}`;
+    }
+    if (pieces.length) {
+      const d=pieces.map((s,i)=>{
+        const shift=shiftFor(s),newSubpath=i===0 || shift!==shiftFor(pieces[i-1]);
+        return (newSubpath?`M${pos(s.from,shift)}`:"")+continuation(s,shift);
+      }).join("");
+      path(group,d,"#fff",0.12);
+      path(group,d,ink,0.068,{"data-plabic-path":start});
+      const active=pieces[step];
+      if (active) {
+        const shift=shiftFor(active),part=`M${pos(active.from,shift)}`+continuation(active,shift);
+        path(group,part,"#fff",0.15);
+        path(group,part,ink,0.10,{"data-plabic-step":step});
+      }
+      const every=Math.max(4,Math.ceil(pieces.length/6));
+      for (let i=0;i<pieces.length;i++) {
+        const s=pieces[i];
+        if (active ? i!==step : (i%every!==0 && i!==pieces.length-1)) continue;
+        const c=s.control||{x:(s.from.x+s.to.x)/2,y:(s.from.y+s.to.y)/2};
+        const shift=shiftFor(s);
+        const x=(s.from.x+2*c.x+s.to.x)/4+shift*model.width,y=(s.from.y+2*c.y+s.to.y)/4+shift*model.k;
+        const vx=s.to.x-s.from.x,vy=s.to.y-s.from.y,len=Math.hypot(vx,vy),a=vx/len,b=vy/len;
+        element(group,"path",{d:`M${p(x+.084*a,y+.084*b)}L${p(x-.062*a-.066*b,y-.062*b+.066*a)}L${p(x-.062*a+.066*b,y-.062*b-.066*a)}Z`,
+          fill:ink,stroke:"#fff","stroke-width":0.017,"stroke-linejoin":"round","data-plabic-direction":i});
+      }
+    }
+    const marks=element(markers,"g",{"pointer-events":"none"});
+    const edge=model.steps[trip.start-1];
+    const isolatedShift=model.k && model.width ? -Math.floor((edge.x-(edge.kind==="U"?1:0))/model.width) : 0;
+    const entryShift=pieces.length ? shiftFor(pieces[0]) : lifted ? sheet : isolatedShift;
+    const exitShift=pieces.length ? shiftFor(pieces.at(-1)) : entryShift;
+    element(marks,"circle",{cx:trip.exitPoint.x+exitShift*model.width,cy:-trip.exitPoint.y-exitShift*model.k,r:0.109,
+      fill:"#fff",stroke:ink,"stroke-width":0.039,"data-plabic-end":end,"data-residue":trip.residue});
+    element(marks,"circle",{cx:trip.entryPoint.x+entryShift*model.width,cy:-trip.entryPoint.y-entryShift*model.k,r:trip.isolated?0.045:0.09,
+      fill:ink,stroke:"#fff","stroke-width":0.022,"data-plabic-start":start,"data-residue":trip.start});
   }
 
   function arrow(parent, s, ink) {
@@ -1239,7 +1715,11 @@ a { color: #246c63; text-underline-offset: 2px; }
     const n = model.n;
     // The two boundaries coincide at these ranks. Separate the label pairs
     // on opposite sides of their shared edge, keeping its actual position.
-    const primary = trips.map(t => t.entryPoint);
+    const bridges = opts.mode === "bridges" || (opts.mode==="trips" && opts.bridgeTrip);
+    const sheet=bridges && opts.bridgeTrip ? opts.bridgeTripPeriod||0 : 0;
+    const showSheet=opts.periods ? sheet : 0;
+    const primary = bridges ? model.steps.map(s=>({x:s.x+showSheet*model.width+(s.kind==="R"?.5:0),
+      y:s.y+showSheet*model.k+(s.kind==="U"?.5:0)})) : trips.map(t => t.entryPoint);
     const first = primary[0], last = primary[primary.length - 1];
     const x0 = first.x - (vertical ? 1.02 : 0.70);
     const y0 = first.y - (vertical ? 0.70 : 1.02);
@@ -1247,14 +1727,14 @@ a { color: #246c63; text-underline-offset: 2px; }
     const h = last.y - first.y + (vertical ? 1.40 : 2.04);
     svg.setAttribute("viewBox", `${x0} ${-(y0+h)} ${w} ${h}`);
     const halfX = vertical ? 0 : 0.5, halfY = vertical ? 0.5 : 0;
-    const bridges = opts.mode === "bridges";
     path(svg, `M${p(first.x-halfX,first.y-halfY)}L${p(last.x+halfX,last.y+halfY)}`, "#8fae9d", 0.028,
       bridges ? {"stroke-dasharray":"0.06 0.08","data-boundary-guide":"south"} : {});
-    for (const trip of trips) {
-      const {x, y} = trip.entryPoint;
+    for (const [i,trip] of trips.entries()) {
+      const {x, y} = primary[i];
       if (bridges) {
-        southernVertex(svg,x,y,trip.end,true,false);
-        if (opts.labels) label(svg,x+(vertical?0.38:0),y-(vertical?0:0.38),trip.end,false,false,trip.start);
+        const value=i+1+showSheet*n;
+        southernVertex(svg,x,y,value,true,false);
+        if (opts.labels) label(svg,x+(vertical?0.38:0),y-(vertical?0:0.38),value,false,false,null,null,true);
         continue;
       }
       const interactive = opts.mode !== "quiver";
@@ -1269,6 +1749,7 @@ a { color: #246c63; text-underline-offset: 2px; }
         label(g,x-a,y-b,trip.end,false,active,interactive ? trip.start : null,ink);
       }
     }
+    if (bridges && opts.bridgeTrip) plabicOverlay(svg,svg,model,opts.bridgeTrip,sheet,opts.bridgeTripStep,opts.periods);
   }
 
   function vertexRadius(v) {
@@ -1438,11 +1919,35 @@ a { color: #246c63; text-underline-offset: 2px; }
       if (!shown.length) continue;
       const attrs = {d:filmRegions[cell.kind][side], transform:`translate(${x},${-y})`,
         "pointer-events":"none"};
-      const region = element(parent,"path",{...attrs,fill:"#399f92","fill-opacity":0.42,
+      const region = element(parent,"path",{...attrs,fill:"#399f92","fill-opacity":0.42,"pointer-events":"fill",cursor:"pointer",
         "data-film-face":side,"data-slot":id,"data-period":period,"data-height":shown[0],
         "data-heights":shown.join(" "),"data-multiplicity":shown.length});
       element(region,"title",{},`Tile ${id} · ${side} face · lifted height${shown.length===1?"":"s"} ${shown.join(", ")}`);
       if (shown.length>1) element(parent,"path",{...attrs,fill:"url(#affineLeFilmHatch)"});
+    }
+  }
+
+  function chamberLabels(parent,model,labels,filmPeriod,lifted) {
+    for (const [i,label] of labels.entries()) {
+      const shift=lifted ? filmPeriod : -Math.floor(label.x/model.width);
+      const x=label.x+shift*model.width, y=label.y+shift*model.k;
+      const key=label.key??label.text;
+      const compact=model.n<=9 ? label.text.replaceAll(",","") : label.text;
+      const index=/^\d+$/.test(String(key))?Number(key):i;
+      const ordinal=String(index+1).replace(/\d/g,n=>"₀₁₂₃₄₅₆₇₈₉"[n]);
+      const display=compact==="w" ? "w"+ordinal : compact.length>4 ? "J"+ordinal : compact;
+      const fontSize=Math.min(0.24,0.405/(0.57*display.length));
+      // Each sample lies in a corner lobe. Lay type toward the interior,
+      // leaving room on both sides of the midline and the period crop.
+      const tileX=Math.floor(x),left=x-tileX<0.5;
+      const anchor=left ? Math.max(tileX+.054,x-.12) : Math.min(tileX+.946,x+.12);
+      const text=element(parent,"text",{x:anchor,y:-y,dy:"0.33em","text-anchor":left?"start":"end",
+        "font-family":"Arial, sans-serif","font-weight":label.active?750:600,"font-size":fontSize,
+        fill:label.active?"#103f37":"#275c52",stroke:"#fff","stroke-width":0.044,"stroke-linejoin":"round",
+        "paint-order":"stroke fill","data-film-label":key,role:"button",tabindex:0,cursor:"pointer",
+        "aria-label":label.title||label.text},display);
+      if (label.active) text.setAttribute("aria-current","true");
+      element(text,"title",{},label.title||label.text);
     }
   }
 
@@ -1452,13 +1957,17 @@ a { color: #246c63; text-underline-offset: 2px; }
     svg.replaceChildren();
     svg.setAttribute("preserveAspectRatio","xMidYMid meet");
     const quiverMode=opts.mode==="quiver";
-    const filling=opts.mode==="filling", bridgeMode=opts.mode==="bridges";
+    const bridgeTrip=(opts.mode==="bridges" || opts.mode==="trips") ? opts.bridgeTrip : null;
+    const tripSheet=bridgeTrip && Number.isSafeInteger(opts.bridgeTripPeriod) ? opts.bridgeTripPeriod : 0;
+    const tripDx=tripSheet*width, tripDy=tripSheet*k;
+    const filling=opts.mode==="filling", bridgeMode=opts.mode==="bridges" || Boolean(bridgeTrip);
     const film=bridgeMode ? opts.film : null;
     const filmPeriod=film && opts.periods && Number.isSafeInteger(opts.filmPeriod) ? opts.filmPeriod : 0;
     const filmDescription=film ? `The teal region shows the whole film from bridge ${film.birthId}${opts.periods?` in period ${filmPeriod}`:" folded into one period"}. The bronze connector identifies its bridge.` : "";
     const lifted=quiverMode && opts.periods && Array.isArray(opts.quiver?.liftArrows);
+    const routeName=bridgeTrip ? `Southern trip ${bridgeTrip.start+tripSheet*n} → ${bridgeTrip.end+tripSheet*n}` : "";
     const name=quiverMode?(lifted?"Periodic quiver":"Quotient quiver in one representative period"):
-      film?`Soap film from bridge ${film.birthId}`:bridgeMode?"Periodic bridge diagram":filling?"Affine Le filling":"Affine Le diagram";
+      bridgeTrip?routeName:film?`Soap film from bridge ${film.birthId}`:bridgeMode?"Periodic bridge diagram":filling?"Affine Le filling":"Affine Le diagram";
     element(svg, "title", {}, `${name} for [${model.window.join(", ")}]`);
     const descriptions = {
       quiver:"Frozen vertices are outlined squares. Mutable vertices are filled circles. Numbers on arrows give their multiplicities.",
@@ -1466,15 +1975,16 @@ a { color: #246c63; text-underline-offset: 2px; }
       bridges:"The graph retains each wire from its first bridge to its southern marked vertex. A wire with no bridge leaves an isolated southern vertex. Bridge numbers follow north-to-south word order."+(film?" "+filmDescription:""),
       trips:"Northern starts are filled circles and southern exits are outlined circles."
     };
-    element(svg,"desc",{},`Rank ${k}, period ${n}, up-steps ${model.indexSet.join(", ")}. ${descriptions[opts.mode]}`);
+    const description=bridgeTrip ? descriptions.bridges+` ${routeName} turns right at black vertices and left at white vertices.` : descriptions[opts.mode];
+    element(svg,"desc",{},`Rank ${k}, period ${n}, up-steps ${model.indexSet.join(", ")}. ${description}`);
     if (!cells.length) {
       emptyStrip(svg, model, trips, opts);
       return;
     }
 
-    const selected = opts.mode === "trips" ? trips.find(t => t.start === opts.selected) : null;
+    const selected = opts.mode === "trips" && !bridgeTrip ? trips.find(t => t.start === opts.selected) : null;
     const active = selected?.segments[opts.step];
-    const ink = selected ? color(selected.start) : "";
+    const ink = selected ? color(selected.start) : bridgeTrip ? color(bridgeTrip.start) : "";
     const slotIds = new Map();
     if (filling || bridgeMode) {
       AffineLeQuiver.orderedCells(model).forEach((cell,i) => slotIds.set(cell,i+1));
@@ -1504,13 +2014,17 @@ a { color: #246c63; text-underline-offset: 2px; }
         clip.bottom=Math.min(clip.bottom,y); clip.top=Math.max(clip.top,y+1);
       }
     }
-    if (selected) {
-      for (const s of selected.segments) {
-        clip.left = Math.min(clip.left,s.x);
-        clip.right = Math.max(clip.right,s.x+1);
-        clip.bottom = Math.min(clip.bottom,s.y);
-        clip.top = Math.max(clip.top,s.y+1);
-      }
+    const selectedTiles = new Set();
+    for (const s of (bridgeTrip && opts.periods ? bridgeTrip.segments : selected?.segments) || []) {
+      const x=s.x+tripDx,y=s.y+tripDy;
+      selectedTiles.add(`${x},${y}`);
+      clip.left=Math.min(clip.left,x); clip.right=Math.max(clip.right,x+1);
+      clip.bottom=Math.min(clip.bottom,y); clip.top=Math.max(clip.top,y+1);
+    }
+    if (bridgeTrip?.isolated && opts.periods) {
+      const x=bridgeTrip.entryPoint.x+tripDx,y=bridgeTrip.entryPoint.y+tripDy;
+      clip.left=Math.min(clip.left,x-.2); clip.right=Math.max(clip.right,x+.2);
+      clip.bottom=Math.min(clip.bottom,y-.2); clip.top=Math.max(clip.top,y+.2);
     }
     const pad = 0.68;
     svg.setAttribute("viewBox", `${clip.left-pad} ${-clip.top-pad} ${clip.right-clip.left+2*pad} ${clip.top-clip.bottom+2*pad}`);
@@ -1525,10 +2039,12 @@ a { color: #246c63; text-underline-offset: 2px; }
     const drawings = element(svg,"g",{"clip-path":"url(#affineLeCrop)"});
     const tileLayer = element(drawings,"g");
     const filmLayer = film ? element(drawings,"g") : null;
+    if (film && opts.filmLabels?.length) {
+      chamberLabels(element(drawings,"g"),model,opts.filmLabels,filmPeriod,opts.periods);
+    }
     const symbolLayer = element(drawings,"g");
     const lineLayer = element(drawings,"g");
     const markerLayer = element(svg,"g");
-    const selectedTiles = new Set((selected?.segments || []).map(s=>`${s.x},${s.y}`));
     const byCell = new Map(cells.map(c => [`${c.x},${c.y}`,[]]));
     const byExit = new Map(trips.map(t=>[t.residue,t.start]));
     const isolatedExits = new Set();
@@ -1594,7 +2110,9 @@ a { color: #246c63; text-underline-offset: 2px; }
         const insideX = x-(up && !north ? 1 : 0), insideY = y-(!up && north ? 1 : 0);
         const ghost = insideX < 0 || insideX >= width;
         const value = step.label + q*n;
-        const chosen = selected && (north ? selected.start : selected.end) === value;
+        const chosen = selected ? (north ? selected.start : selected.end) === value :
+          bridgeTrip && !north && (opts.periods ? bridgeTrip.start+tripSheet*n===value || bridgeTrip.end+tripSheet*n===value :
+            !ghost && (bridgeTrip.start===step.label || bridgeTrip.residue===step.label));
         if (!chosen && (insideX+1 <= clip.left || insideX >= clip.right || insideY+1 <= clip.bottom || insideY >= clip.top)) continue;
         if (ghost && !opts.periods && !chosen) continue;
         const boundaryStyle = bridgeMode
@@ -1605,7 +2123,7 @@ a { color: #246c63; text-underline-offset: 2px; }
         const mx=x+(up?0:0.5), my=y+(up?0.5:0);
         const isolated = bridgeMode && isolatedExits.has(step.label);
         if (bridgeMode && mx>=clip.left && mx<=clip.right && my>=clip.bottom && my<=clip.top) {
-          southernVertex(markerLayer,mx,my,value,isolated,ghost);
+          southernVertex(markerLayer,mx,my,value,isolated,ghost,opts.periods?value:step.label);
         }
         if (!opts.labels && !chosen) continue;
         if (!chosen && ghost && (mx<=clip.left+0.16 || mx>=clip.right-0.16 || my<=clip.bottom+0.16 || my>=clip.top-0.16)) continue;
@@ -1617,7 +2135,7 @@ a { color: #246c63; text-underline-offset: 2px; }
           : (up && next==="R" ? -0.14 : !up && prev==="U" ? 0.14 : 0);
         const outward = north ? 0.30 : -0.30;
         const lx = mx+(up ? -outward : tangent), ly = my+(up ? tangent : outward);
-        labelJobs.push({mx,my,lx,ly,chosen,ghost,trip,value,north,isolated});
+        labelJobs.push({mx,my,lx,ly,chosen,ghost,trip,value:bridgeMode&&!opts.periods?step.label:value,north,isolated});
       }
     }
     for (const {start,ghost,parts} of pipes.values()) {
@@ -1652,11 +2170,12 @@ a { color: #246c63; text-underline-offset: 2px; }
       const g=element(markerLayer,"g",{opacity:chosen ? 1 : ghost ? 0.34 : quiverMode ? 0.66 : selected ? 0.61 : 1});
       if (opts.labels) {
         if (!j.isolated) path(g,`M${p(mx,my)}L${p(lx,ly)}`,chosen?ink:"#6f9484",0.033,{"pointer-events":"none"});
-        label(g,lx,ly,value,north,chosen,quiverMode ? null : trip,ink);
-      } else if (chosen) {
+        label(g,lx,ly,value,north,chosen,bridgeMode || quiverMode ? null : trip,ink,bridgeMode);
+      } else if (chosen && !bridgeTrip) {
         element(g,"circle",{cx:mx,cy:-my,r:0.084,fill:north?ink:"#fff",stroke:ink,"stroke-width":0.035});
       }
     }
+    if (bridgeTrip) plabicOverlay(lineLayer,markerLayer,model,bridgeTrip,tripSheet,opts.bridgeTripStep,opts.periods);
   }
 
   globalThis.DiagramView = Object.freeze({ draw, color });
@@ -1701,6 +2220,17 @@ a { color: #246c63; text-underline-offset: 2px; }
   let selectedBridge = null;
   let film = null;
   let filmPeriod = 0;
+  let southTrips = null;
+  let southStart = null;
+  let southPeriod = 0;
+  let atlas = null;
+  let chamberData = null;
+  let chamberFilm = null;
+  let chamberIndex = 0;
+  let regionIndex = 0;
+  let displayedLocations = null;
+  let coverVisible = false;
+  let factor = null;
   let selected = null;
   let step = -1;
   let zoom = 1;
@@ -1768,8 +2298,12 @@ a { color: #246c63; text-underline-offset: 2px; }
     if (drawingQuiver && !visibleQuiver) prepareQuiver();
     const showingFilm = mode === "bridges" && selectedBridge !== null;
     if (showingFilm && film?.birthId !== selectedBridge) film = AffineLeQuiver.traceFilm(model, selectedBridge);
+    if (mode === "bridges" && !southTrips) prepareSouthTrips();
+    if (showingFilm && chamberFilm !== selectedBridge) prepareChambers();
+    const bridgeTrip = mode === "bridges" && southStart !== null ? southTrips[southStart - 1] : null;
     DiagramView.draw($("strip"), model, trips, {
       mode, selected, step, quiver: visibleQuiver, selectedVertex, selectedBridge, film: showingFilm ? film : null, filmPeriod,
+      bridgeTrip, bridgeTripPeriod: southPeriod, filmLabels: showingFilm && $("labels").checked ? chamberMarkers() : [],
       labels: $("labels").checked, periods: $("periods").checked
     });
     $("figure-title").textContent = views[mode].title;
@@ -1782,6 +2316,9 @@ a { color: #246c63; text-underline-offset: 2px; }
     $("trips-panel").hidden = mode !== "trips";
     $("bridge-tools").hidden = mode !== "bridges";
     if (mode === "bridges") {
+      showSouthTrip(bridgeTrip);
+      $("film-coordinates").hidden = !showingFilm;
+      if (showingFilm) showChamber();
       $("bridge-picker").hidden = !model.elbows;
       $("bridge-pick").value = selectedBridge == null ? "" : String(selectedBridge);
       $("bridge-vertex").disabled = selectedBridge == null;
@@ -1808,7 +2345,8 @@ a { color: #246c63; text-underline-offset: 2px; }
     if (mode === "bridges") {
       const bridgeKey = swatch('<path d="M5 14L17 4" stroke="#24312d" stroke-width="2"/><circle cx="5" cy="14" r="3.3" fill="#24312d"/><circle cx="17" cy="4" r="3.3" fill="white" stroke="#24312d" stroke-width="1.5"/>', "Bridge at an elbow");
       const filmKey = swatch('<rect x="3" y="3" width="16" height="12" rx="2" fill="#399f92" fill-opacity=".55"/>', "Soap film");
-      $("legend").innerHTML = bridgeKey + (showingFilm && film ? filmKey : "");
+      const routeKey = bridgeTrip ? swatch('<path d="M2 13L18 5m-6 0h6l-2 5" fill="none" stroke="' + DiagramView.color(bridgeTrip.start) + '" stroke-width="2"/>', "Southern trip") : "";
+      $("legend").innerHTML = bridgeKey + (showingFilm && film ? filmKey : "") + routeKey;
     } else if (mode === "filling") {
       $("legend").innerHTML = swatch('<circle cx="11" cy="9" r="4" fill="#234d43"/>', "Elbow · select a dot to see its bridge") +
         swatch('<rect x="4" y="2" width="14" height="14" fill="#eef5ef" stroke="#8fae9d"/>', "Empty = crossing");
@@ -1819,6 +2357,168 @@ a { color: #246c63; text-underline-offset: 2px; }
 
   function filmOutcome() {
     return film.frozen ? "Frozen · reaches the southern boundary." : "Mutable · closes at tile " + film.closureCut + ".";
+  }
+
+  function prepareSouthTrips() {
+    southTrips = AffineTrips.traceBridges(model, trips);
+    const options = [new Option("Choose a start", "")];
+    for (const trip of southTrips) options.push(new Option(trip.start + " ↦ " + trip.end, trip.start));
+    $("south-pick").replaceChildren(...options);
+  }
+
+  function showSouthTrip(trip) {
+    $("south-pick").value = trip ? String(trip.start) : "";
+    if (!trip) {
+      $("south-detail").textContent = "Select a southern mark to follow its trip.";
+      return;
+    }
+    const shift = southPeriod * model.n;
+    const direction = trip.isolated ? "Isolated mark." : "Right at black, left at white.";
+    $("south-detail").textContent = "South " + (trip.start + shift) + " ↦ " + (trip.end + shift) +
+      " (exit residue " + trip.residue + "). " + direction;
+  }
+
+  function selectSouth(lift) {
+    southPeriod = lift === null ? 0 : Math.floor((lift - 1) / model.n);
+    southStart = lift === null ? null : lift - southPeriod * model.n;
+    renderDiagram();
+    report($("south-detail").textContent);
+  }
+
+  function prepareChambers() {
+    if (!atlas) atlas = AffineCoordinates.sourceLabels(model, southTrips);
+    chamberData = AffineCoordinates.filmRegions(model, atlas, film);
+    chamberFilm = selectedBridge;
+    chamberIndex = Math.max(0, chamberData.labels.indexOf(chamberData.birthLabel));
+    resetRegion();
+    coverVisible = false;
+    factor = null;
+    const options = chamberData.labels.map((label, i) => {
+      const name = label.isSubset ? formatSet(label.indices) : "Signed counts (" + label.multiplicities.join(", ") + ")";
+      const longLabel = label.indices.join(model.n <= 9 ? "" : ",").length > 4;
+      const ordinal = String(i + 1).replace(/\d/g, d => "₀₁₂₃₄₅₆₇₈₉"[Number(d)]);
+      const prefix = !label.isSubset ? "w" + ordinal + " = " : longLabel ? "J" + ordinal + " = " : "";
+      return new Option(prefix + name + (label === chamberData.birthLabel ? " · at birth" : ""), i);
+    });
+    $("chamber-pick").replaceChildren(...options);
+  }
+
+  function representative(label) {
+    return label.regions.find(r => r.id === selectedBridge && r.side === "after") || label.regions[0];
+  }
+
+  function resetRegion() {
+    const label = chamberData.labels[chamberIndex];
+    regionIndex = label ? label.regions.indexOf(representative(label)) : 0;
+    displayedLocations = null;
+  }
+
+  function chamberMarkers() {
+    return chamberData.labels.map((label, i) => {
+      const region = i === chamberIndex ? label.regions[regionIndex] : representative(label);
+      const text = label.isSubset ? label.indices.join(",") || "∅" : "w";
+      return { ...region.point, key: String(i), text, title: "Chamber " + $("chamber-pick").options[i].text,
+        active: i === chamberIndex };
+    });
+  }
+
+  function liftNearChamber(start) {
+    const point = chamberData.labels[chamberIndex].regions[regionIndex].point;
+    const trip = southTrips[start - 1];
+    const dx = model.width, dy = model.k;
+    let nearest = Infinity, bestPeriod = 0;
+    function consider(x, y) {
+      const q = Math.round(((point.x - x) * dx + (point.y - y) * dy) / (dx * dx + dy * dy));
+      const distance = (x + q * dx - point.x) ** 2 + (y + q * dy - point.y) ** 2;
+      if (distance < nearest) { nearest = distance; bestPeriod = q; }
+    }
+    consider(trip.entryPoint.x, trip.entryPoint.y);
+    for (const s of trip.segments) {
+      const midX = (s.from.x + s.to.x) / 2, midY = (s.from.y + s.to.y) / 2;
+      consider(s.control ? (s.control.x + midX) / 2 : midX, s.control ? (s.control.y + midY) / 2 : midY);
+    }
+    return start + (filmPeriod + bestPeriod) * model.n;
+  }
+
+  function minor(indices) {
+    if (indices.length && model.n <= 9) return "Δ" + indices.map(i => "₀₁₂₃₄₅₆₇₈₉"[i]).join("");
+    return "Δ{" + indices.join(",") + "}";
+  }
+
+  function showChamber() {
+    const label = chamberData.labels[chamberIndex];
+    $("chamber-pick").value = String(chamberIndex);
+    if (!label) return;
+    if (label !== displayedLocations) {
+      const sides = {before:"NW", after:"SE", lower:"SW", upper:"NE"};
+      const options = label.regions.map((r, i) => new Option("Tile " + r.id + " · " + sides[r.side] +
+        (r.period ? " · relative period " + r.period : ""), i));
+      $("region-pick").replaceChildren(...options);
+      displayedLocations = label;
+    }
+    $("region-pick").value = String(regionIndex);
+    $("region-cover").textContent = coverVisible ? describeCover(label.regions[regionIndex]) : "";
+    let value = "Signed trip counts (" + label.multiplicities.join(", ") + ")";
+    if (label.isSubset) {
+      value = minor(label.indices) + " / " + minor(model.indexSet);
+      if (label.inPositroid === false) value += " = 0";
+      else if (label.indices.join() === model.indexSet.join()) value += " = 1";
+    }
+    $("chamber-value").textContent = value;
+    const entries = document.createDocumentFragment();
+    label.multiplicities.forEach((count, j) => {
+      if (!count) return;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "trip-chip";
+      b.style.setProperty("--trip", DiagramView.color(j + 1));
+      b.dataset.source = j + 1;
+      b.textContent = String(j + 1) + (count === 1 ? "" : " (×" + count + ")");
+      b.setAttribute("aria-label", "Trace southern trip from " + (j + 1) + ", chamber count " + count);
+      b.setAttribute("aria-pressed", j + 1 === southStart);
+      entries.append(b);
+    });
+    if (!entries.childNodes.length) entries.append("∅");
+    $("chamber-trips").replaceChildren(entries);
+    $("film-factor").textContent = factor === null ? "" : factorText(factor);
+  }
+
+  function describeCover(region) {
+    const result = AffineCoordinates.compareRegion(model, atlas, region);
+    const names = result.covering.map(({id, multiplicity}) => "Film " + id + (multiplicity > 1 ? " (×" + multiplicity + ")" : "")).join(" · ");
+    let message;
+    if (result.status === "identical") {
+      message = region.id === selectedBridge && region.side === "after"
+        ? "The birth equation defines this film’s factor." : "The product simplifies to the chamber coordinate.";
+    } else if (result.status === "plucker") {
+      message = "The Plücker relation verifies the product";
+      if (result.vanishing?.length) {
+        message += " since " + minor(result.vanishing[0]) + " = 0";
+      }
+      message += ".";
+    } else if (result.status === "different-weight") {
+      message = "The product and chamber coordinate have different column weights.";
+    } else if (result.status === "unavailable") {
+      message = "A chamber coordinate or film factor is unavailable here.";
+    } else {
+      message = "The available Plücker checks leave this product identity open.";
+    }
+    return names + ". " + message;
+  }
+
+  function factorText(result) {
+    if (!result.available) return result.reason || "The birth-chamber data do not determine a film factor here.";
+    const product = (terms, sign) => terms.filter(t => sign * BigInt(t.exponent) > 0n).map(t => {
+      const exponent = sign * BigInt(t.exponent);
+      return minor(t.indices) + (exponent === 1n ? "" : "^" + exponent);
+    }).join(" · ");
+    const denominator = product(result.powers, -1n);
+    const denominatorText = denominator.includes(" · ") ? "(" + denominator + ")" : denominator;
+    const expression = (product(result.powers, 1n) || "1") + (denominator ? " / " + denominatorText : "");
+    const parents = result.parents.map(p => "F" + p.id + (p.multiplicity > 1 ? "^" + p.multiplicity : "")).join(" · ");
+    return "Candidate F" + selectedBridge + " = " + expression + ". " +
+      (parents ? "At birth, divide the chamber coordinate by " + parents + ". " : "Only this film covers its birth chamber. ") +
+      "Its identification as an affine cluster variable assumes the chamber factorization in the reading guide.";
   }
 
   function selectBridge(id, period = 0) {
@@ -2025,6 +2725,8 @@ a { color: #246c63; text-underline-offset: 2px; }
     $("trips-panel").hidden = true;
     $("bridge-tools").hidden = true;
     film = null;
+    southTrips = atlas = chamberData = chamberFilm = factor = null;
+    southStart = null;
     trips = [];
     gallery = [];
     selected = null;
@@ -2051,7 +2753,7 @@ a { color: #246c63; text-underline-offset: 2px; }
     $("trip-detail").hidden = true;
   }
 
-  function build(preferredFilm = null) {
+  function build(preferredFilm = null, preferredSouth = null) {
     clearError();
     feedback("chart-status", "");
     feedback("generator-status", "");
@@ -2073,6 +2775,9 @@ a { color: #246c63; text-underline-offset: 2px; }
       selectedBridge = null;
       filmPeriod = 0;
       film = null;
+      southTrips = atlas = chamberData = chamberFilm = factor = null;
+      southStart = Number.isInteger(preferredSouth) && preferredSouth >= 1 && preferredSouth <= model.n ? preferredSouth : null;
+      southPeriod = 0;
       const bridgeOptions = document.createDocumentFragment();
       bridgeOptions.append(new Option("All bridges", ""));
       gallery = AffineLeQuiver.orderedCells(model);
@@ -2106,15 +2811,16 @@ a { color: #246c63; text-underline-offset: 2px; }
     syncZoom();
   }
 
-  function loadExample(key, preferredFilm = null) {
+  function loadExample(key, preferredFilm = null, preferredSouth = null) {
     const [window, indexSet] = samples[key];
-    applyExample(window, indexSet, preferredFilm || (key === "split" ? 2 : null));
+    const defaultBridge = { square: 1, split: 2 }[key];
+    applyExample(window, indexSet, preferredFilm || defaultBridge || null, preferredSouth);
   }
 
-  function applyExample(window, indexSet, preferredFilm = null) {
+  function applyExample(window, indexSet, preferredFilm = null, preferredSouth = null) {
     $("window").value = "[" + window.join(", ") + "]";
     $("indices").value = formatSet(indexSet);
-    build(preferredFilm);
+    build(preferredFilm, preferredSouth);
   }
 
   function generateExample(event) {
@@ -2193,7 +2899,8 @@ a { color: #246c63; text-underline-offset: 2px; }
     const link = document.createElement("a");
     link.href = url;
     const filmView = mode === "bridges" && selectedBridge !== null;
-    const subject = filmView ? "film-" + selectedBridge : selected ? "trip-" + selected : mode;
+    const subject = (filmView ? "film-" + selectedBridge : selected ? "trip-" + selected : mode) +
+      (mode === "bridges" && southStart !== null ? "-south-" + (southStart + southPeriod * model.n) : "");
     link.download = "affine-le-" + model.window.join("-") + "-I-" + (model.indexSet.join("-") || "empty") +
       "-" + subject + ".svg";
     document.body.append(link);
@@ -2233,6 +2940,37 @@ a { color: #246c63; text-underline-offset: 2px; }
     if (view !== mode) switchMode(view);
   });
   $("bridge-pick").addEventListener("change", () => selectBridge(Number($("bridge-pick").value) || null));
+  $("south-pick").addEventListener("change", () => selectSouth(Number($("south-pick").value) || null));
+  $("open-south").addEventListener("click", () => {
+    if (southStart === null) southStart = selected || 1;
+    switchMode("bridges");
+    $("south-pick").focus({preventScroll: true});
+  });
+  function selectChamber(index) {
+    if (!chamberData?.labels[index]) return;
+    chamberIndex = index;
+    resetRegion();
+    renderDiagram();
+  }
+  $("chamber-pick").addEventListener("change", () => selectChamber(Number($("chamber-pick").value)));
+  $("region-pick").addEventListener("change", () => {
+    regionIndex = Number($("region-pick").value);
+    renderDiagram();
+  });
+  $("check-cover").addEventListener("click", () => {
+    coverVisible = true;
+    $("region-cover").textContent = describeCover(chamberData.labels[chamberIndex].regions[regionIndex]);
+  });
+  $("chamber-trips").addEventListener("click", event => {
+    const button = event.target.closest("button[data-source]");
+    if (!button) return;
+    selectSouth(liftNearChamber(Number(button.dataset.source)));
+    $("chamber-trips").querySelector('[data-source="' + button.dataset.source + '"]')?.focus({preventScroll: true});
+  });
+  $("compute-factor").addEventListener("click", () => {
+    factor = AffineCoordinates.filmFactor(model, atlas, selectedBridge);
+    $("film-factor").textContent = factorText(factor);
+  });
   $("bridge-vertex").addEventListener("click", () => openBridgeVertex(selectedBridge));
   $("vertex-film").addEventListener("click", () => {
     selectedBridge = selectedVertex;
@@ -2241,8 +2979,31 @@ a { color: #246c63; text-underline-offset: 2px; }
     $("bridge-pick").focus({preventScroll: true});
   });
   function activateGadget(event) {
+    if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
+    if (mode === "bridges") {
+      const southMark = event.target.closest("[data-south-trip]");
+      const marker = event.target.closest("[data-film-label]");
+      const sector = event.target.closest("[data-film-face]");
+      if (southMark || marker || sector) {
+        event.preventDefault();
+        if (southMark) selectSouth(Number(southMark.dataset.southTrip));
+        else if (marker) selectChamber(Number(marker.dataset.filmLabel));
+        else {
+          const {slot, filmFace, period} = sector.dataset;
+          const local = chamberData.regions.find(r => r.id === Number(slot) && r.side === filmFace &&
+            (!$("periods").checked || r.period + filmPeriod === Number(period)));
+          if (local) {
+            chamberIndex = chamberData.labels.findIndex(l => l.regions.includes(local));
+            regionIndex = chamberData.labels[chamberIndex].regions.indexOf(local);
+            renderDiagram();
+          }
+        }
+        if (event.type === "keydown") $(southMark ? "south-pick" : "chamber-pick").focus({preventScroll: true});
+        return;
+      }
+    }
     const tile = event.target.closest("[data-dot], [data-bridge]");
-    if (!tile || (event.type === "keydown" && event.key !== "Enter" && event.key !== " ")) return;
+    if (!tile) return;
     event.preventDefault();
     const period = Number(tile.dataset.period);
     if (mode === "filling" && tile.hasAttribute("data-dot")) {
@@ -2273,7 +3034,7 @@ a { color: #246c63; text-underline-offset: 2px; }
   for (const id of ["trip-list", "strip"]) {
     $(id).addEventListener("click", event => {
       const item = event.target.closest("[data-trip]");
-      if (mode !== "quiver" && item) selectTrip(Number(item.dataset.trip));
+      if (mode !== "quiver" && !event.defaultPrevented && item) selectTrip(Number(item.dataset.trip));
     });
   }
   $("prev").addEventListener("click", () => { if (step >= 0) { step--; renderDiagram(); showDetails(); } });
@@ -2308,7 +3069,15 @@ a { color: #246c63; text-underline-offset: 2px; }
   }
   const params = new URLSearchParams(location.search);
   const startExample = params.get("start");
-  loadExample(Object.hasOwn(samples, startExample) ? startExample : "snider-a", Number(params.get("bridge")) || null);
+  loadExample(Object.hasOwn(samples, startExample) ? startExample : "snider-a",
+    Number(params.get("bridge")) || null, Number(params.get("south")) || null);
+  if (mode === "bridges" && chamberData && params.has("chamber")) {
+    const index = chamberData.labels.findIndex(label => label.isSubset && label.indices.join(",") === params.get("chamber"));
+    if (index !== -1) {
+      coverVisible = params.get("cover") === "1";
+      selectChamber(index);
+    }
+  }
 })();
 
 </script>
