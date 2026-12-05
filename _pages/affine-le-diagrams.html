@@ -165,27 +165,15 @@ a { color: #246c63; text-underline-offset: 2px; }
 #bridge-vertex:enabled:hover { background: #eef3ed; }
 .stage-wrap[data-view="films"] { background-image: none; }
 .film-bar { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; border-top: 1px solid var(--line); padding: 10px 20px; background: #f9fbf8; }
-.film-bar p, #film-cut-detail { font-size: .9rem; color: var(--muted); }
-.film-panel { display: grid; grid-template-columns: minmax(165px, .85fr) minmax(0, 1.15fr); align-items: center; gap: 18px; padding: 18px 22px; border-top: 1px solid var(--line); }
-.film-slice-tools { max-width: 28rem; min-width: 0; }
-.film-slice-tools h3 { font-size: 1.32rem; margin-bottom: 13px; }
-.film-scrub { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; font-size: .88rem; }
-.film-scrub label { font-weight: 600; }
-.film-scrub output { color: var(--forest); font-family: var(--mono); }
-.film-slider { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
-.film-slider input { flex: 1; min-width: 0; accent-color: #277969; cursor: pointer; padding: 6px 0; }
-.film-slider .step { flex: none; }
-#film-cut-detail { margin-top: 9px; }
-#film-slice { display: block; width: 100%; height: 222px; border: 1px solid #d6e1d9; border-radius: 8px; background: #fbfdfb; }
-#bridge-film, #vertex-film { border-radius: 5px; padding: 5px 8px; font-size: .88rem; justify-self: start; }
-@media (min-width: 731px) and (max-width: 910px), (max-width: 515px) {
-  .film-panel { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 15px; }
-  #film-slice { height: 200px; }
-}
+.film-bar p { font-size: .9rem; color: var(--muted); }
+#vertex-film { border-radius: 5px; padding: 5px 8px; font-size: .88rem; justify-self: start; }
 @media (max-width: 850px) {
   .tabs { max-width: 100%; flex-wrap: wrap; }
 }
-#strip [role="button"]:focus-visible { outline: 2px solid #487bba; outline-offset: 2px; }
+#strip [role="button"]:focus-visible { outline: none; }
+#strip [data-dot]:focus-visible { stroke: #386da6; stroke-width: .065; }
+#strip [data-bridge]:focus-visible [data-bridge-edge] { stroke: #386da6; stroke-width: .095; }
+#strip [data-bridge], #strip [data-dot] { -webkit-tap-highlight-color: transparent; }
 #separation-hint:empty { margin: 0 0 10px; }
 @media (max-width: 400px) { .tabs { flex-wrap: wrap; max-width: 100%; } }
 @media (max-width: 460px) { .tabs button { padding-inline: 9px; } }
@@ -344,26 +332,9 @@ a { color: #246c63; text-underline-offset: 2px; }
         <div id="bridge-picker">
           <label for="bridge-pick">Inspect a bridge</label>
           <select id="bridge-pick"></select>
-          <button id="bridge-film" class="secondary" type="button" disabled>Show soap film</button>
           <button id="bridge-vertex" class="secondary" type="button" disabled>Show quiver vertex</button>
         </div>
       </div>
-      <section id="film-panel" class="film-panel" aria-labelledby="film-section-title" hidden>
-        <div class="film-slice-tools">
-          <h3 id="film-section-title">Cross-section of the film</h3>
-          <div class="film-scrub">
-            <label for="film-cut" id="film-cut-label">Cut after tile</label>
-            <output for="film-cut" id="film-cut-number"></output>
-            <div class="film-slider">
-              <button class="step" id="film-prev" type="button" aria-label="Previous cut">‹</button>
-              <input type="range" id="film-cut" step="1" min="1" max="1" value="1">
-              <button class="step" id="film-next" type="button" aria-label="Next cut">›</button>
-            </div>
-          </div>
-          <p id="film-cut-detail" aria-live="polite"></p>
-        </div>
-        <svg id="film-slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cross-section in lifted permutation coordinates"></svg>
-      </section>
     </section>
 
     <section class="card separation-panel" aria-labelledby="separation-title">
@@ -411,8 +382,7 @@ a { color: #246c63; text-underline-offset: 2px; }
   <p>To check the anti-distinguished condition, follow two lifted strands from the southern boundary. If they have crossed an odd number of times, they must cross again before they can meet at an elbow. In this reduced filling each pair crosses at most once. <a href="https://arxiv.org/html/2607.15672v1#S4" target="_blank" rel="noopener">Martinez, §4</a></p>
   <h3>Expand the dots into bridges</h3><p>Place a bridge at each omitted letter. The black endpoint lies on the west–south strand and the white endpoint on the north–east strand. Their colors record the cyclic order after reflecting gallery time to read the strip from north to south.</p>
   <p>The northern boundary is the terminal end of this reflected gallery. The Bridges view removes each northern end and its entire wire edge up to the first bridge, across any intervening crossings. Each southern end stays marked. A wire that meets no bridges leaves an isolated southern mark. <a href="https://arxiv.org/html/2210.04778v3#S3.SS2" target="_blank" rel="noopener">GLSBS, §3.2 and Fig. 7(c)</a></p>
-  <h3>Follow a soap film</h3><p>Select a bridge in <b>Soap films</b>. The shaded region shows its film projected onto the strip. With adjacent periods visible, you see one lift of the film. Turning them off folds the projection into one period. The slider moves a cut from the birth bridge toward the southern boundary. The diagram below the strip draws a representative of each curve in lifted permutation coordinates. The first curve joins the two strands at the birth bridge.</p>
-  <p>To propagate a film, interchange the two strand values at one lift of its birth bridge. At each later tile, sort the neighboring values at every translate of its generator, in both the original and the modified permutation. Their difference encodes the curves at the next cut. If the permutations agree again, the film closes and the bridge is mutable. A surviving curve at the southern boundary makes the bridge frozen. <a href="https://arxiv.org/html/2210.04778v3#S3.SS4" target="_blank" rel="noopener">GLSBS, §§3.4 and 3.6</a></p>
+  <h3>Show a soap film</h3><p>Click a bridge to shade its whole soap film. With <b>Adjacent periods</b> on, the film starts at the copy you clicked. Turn adjacent periods off to fold it into one period. A film that closes inside the strip gives a mutable quiver vertex. A film that reaches the southern boundary gives a frozen vertex. <a href="https://arxiv.org/html/2210.04778v3#S3.SS4" target="_blank" rel="noopener">GLSBS, §3.4</a></p>
   <h3>Follow a trip</h3><p>A strand enters at northern label <i>i</i> and leaves at southern label <i>f</i>(<i>i</i>). Translating by one period adds <i>n</i> to both labels. Select a trip to see its full lift, then step through its tiles. An empty affine patch has no filling.</p>
   <h3>Read the quiver</h3><p>Number all tiles in north-to-south word order. Each omitted letter gives a bridge and a quiver vertex with that tile number. For a strip word <i>i</i>₁ ⋯ <i>i</i>ₘ, the film construction uses the reversed gallery with every letter barred. Follow a film toward the southern boundary. A film that closes gives a mutable vertex, and a film still open there gives a frozen vertex. <a href="https://arxiv.org/html/2506.10382v2#S5.SS3" target="_blank" rel="noopener">Bao–Ye seed convention</a></p>
   <p>Arrows record signed film intersections and have at least one mutable endpoint. An arrow’s weight counts its multiplicity. When you select an elbow, a period offset on a neighbor tells you which translated copy meets it. Turn off <b>Adjacent periods</b> to see the quotient in one period, or turn off <b>Frozen vertices</b> to see the principal quiver.</p>
@@ -937,6 +907,7 @@ a { color: #246c63; text-underline-offset: 2px; }
       put(left, Math.min(u, v), Math.min(a, b));
       put(left + 1, Math.max(u, v), Math.max(a, b));
     }
+    return touched.size > 0;
   }
 
   function orderedCells(model) {
@@ -953,108 +924,52 @@ a { color: #246c63; text-underline-offset: 2px; }
     window[mod(position - 1, n)] = image - n * Math.floor((position - 1) / n);
   }
 
-  // GLSBS §§3.4, 3.6. At each unit column the difference of prefix ranks
-  // is one on an interval of rows and zero elsewhere. Its endpoints are
-  // the two unmatched values in the baseline and disturbed prefixes.
-  // Joining interior points of consecutive bands produces a representative
-  // of the monotone cut, up to isotopy relative to its permutation dots.
-  function filmSection(baseline, disturbance, t) {
-    const changes = [...disturbance].sort(([a], [b]) => a - b);
-    const columns = [], rows = [], curves = [];
-    const differences = new Map();
-    let bands = [];
-    function adjust(value, sign) {
-      const count = (differences.get(value) || 0) + sign;
-      if (count) differences.set(value, count);
-      else differences.delete(value);
-    }
-    function finishCurve() {
-      if (!bands.length) return;
-      const first = bands[0], last = bands[bands.length - 1];
-      const x0 = first.h, x1 = last.h + 1;
-      const y0 = at(baseline, x0), y1 = at(baseline, x1);
-      if (y0 !== first.lo || y1 !== last.hi) throw Error("The film section has inconsistent endpoints.");
-      const curve = [[x0, y0]];
-      for (let i = 1; i < bands.length; i++) {
-        const { h, lo, hi } = bands[i], previous = bands[i - 1];
-        if (lo < previous.lo || hi < previous.hi || lo >= previous.hi) {
-          throw Error("The cut rank bands do not form a monotone corridor.");
-        }
-        const y = lo + (previous.hi - lo) * (h - x0) / (x1 - x0);
-        const dot = at(baseline, h);
-        if (lo < dot && dot < previous.hi) throw Error("A permutation dot is inside the film corridor.");
-        curve.push([h, y]);
-      }
-      curve.push([x1, y1]);
-      curves.push(curve);
-      for (let y = y0; y < y1; y++) rows.push(y);
-      bands = [];
-    }
-    for (let i = 0; i < changes.length; i++) {
-      const [h, disturbed] = changes[i];
-      adjust(at(baseline, h), 1);
-      adjust(disturbed, -1);
-      if (!differences.size) {
-        finishCurve();
-        continue;
-      }
-      const ends = [...differences.keys()].sort((a, b) => a - b);
-      const [lo, hi] = ends;
-      if (ends.length !== 2 || differences.get(lo) !== 1 || differences.get(hi) !== -1 || !changes[i + 1]) {
-        throw Error("The lifted rank difference is inconsistent with a single film.");
-      }
-      for (let x = h; x < changes[i + 1][0]; x++) {
-        columns.push(x);
-        bands.push({ h: x, lo, hi });
-      }
-    }
-    return { t, changes, columns, rows, curves };
-  }
+  const stagesByModel = new WeakMap();
+  const emptyCut = Object.freeze({ columns: Object.freeze([]) });
 
-  // Trace a single lift. Paper time runs north to south, opposite to
-  // chronological D(Q) time. Only the birth swap is made at one lift;
-  // later comparator stages still act at every periodic translate.
+  // Trace a single lift in north-to-south paper order. The selected
+  // bridge swaps just one lifted pair; later comparators act periodically.
   function traceFilm(model, birthId) {
-    const gallery = orderedCells(model);
-    if (!Number.isInteger(birthId) || birthId < 1 || birthId > gallery.length ||
-        gallery[birthId - 1].kind !== "elbow") {
+    let stages = stagesByModel.get(model);
+    if (!stages) {
+      stages = Object.freeze(orderedCells(model).map((cell, p) => Object.freeze({
+        id: p + 1, x: cell.x, y: cell.y, h: level(model, cell), solid: cell.kind === "elbow"
+      })));
+      stagesByModel.set(model, stages);
+    }
+    if (!Number.isInteger(birthId) || !stages[birthId - 1]?.solid) {
       throw Error("Choose an omitted letter (a bridge) to trace its film.");
     }
-    const initial = model.window.map(image => image - model.k);
-    const baseline = [...initial];
-    const disturbance = new Map();
-    const cuts = [filmSection(baseline, disturbance, 0)], stages = [];
+
+    const baseline = model.window.map(image => image - model.k);
+    const changes = new Map();
+    const cuts = Array(stages.length + 1).fill(emptyCut);
     let closureCut = null;
-    function advance(window, stage) {
-      if (stage.solid) return;
-      setAt(window, stage.h, stage.upper);
-      setAt(window, stage.h + 1, stage.lower);
-    }
-    for (let p = 0; p < gallery.length; p++) {
-      const cell = gallery[p], h = level(model, cell), id = p + 1;
-      const lower = at(baseline, h), upper = at(baseline, h + 1);
-      const solid = cell.kind === "elbow";
-      if (solid !== (lower < upper)) throw Error("The selected film and affine filling disagree.");
-      const stage = { id, x: cell.x, y: cell.y, h, solid, lower, upper };
-      stages.push(stage);
-      if (disturbance.size) {
-        sortFilm(baseline, disturbance, h);
-        if (!disturbance.size) closureCut = id;
+    for (const { id, h, solid } of stages) {
+      const a = at(baseline, h), b = at(baseline, h + 1);
+      if (solid !== (a < b)) throw Error("The selected film and affine filling disagree.");
+      let affected = changes.size > 0 && sortFilm(baseline, changes, h);
+      if (!solid) {
+        setAt(baseline, h, b);
+        setAt(baseline, h + 1, a);
       }
-      advance(baseline, stage);
+      if (id < birthId) continue;
       if (id === birthId) {
-        disturbance.set(h, upper);
-        disturbance.set(h + 1, lower);
+        changes.set(h, b);
+        changes.set(h + 1, a);
+        affected = true;
       }
-      cuts.push(filmSection(baseline, disturbance, id));
+      if (!changes.size) {
+        closureCut = id;
+        break;
+      }
+      // A comparator away from every changed row acts identically on
+      // both permutations, so the preceding projected support is exact.
+      cuts[id] = affected
+        ? Object.freeze({ columns: Object.freeze(coveredHeights(baseline, changes)) })
+        : cuts[id - 1];
     }
-    function baselineWindow(cut) {
-      if (!Number.isInteger(cut) || cut < 0 || cut > stages.length) throw Error("Choose a cut within the strip.");
-      const window = [...initial];
-      for (let p = 0; p < cut; p++) advance(window, stages[p]);
-      return window;
-    }
-    return { birthId, frozen: disturbance.size > 0, closureCut, cuts, stages, baselineWindow };
+    return { birthId, frozen: closureCut === null, closureCut, cuts: Object.freeze(cuts), stages };
   }
 
   function compute(model) {
@@ -1235,22 +1150,22 @@ a { color: #246c63; text-underline-offset: 2px; }
       ...cellAction(x, y, period, "dot", id, action),
       "data-chronological-slot": slots + 1 - id,
       cx: x + 0.5, cy: -y - 0.5, r: 0.107, fill: "#203c32",
-      stroke: "transparent", "stroke-width": 0.22, "pointer-events": "all",
+      stroke: "none", "stroke-width": 0.22, "pointer-events": "all",
       opacity: period === 0 ? 1 : 0.32
     });
     element(dot, "title", {}, action);
   }
 
-  function drawBridgeTile(parent, cell, visits, period, model, id, selected, filmMode) {
+  function drawBridgeTile(parent, cell, visits, period, model, id, selected) {
     if (!visits.length) return;
     const x = cell.x + period * model.width, y = cell.y + period * model.k;
     const elbow = cell.kind === "elbow";
-    const action = filmMode ? `Show soap film ${id}` : `Inspect quiver vertex ${id}`;
+    const action = `Show soap film ${id}${period ? ` in period ${period}` : ""}`;
     const attrs = elbow ? cellAction(x, y, period, "bridge", id, action) :
       { "data-crossing": id, "data-x": x, "data-y": y, "data-period": period };
     const g = element(parent, "g", {
       ...attrs, "data-chronological-slot":model.cells.length + 1 - id,
-      opacity: period === 0 ? 1 : 0.36
+      opacity: period === 0 || selected ? 1 : 0.36
     });
     if (elbow) element(g, "title", {}, `Bridge ${id} · ${action}`);
     const wire = "#476055";
@@ -1277,9 +1192,9 @@ a { color: #246c63; text-underline-offset: 2px; }
     const connector = `M${black}L${white}`;
     if (selected) {
       g.setAttribute("data-selected", "true");
-      path(g,connector,"#efd082",0.245,{"data-bridge-highlight":id});
+      g.setAttribute("aria-current", "true");
     }
-    path(g,connector,"#232d28",0.057,{"data-bridge-edge":id});
+    path(g,connector,selected ? "#995c1b" : "#232d28",selected ? 0.074 : 0.057,{"data-bridge-edge":id});
     const endpoint = (at, shade) => element(g,"circle",{
       "data-endpoint":shade, "data-native-endpoint":shade === "black" ? "white" : "black",
       cx:x+at, cy:-y-at, r:0.079,
@@ -1288,7 +1203,7 @@ a { color: #246c63; text-underline-offset: 2px; }
     endpoint(0.375,"black");
     endpoint(0.625,"white");
     // Enlarge the bridge's click target without adding a visible mark.
-    path(g,connector,"transparent",0.30,{"pointer-events":"stroke"});
+    path(g,connector,"none",0.30,{opacity:0,"pointer-events":"stroke","data-hit-target":"bridge"});
   }
 
   function label(parent, x, y, value, north, active, trip, selectedColor) {
@@ -1384,7 +1299,8 @@ a { color: #246c63; text-underline-offset: 2px; }
     if (opts.labels) element(g,"text",{x,y:-y,dy:"0.34em","text-anchor":"middle",
       "font-size":0.25,"font-family":"Arial, sans-serif","font-weight":"700",
       fill:v.frozen?ink:"#fff"},v.id);
-    element(g,"circle",{cx:x,cy:-y,r:r+0.06,fill:"transparent"});
+    element(g,"circle",{cx:x,cy:-y,r:r+0.06,fill:"none",stroke:"none",opacity:0,
+      "pointer-events":"all","data-hit-target":"vertex"});
   }
 
   function bowPoint(a, c, b, t) {
@@ -1501,8 +1417,6 @@ a { color: #246c63; text-underline-offset: 2px; }
     }
   };
   const footprints = new WeakMap();
-  const quotient = (h,n) => Math.floor((h-1)/n);
-  const residue = (h,n) => h-quotient(h,n)*n;
 
   function footprint(film,n) {
     if (footprints.has(film)) return footprints.get(film);
@@ -1522,10 +1436,11 @@ a { color: #246c63; text-underline-offset: 2px; }
     return result;
   }
 
-  function paintFilmFaces(parent, cell, period, id, faces, model, lifted) {
+  function paintFilmFaces(parent, cell, period, id, faces, model, lifted, filmPeriod) {
     const x=cell.x+period*model.width, y=cell.y+period*model.k;
     for (const {side,level,heights} of faces) {
-      const shown = lifted ? heights.filter(h=>h===level+period*model.n) : heights;
+      const h=level+(period-filmPeriod)*model.n;
+      const shown=lifted ? (heights.includes(h) ? [level+period*model.n] : []) : heights;
       if (!shown.length) continue;
       const attrs = {d:filmRegions[cell.kind][side], transform:`translate(${x},${-y})`,
         "pointer-events":"none"};
@@ -1537,56 +1452,17 @@ a { color: #246c63; text-underline-offset: 2px; }
     }
   }
 
-  // Record one translate of every cut edge by the index of the wire crossing it.
-  // Updating a slot changes only the two edges incident to its tile.
-  function staircase(model, film, t) {
-    const {width,k,n} = model;
-    const edges=model.steps.map(s=>({x:s.x,y:s.y+k,up:s.kind==="U"}));
-    function put(h,x,y,up) {
-      const q=quotient(h,n);
-      edges[residue(h,n)-1]={x:x-q*width,y:y-q*k,up};
-    }
-    for (let j=0;j<t;j++) {
-      const {h,x,y}=film.stages[j];
-      put(h,x,y,false);
-      put(h+1,x+1,y,true);
-    }
-    return h => {
-      const {x,y,up}=edges[residue(h,n)-1], q=quotient(h,n);
-      const ox=x+q*width, oy=y+q*k, dx=up?0:1, dy=up?1:0;
-      return {a:[ox,oy],m:[ox+dx/2,oy+dy/2],b:[ox+dx,oy+dy]};
-    };
-  }
-
-  function paintFilmCut(parent, model, film, t, lifted, clip) {
-    const section=film.cuts[t], edge=staircase(model,film,t);
-    const g=element(parent,"g",{"data-film-frontier":t,"pointer-events":"none"});
-    const paint=element(g,"g"), marked=element(g,"g");
-    const lo=Math.floor(clip.left/model.width)-2, hi=Math.ceil(clip.right/model.width)+2;
-    const columns=new Set(section.columns), residues=new Set(section.columns.map(h=>residue(h,model.n)));
-    for (let q=lo;q<=hi;q++) for (let j=1;j<=model.n;j++) {
-      const h=j+q*model.n, {a,b,m}=edge(h), end=edge(h+1).m;
-      if (end[0]<clip.left || a[0]>clip.right || end[1]<clip.bottom || a[1]>clip.top) continue;
-      const d=`M${p(...a)}L${p(...b)}`;
-      path(paint,d,"#fff8ed",0.073);
-      path(paint,d,"#a76a24",0.037,{"stroke-dasharray":"0.085 0.10"});
-      if (lifted ? columns.has(h) : residues.has(j)) {
-        const interval=`M${p(...m)}L${p(...b)}L${p(...end)}`;
-        path(marked,interval,"#fff7e6",0.13);
-        path(marked,interval,"#a35d16",0.074,{"data-covered-cut":h});
-      }
-    }
-  }
-
   function draw(svg, model, trips, options) {
     const opts = { mode:"trips", selected:null, step:-1, labels:true, periods:true, ...options };
     const { n, k, width, steps, cells } = model;
     svg.replaceChildren();
     svg.setAttribute("preserveAspectRatio","xMidYMid meet");
     const quiverMode=opts.mode==="quiver";
-    const filmMode=opts.mode==="films", film=filmMode ? opts.film : null;
+    const filmMode=opts.mode==="films";
     const filling=opts.mode==="filling", bridgeMode=opts.mode==="bridges" || filmMode;
-    const filmCut=film ? Math.max(0,Math.min(film.stages.length,opts.filmCut??film.birthId)) : 0;
+    const film=bridgeMode ? opts.film : null;
+    const filmPeriod=film && opts.periods && Number.isSafeInteger(opts.filmPeriod) ? opts.filmPeriod : 0;
+    const filmDescription=film ? `The teal region shows the whole film from bridge ${film.birthId}${opts.periods?` in period ${filmPeriod}`:" folded into one period"}. The bronze connector identifies its bridge.` : "";
     const lifted=quiverMode && opts.periods && Array.isArray(opts.quiver?.liftArrows);
     const name=quiverMode?(lifted?"Periodic quiver":"Quotient quiver in one representative period"):
       filmMode?"Soap film on the periodic bridge diagram":bridgeMode?"Periodic bridge diagram":filling?"Affine Le filling":"Affine Le diagram";
@@ -1594,8 +1470,8 @@ a { color: #246c63; text-underline-offset: 2px; }
     const descriptions = {
       quiver:"Frozen vertices are outlined squares. Mutable vertices are filled circles. Numbers on arrows give their multiplicities.",
       filling:"The north-to-south word uses its leftmost reduced subexpression. Each dot marks an elbow. Cells for selected crossings are empty.",
-      bridges:"The graph retains each wire from its first bridge to its southern marked vertex. A wire with no bridge leaves an isolated southern vertex. Bridge numbers follow north-to-south word order.",
-      films:film ? `Teal faces give ${opts.periods?"the complete projection of one lifted film":"the projection folded into one period"}. The ochre staircase marks cut ${filmCut} of the film born at bridge ${film.birthId}. Solid ochre intervals are covered at that cut.` : "There is no selected soap film.",
+      bridges:"The graph retains each wire from its first bridge to its southern marked vertex. A wire with no bridge leaves an isolated southern vertex. Bridge numbers follow north-to-south word order."+(film?" "+filmDescription:""),
+      films:filmDescription || (model.elbows ? "Select a bridge to see its whole soap film." : "This diagram has no bridges."),
       trips:"Northern starts are filled circles and southern exits are outlined circles."
     };
     element(svg,"desc",{},`Rank ${k}, period ${n}, up-steps ${model.indexSet.join(", ")}. ${descriptions[opts.mode]}`);
@@ -1619,7 +1495,7 @@ a { color: #246c63; text-underline-offset: 2px; }
     const faces=film ? footprint(film,n) : null;
     if (film && opts.periods) {
       for (const stage of film.stages) for (const face of faces[stage.id-1]) for (const h of face.heights) {
-        const q=(h-face.level)/n, x=stage.x+q*width, y=stage.y+q*k;
+        const q=filmPeriod+(h-face.level)/n, x=stage.x+q*width, y=stage.y+q*k;
         clip.left=Math.min(clip.left,x); clip.right=Math.max(clip.right,x+1);
         clip.bottom=Math.min(clip.bottom,y); clip.top=Math.max(clip.top,y+1);
       }
@@ -1701,9 +1577,9 @@ a { color: #246c63; text-underline-offset: 2px; }
         }
         if (bridgeMode) {
           const id=slotIds.get(c);
-          if (film) paintFilmFaces(filmLayer,c,q,id,faces[id-1],model,opts.periods);
-          const selectedBirth=film ? film.birthId===id && q===0 : opts.selectedBridge===id;
-          drawBridgeTile(symbolLayer,c,byCell.get(`${c.x},${c.y}`),q,model,id,selectedBirth,filmMode);
+          if (film) paintFilmFaces(filmLayer,c,q,id,faces[id-1],model,opts.periods,filmPeriod);
+          const selectedBirth=film ? film.birthId===id && q===filmPeriod : opts.selectedBridge===id;
+          drawBridgeTile(symbolLayer,c,byCell.get(`${c.x},${c.y}`),q,model,id,selectedBirth);
           continue;
         }
         for (const {s,start} of byCell.get(`${c.x},${c.y}`)) {
@@ -1756,7 +1632,8 @@ a { color: #246c63; text-underline-offset: 2px; }
       const opacity = dimOther ? (ghost ? 0.13 : 0.25) : (ghost ? 0.25 : 1);
       const d=parts.join("");
       path(lineLayer,d,color(start),0.072,{opacity,"data-trip":start,cursor:"pointer"});
-      path(lineLayer,d,"transparent",0.195,{"data-trip":start,cursor:"pointer","pointer-events":"stroke"});
+      path(lineLayer,d,"none",0.195,{opacity:0,"data-trip":start,cursor:"pointer",
+        "pointer-events":"stroke","data-hit-target":"trip"});
     }
     for (const {x,y,start,ghost} of bridges) {
       const d = `M${p(x+0.31,y+0.5)}h0.38`;
@@ -1764,7 +1641,6 @@ a { color: #246c63; text-underline-offset: 2px; }
       path(lineLayer,d,color(start),0.072,{opacity:dimOther ? (ghost?0.13:0.25) : (ghost?0.25:1),"data-trip":start,cursor:"pointer"});
     }
     if (quiverMode && opts.quiver) drawQuiver(lineLayer,model,opts,clip,lifted);
-    if (film) paintFilmCut(lineLayer,model,film,filmCut,opts.periods,clip);
     if (selected && !filling) {
       const g = element(lineLayer,"g",{"data-trip":selected.start,cursor:"pointer"});
       const d = selected.segments.map(s=>curve(s)).join("");
@@ -1791,84 +1667,7 @@ a { color: #246c63; text-underline-offset: 2px; }
     }
   }
 
-  function drawFilmCut(svg, model, film, cut, options={}) {
-    const W=368, H=204, left=40, right=W-15, top=38, bottom=H-37;
-    svg.replaceChildren();
-    svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
-    svg.setAttribute("preserveAspectRatio","xMidYMid meet");
-    const type={"font-family":"Arial, sans-serif",fill:"#4d6257","font-size":11};
-    const note=(x,y,content,attrs={})=>element(svg,"text",{x,y,...type,...attrs},content);
-    element(svg,"title",{},film ? `Cross-section of film ${film.birthId} at cut ${cut}` : "Soap film cross-section");
-    if (!film) {
-      note(W/2,H/2,"No film to display",{"text-anchor":"middle"});
-      return;
-    }
-    const t=Math.max(0,Math.min(film.stages.length,cut??film.birthId));
-    const section=film.cuts[t], baseline=film.baselineWindow(t), n=model.n;
-    const at=h=>baseline[residue(h,n)-1]+quotient(h,n)*n;
-    const ref=t<film.birthId ? film.birthId : (film.closureCut!=null && t>=film.closureCut ? film.closureCut-1 : t);
-    // Keep the last live section in frame when the disturbance closes.
-    const frame=film.cuts[ref];
-    let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
-    for (const line of frame.curves) for (const [x,y] of line) {
-      xmin=Math.min(xmin,x); xmax=Math.max(xmax,x);
-      ymin=Math.min(ymin,y); ymax=Math.max(ymax,y);
-    }
-    xmin=Math.floor(xmin)-1; xmax=Math.ceil(xmax)+1;
-    ymin=Math.floor(ymin)-1; ymax=Math.ceil(ymax)+1;
-    const x=h=>left+(h-xmin)*(right-left)/(xmax-xmin);
-    const y=v=>bottom-(v-ymin)*(bottom-top)/(ymax-ymin);
-    const stride=(range,limit)=>{
-      const target=Math.max(1,range/limit), unit=10**Math.floor(Math.log10(target));
-      return [1,2,5,10].find(k=>k*unit>=target)*unit;
-    };
-    const dx=stride(xmax-xmin,10), dy=stride(ymax-ymin,6);
-    const grid="#dce5dd", ink="#263d35", teal="#19756d", rust="#a76a24";
-    const dot=(cx,cy,r,fill,attrs={})=>element(svg,"circle",{cx,cy,r,fill,...attrs});
-    const diamond=(cx,cy,attrs={})=>element(svg,"path",{d:`M${cx},${cy-3.5}l3.5,3.5l-3.5,3.5l-3.5,-3.5Z`,
-      stroke:rust,"stroke-width":1.2,fill:"#fffaf0",...attrs});
-    element(svg,"desc",{},`Lifted column h and destination row y. The baseline permutation has filled dots. The disturbed values have open diamonds. There are ${section.curves.length} monotone curve components. Teal intervals on the axes give the two projections.`);
-    dot(17,15,3,ink); note(26,19,"Baseline");
-    diamond(100,15); note(109,19,"Disturbed");
-    path(svg,"M187,15h15",teal,2.8); note(207,19,"Film");
-    element(svg,"rect",{x:left,y:top,width:right-left,height:bottom-top,fill:"#f7faf6"});
-    for (let h=Math.ceil(xmin/dx)*dx;h<=xmax;h+=dx) {
-      path(svg,`M${x(h)},${top}V${bottom}`,grid,0.85);
-      if (options.labels!==false) note(x(h),bottom+14,h,{"text-anchor":"middle"});
-    }
-    for (let v=Math.ceil(ymin/dy)*dy;v<=ymax;v+=dy) {
-      path(svg,`M${left},${y(v)}H${right}`,grid,0.85);
-      if (options.labels!==false) note(left-8,y(v)+3.5,v,{"text-anchor":"end"});
-    }
-    path(svg,`M${left},${top}V${bottom}H${right}`,"#8fa499",1);
-    for (const h of section.columns) {
-      path(svg,`M${x(h)},${bottom}H${x(h+1)}`,"#51998a",3,{"data-covered-column":h});
-    }
-    for (const v of new Set(section.rows)) {
-      path(svg,`M${left},${y(v)}V${y(v+1)}`,"#51998a",3,{"data-covered-row":v});
-    }
-    note((left+right)/2,H-4,"Column h",{"text-anchor":"middle"});
-    const middle=(top+bottom)/2;
-    note(12,middle,"Row y",{"text-anchor":"middle",transform:`rotate(-90 12 ${middle})`});
-    for (const [index,curve] of section.curves.entries()) {
-      const poly=element(svg,"polyline",{points:curve.map(([h,v])=>`${x(h)},${y(v)}`).join(" "),
-        "data-monotone-curve":index+1,"data-points":curve.map(a=>a.join(",")).join(" "),
-        fill:"none",stroke:teal,"stroke-width":3.6,"stroke-linecap":"round","stroke-linejoin":"round"});
-      element(poly,"title",{},`Component ${index+1} from (${curve[0]}) to (${curve.at(-1)})`);
-    }
-    for (let h=xmin;h<=xmax;h++) {
-      const v=at(h);
-      if (v<ymin || v>ymax) continue;
-      const dotNode=dot(x(h),y(v),3.4,ink,{stroke:"#fff","stroke-width":1,"data-baseline-dot":`${h},${v}`});
-      element(dotNode,"title",{},`Baseline (${h}, ${v})`);
-    }
-    for (const [h,v] of section.changes) {
-      const mark=diamond(x(h),y(v),{"data-disturbed-dot":`${h},${v}`});
-      element(mark,"title",{},`Disturbed (${h}, ${v})`);
-    }
-  }
-
-  globalThis.DiagramView = Object.freeze({ draw, drawFilmCut, color });
+  globalThis.DiagramView = Object.freeze({ draw, color });
 })();
 
 </script>
@@ -1907,7 +1706,7 @@ a { color: #246c63; text-underline-offset: 2px; }
   let selectedBridge = null;
   let firstFilmBridge = null;
   let film = null;
-  let filmCut = 0;
+  let filmPeriod = 0;
   let selected = null;
   let step = -1;
   let zoom = 1;
@@ -1974,9 +1773,10 @@ a { color: #246c63; text-underline-offset: 2px; }
     const drawingQuiver = mode === "quiver";
     const drawingFilm = mode === "films";
     if (drawingQuiver && !visibleQuiver) prepareQuiver();
-    if (drawingFilm) prepareFilm();
+    const showingFilm = drawingFilm || (mode === "bridges" && selectedBridge !== null);
+    if (showingFilm) prepareFilm();
     DiagramView.draw($("strip"), model, trips, {
-      mode, selected, step, quiver: visibleQuiver, selectedVertex, selectedBridge, film, filmCut,
+      mode, selected, step, quiver: visibleQuiver, selectedVertex, selectedBridge, film: showingFilm ? film : null, filmPeriod,
       labels: $("labels").checked, periods: $("periods").checked
     });
     $("figure-title").textContent = views[mode].title;
@@ -1989,20 +1789,18 @@ a { color: #246c63; text-underline-offset: 2px; }
     $("trips-panel").hidden = mode !== "trips";
     $("bridge-tools").hidden = mode !== "bridges";
     $("film-bar").hidden = !drawingFilm;
-    $("film-panel").hidden = !drawingFilm || !film;
     if (drawingFilm) showFilm();
     if (mode === "bridges") {
       $("bridge-picker").hidden = !model.elbows;
       $("bridge-pick").value = selectedBridge == null ? "" : String(selectedBridge);
       $("bridge-vertex").disabled = selectedBridge == null;
-      $("bridge-film").disabled = selectedBridge == null;
       const cell = selectedBridge == null ? null : gallery[selectedBridge - 1];
       if (cell) {
         $("bridge-hint").textContent = "In the base period, tile " + selectedBridge + " has destinations " +
-          cell.westDestination + " (west) < " + cell.northDestination + " (north), so the leftmost scan skips this letter.";
+          cell.westDestination + " (west) < " + cell.northDestination + " (north), so the leftmost scan skips this letter. " + filmOutcome();
       } else {
         $("bridge-hint").textContent = model.elbows
-          ? "Select a bridge below to inspect its soap film, or click a bridge to see its quiver vertex."
+          ? "Click a bridge to show its soap film."
           : "This filling has no bridges. Each southern mark is isolated.";
       }
     }
@@ -2016,12 +1814,10 @@ a { color: #246c63; text-underline-offset: 2px; }
         ($("frozen").checked ? swatch('<rect x="5" y="3" width="12" height="12" rx="2" fill="#fff9eb" stroke="#77512f" stroke-width="2"/>', "Frozen") : "");
       return;
     }
-    if (drawingFilm) {
-      $("legend").innerHTML = film ? swatch('<rect x="3" y="3" width="16" height="12" rx="2" fill="#399f92" fill-opacity=".55"/>', "Film projection") +
-        swatch('<path d="M1 9h20" stroke="#a76a24" stroke-width="2" stroke-dasharray="3 2"/>', "Current cut") +
-        swatch('<path d="M3 9h16" stroke="#a35d16" stroke-width="4"/>', "Film on this cut") : "";
-    } else if (mode === "bridges") {
-      $("legend").innerHTML = swatch('<path d="M5 14L17 4" stroke="#24312d" stroke-width="2"/><circle cx="5" cy="14" r="3.3" fill="#24312d"/><circle cx="17" cy="4" r="3.3" fill="white" stroke="#24312d" stroke-width="1.5"/>', "Bridge at an elbow");
+    if (drawingFilm || mode === "bridges") {
+      const bridgeKey = swatch('<path d="M5 14L17 4" stroke="#24312d" stroke-width="2"/><circle cx="5" cy="14" r="3.3" fill="#24312d"/><circle cx="17" cy="4" r="3.3" fill="white" stroke="#24312d" stroke-width="1.5"/>', "Bridge at an elbow");
+      const filmKey = swatch('<rect x="3" y="3" width="16" height="12" rx="2" fill="#399f92" fill-opacity=".55"/>', "Soap film");
+      $("legend").innerHTML = bridgeKey + (showingFilm && film ? filmKey : "");
     } else if (mode === "filling") {
       $("legend").innerHTML = swatch('<circle cx="11" cy="9" r="4" fill="#234d43"/>', "Elbow · select a dot to see its bridge") +
         swatch('<rect x="4" y="2" width="14" height="14" fill="#eef5ef" stroke="#8fae9d"/>', "Empty = crossing");
@@ -2034,7 +1830,6 @@ a { color: #246c63; text-underline-offset: 2px; }
     selectedBridge ??= firstFilmBridge;
     if (selectedBridge === null || film?.birthId === selectedBridge) return;
     film = AffineLeQuiver.traceFilm(model, selectedBridge);
-    filmCut = film.birthId;
   }
 
   function showFilm() {
@@ -2044,41 +1839,17 @@ a { color: #246c63; text-underline-offset: 2px; }
       return;
     }
     $("film-pick").value = String(film.birthId);
-    $("film-summary").textContent = film.frozen
-      ? "Frozen · reaches the southern boundary."
-      : "Mutable · closes at tile " + film.closureCut + ".";
-    const end = film.closureCut ?? gallery.length;
-    const range = $("film-cut");
-    range.min = film.birthId;
-    range.max = end;
-    range.value = filmCut;
-    range.disabled = end === film.birthId;
-    $("film-prev").disabled = filmCut <= film.birthId;
-    $("film-next").disabled = filmCut >= end;
-    $("film-cut-number").value = filmCut + " / " + gallery.length;
-    const count = film.cuts[filmCut].curves.length;
-    const previous = film.cuts[filmCut - 1].curves.length;
-    const curves = count === 1 ? "1 curve" : count + " curves";
-    const notes = [];
-    if (filmCut === film.birthId) notes.push("The first curve joins the two strands at bridge " + film.birthId + ".");
-    else if (!count) notes.push("The film closes here. The cross-section is empty.");
-    else if (count > previous) notes.push("The cross-section splits into " + count + " curves here.");
-    else notes.push("The cut meets the film in " + curves + ".");
-    if (filmCut === gallery.length && count) {
-      const ends = count === 1 ? "The curve reaches" : "All " + count + " curves reach";
-      if (filmCut !== film.birthId && count <= previous) notes.length = 0;
-      notes.push(ends + " the southern boundary.");
-    }
-    $("film-cut-detail").textContent = notes.join(" ");
-    range.setAttribute("aria-valuetext", "After tile " + filmCut + " of " + gallery.length + ", " + curves);
-    DiagramView.drawFilmCut($("film-slice"), model, film, filmCut, {labels: $("labels").checked});
+    $("film-summary").textContent = filmOutcome();
   }
 
-  function openFilm(id) {
-    if (!model || id == null) return;
+  function filmOutcome() {
+    return film.frozen ? "Frozen · reaches the southern boundary." : "Mutable · closes at tile " + film.closureCut + ".";
+  }
+
+  function selectBridge(id, period = 0) {
     selectedBridge = id;
-    switchMode("films");
-    $("film-pick").focus({preventScroll: true});
+    filmPeriod = period;
+    renderDiagram();
   }
 
   function prepareQuiver() {
@@ -2279,7 +2050,7 @@ a { color: #246c63; text-underline-offset: 2px; }
     $("trips-panel").hidden = true;
     $("bridge-tools").hidden = true;
     film = null;
-    $("film-bar").hidden = $("film-panel").hidden = true;
+    $("film-bar").hidden = true;
     trips = [];
     gallery = [];
     selected = null;
@@ -2326,6 +2097,7 @@ a { color: #246c63; text-underline-offset: 2px; }
       model = built;
       quiver = visibleQuiver = selectedVertex = null;
       selectedBridge = null;
+      filmPeriod = 0;
       film = null;
       firstFilmBridge = null;
       const bridgeOptions = document.createDocumentFragment();
@@ -2417,7 +2189,10 @@ a { color: #246c63; text-underline-offset: 2px; }
   }
 
   function switchMode(view) {
-    if (view === "films" && mode === "quiver" && selectedVertex !== null) selectedBridge = selectedVertex;
+    if (view === "films" && mode === "quiver" && selectedVertex !== null) {
+      selectedBridge = selectedVertex;
+      filmPeriod = 0;
+    }
     mode = view;
     if (location.hash !== "#" + view) location.hash = view;
     selected = null;
@@ -2448,40 +2223,14 @@ a { color: #246c63; text-underline-offset: 2px; }
     const width = 1200;
     svg.setAttribute("width", width);
     svg.setAttribute("height", Math.round(width * box.height / box.width));
-    let drawing = svg;
-    if (mode === "films" && film) {
-      const ns = svg.namespaceURI;
-      const stripHeight = Math.min(670, Math.max(260, Number(svg.getAttribute("height"))));
-      const height = stripHeight + 320;
-      drawing = document.createElementNS(ns, "svg");
-      drawing.setAttribute("viewBox", "0 0 " + width + " " + height);
-      drawing.setAttribute("width", width);
-      drawing.setAttribute("height", height);
-      const title = document.createElementNS(ns, "title");
-      title.textContent = "Film from bridge " + film.birthId + " after tile " + filmCut;
-      const caption = document.createElementNS(ns, "text");
-      caption.setAttribute("x", 20);
-      caption.setAttribute("y", 31);
-      caption.setAttribute("font-family", "sans-serif");
-      caption.setAttribute("font-size", 20);
-      caption.setAttribute("fill", "#214d48");
-      caption.textContent = title.textContent + " · " + $("film-summary").textContent;
-      svg.setAttribute("y", 44);
-      svg.setAttribute("height", stripHeight);
-      const slice = $("film-slice").cloneNode(true);
-      slice.removeAttribute("id");
-      slice.setAttribute("x", 0);
-      slice.setAttribute("y", stripHeight + 58);
-      slice.setAttribute("width", width);
-      slice.setAttribute("height", 250);
-      drawing.append(title, caption, svg, slice);
-    }
-    const blob = new Blob([new XMLSerializer().serializeToString(drawing)], {type:"image/svg+xml;charset=utf-8"});
+    const blob = new Blob([new XMLSerializer().serializeToString(svg)], {type:"image/svg+xml;charset=utf-8"});
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
+    const filmView = (mode === "films" || mode === "bridges") && selectedBridge !== null;
+    const subject = filmView ? "film-" + selectedBridge : selected ? "trip-" + selected : mode;
     link.download = "affine-le-" + model.window.join("-") + "-I-" + (model.indexSet.join("-") || "empty") +
-      "-" + (mode === "films" && film ? "film-" + film.birthId + "-cut-" + filmCut : selected ? "trip-" + selected : mode) + ".svg";
+      "-" + subject + ".svg";
     document.body.append(link);
     link.click();
     link.remove();
@@ -2513,37 +2262,29 @@ a { color: #246c63; text-underline-offset: 2px; }
     const view = viewFromHash();
     if (view !== mode) switchMode(view);
   });
-  $("bridge-pick").addEventListener("change", () => {
-    selectedBridge = Number($("bridge-pick").value) || null;
-    renderDiagram();
-  });
+  $("bridge-pick").addEventListener("change", () => selectBridge(Number($("bridge-pick").value) || null));
   $("bridge-vertex").addEventListener("click", () => openBridgeVertex(selectedBridge));
-  $("bridge-film").addEventListener("click", () => openFilm(selectedBridge));
-  $("vertex-film").addEventListener("click", () => openFilm(selectedVertex));
-  $("film-pick").addEventListener("change", () => {
-    selectedBridge = Number($("film-pick").value);
-    renderDiagram();
+  $("vertex-film").addEventListener("click", () => {
+    switchMode("films");
+    $("film-pick").focus({preventScroll: true});
   });
-  function moveFilmCut(value) {
-    if (!film) return;
-    filmCut = Math.max(film.birthId, Math.min(film.closureCut ?? gallery.length, value));
-    renderDiagram();
-  }
-  $("film-cut").addEventListener("input", () => moveFilmCut($("film-cut").valueAsNumber));
-  $("film-prev").addEventListener("click", () => moveFilmCut(filmCut - 1));
-  $("film-next").addEventListener("click", () => moveFilmCut(filmCut + 1));
+  $("film-pick").addEventListener("change", () => selectBridge(Number($("film-pick").value)));
   function activateGadget(event) {
     const tile = event.target.closest("[data-dot], [data-bridge]");
     if (!tile || (event.type === "keydown" && event.key !== "Enter" && event.key !== " ")) return;
     event.preventDefault();
+    const period = Number(tile.dataset.period);
     if (mode === "filling" && tile.hasAttribute("data-dot")) {
       selectedBridge = Number(tile.dataset.dot);
+      filmPeriod = period;
       switchMode("bridges");
-      $("bridge-pick").focus({ preventScroll: true });
-    } else if (mode === "bridges" && tile.hasAttribute("data-bridge")) {
-      openBridgeVertex(Number(tile.dataset.bridge));
-    } else if (mode === "films" && tile.hasAttribute("data-bridge")) {
-      openFilm(Number(tile.dataset.bridge));
+      if (event.type === "keydown") $("bridge-pick").focus({preventScroll: true});
+    } else if ((mode === "bridges" || mode === "films") && tile.hasAttribute("data-bridge")) {
+      selectBridge(Number(tile.dataset.bridge), period);
+      if (event.type === "keydown") {
+        const target = '[data-bridge="' + selectedBridge + '"][data-period="' + period + '"]';
+        $("strip").querySelector(target)?.focus({preventScroll: true});
+      }
     }
   }
   $("strip").addEventListener("click", activateGadget);
@@ -2586,10 +2327,6 @@ a { color: #246c63; text-underline-offset: 2px; }
   const params = new URLSearchParams(location.search);
   const startExample = params.get("start");
   loadExample(Object.hasOwn(samples, startExample) ? startExample : "snider-a", Number(params.get("bridge")) || null);
-  if (mode === "films" && params.has("cut")) {
-    const cut = Number(params.get("cut"));
-    if (Number.isInteger(cut)) moveFilmCut(cut);
-  }
 })();
 
 </script>
