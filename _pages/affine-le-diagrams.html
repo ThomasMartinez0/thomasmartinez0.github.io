@@ -11,7 +11,7 @@ sitemap: false
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#214d48">
-  <meta name="description" content="Construct the reduced distinguished filling of an affine strip and trace its lifted boundary trips.">
+  <meta name="description" content="Construct an affine Le diagram, trace its lifted boundary trips, and draw its Richardson quiver on the elbows.">
   <title>Affine Le diagrams</title>
   <style>
 :root {
@@ -141,6 +141,16 @@ a { color: #246c63; text-underline-offset: 2px; }
 }
 @media (max-width: 400px) { .workspace { padding-inline: 9px; } .config form { display: block; } .stage { height: 300px; } .figure-head { padding-inline: 12px; } .trip-chip { padding-inline: 8px; } }
 .empty-message { position: absolute; left: 0; right: 0; top: 47%; text-align: center; color: var(--muted); font: 1.18rem var(--serif); }
+.vertex-pick { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 9px; font-size: .9rem; font-weight: 600; }
+.vertex-pick select { appearance: none; padding: 6px 30px 6px 10px; border-radius: 6px; border: 1px solid #bdcec3; font-size: .9rem; font-weight: 450; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 15 15'%3E%3Cpath d='m3.7 5.7 3.8 3.8 3.8-3.8' fill='none' stroke='%23435d55' stroke-width='1.6'/%3E%3C/svg%3E") calc(100% - 8px) center no-repeat; }
+.vertex-detail { display: grid; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .9rem; }
+.vertex-detail > div { display: flex; align-items: baseline; gap: 10px; }
+.vertex-detail > div > span:first-child { width: 68px; color: var(--muted); }
+.vertex-link { background: #f4f8f4; border: 1px solid #cbd9cd; border-radius: 4px; padding: 2px 7px; margin: 2px 4px 2px 0; font: .85rem var(--mono); }
+.vertex-link:hover { background: #e2eee4; }
+.figure-head { flex-wrap: wrap; }
+.tabs button { white-space: nowrap; }
+@media (max-width: 460px) { .tabs button { padding-inline: 9px; } }
 
 </style>
 </head>
@@ -156,7 +166,7 @@ a { color: #246c63; text-underline-offset: 2px; }
           <path d="M29 40v-2a5 5 0 0 1 5-5h8" stroke="#eab477"/>
         </g>
       </svg>
-      <div><h1>Affine Le diagrams</h1><p class="subtitle">Construct a periodic filling and trace its boundary trips.</p></div>
+      <div><h1>Affine Le diagrams</h1><p class="subtitle">Explore a periodic filling, its boundary trips, and its quiver.</p></div>
     </div>
     <div class="mast-actions">
       <button class="quiet" id="guide-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5c4-1 6-.6 9 1.5C15 4.4 17 4 21 5v13c-4-1-6-.6-9 1.5C9 17.4 7 17 3 18zM12 6.5v13"/></svg>Reading guide</button>
@@ -186,6 +196,7 @@ a { color: #246c63; text-underline-offset: 2px; }
           <option value="snider-a">Snider · first chart</option>
           <option value="snider-b">Snider · second chart</option>
           <option value="martinez">Martinez · Figure 1 input</option>
+          <option value="square">Gr(2, 4) · three-arrow quiver</option>
           <option value="elbows">Top cell · all elbows</option>
           <option value="crossings">Coordinate point · all crossings</option>
         </select>
@@ -205,9 +216,9 @@ a { color: #246c63; text-underline-offset: 2px; }
 
   <div class="work-area">
     <section class="card figure">
-      <div class="figure-head"><h2>Periodic strip</h2>
+      <div class="figure-head"><h2 id="figure-title">Periodic strip</h2>
         <div class="tabs" role="group" aria-label="Diagram view">
-          <button id="trip-mode" aria-pressed="true">Trips</button><button id="tile-mode" aria-pressed="false">Le filling</button>
+          <button id="trip-mode" aria-pressed="true">Trips</button><button id="tile-mode" aria-pressed="false">Le filling</button><button id="quiver-mode" aria-pressed="false">Quiver</button>
         </div>
       </div>
       <div class="stage-wrap">
@@ -224,11 +235,12 @@ a { color: #246c63; text-underline-offset: 2px; }
         <div class="display-options">
           <label><input id="labels" type="checkbox" checked>Labels</label>
           <label><input id="periods" type="checkbox" checked>Adjacent periods</label>
+          <label id="frozen-option" hidden><input id="frozen" type="checkbox" checked>Frozen vertices</label>
         </div>
       </div>
     </section>
 
-    <section class="card trip-panel">
+    <section class="card trip-panel" id="trips-panel">
       <div class="trips-head"><h2>Boundary trips</h2><button class="all" id="all" aria-pressed="true">Show all</button></div>
       <p class="hints">Select a northern starting label to follow its trip to the southern boundary.</p>
       <div class="trip-list" id="trip-list" role="group" aria-label="Select a boundary trip"></div>
@@ -241,6 +253,16 @@ a { color: #246c63; text-underline-offset: 2px; }
         </div>
       </div>
     </section>
+    <section class="card trip-panel" id="quiver-panel" hidden>
+      <div class="trips-head"><h2>Quiver vertices</h2><button class="all" id="clear-vertex" hidden>Clear selection</button></div>
+      <p class="hints" id="quiver-summary"></p>
+      <label class="vertex-pick" id="vertex-label" for="vertex-pick">Inspect an elbow <select id="vertex-pick"></select></label>
+      <div class="vertex-detail" id="vertex-detail" hidden aria-live="polite">
+        <strong id="vertex-name"></strong>
+        <div><span>Incoming</span><span id="incoming"></span></div>
+        <div><span>Outgoing</span><span id="outgoing"></span></div>
+      </div>
+    </section>
   </div>
 </main>
 
@@ -248,6 +270,8 @@ a { color: #246c63; text-underline-offset: 2px; }
   <h3>Build the strip</h3><p>The window gives the integer values of <i>f</i> on 1 through <i>n</i>. Its mean displacement is the rank <i>k</i>. The set <i>I</i> chooses the <i>k</i> up-steps. The other steps go right. A translated copy of this path forms the northern boundary.</p>
   <h3>Read the filling</h3><p>This applet uses the reduced distinguished filling, read from north to south. In one period there are <i>k</i>(<i>n</i> − <i>k</i>) tiles. A crossing (0) carries two strands straight through. An elbow (+) connects west to south and north to east. Pale tiles show neighboring periods.</p>
   <h3>Follow a trip</h3><p>A strand enters at northern label <i>i</i> and leaves at southern label <i>f</i>(<i>i</i>). Translating by one period adds <i>n</i> to both labels. Select a trip to see its full lift, then step through its tiles. An empty affine patch has no filling.</p>
+  <h3>Read the quiver</h3><p>Each elbow carries one quiver vertex. Its number is the tile’s position in the sweep from the northern to the southern boundary, counting both crossings and elbows. The applet computes the positive chronological film quiver for this rightmost subexpression. A vertex is mutable when its film closes on the way back to the northern boundary. An open film gives a frozen vertex.</p>
+  <p>Arrows record signed film intersections and have at least one mutable endpoint. An arrow’s weight counts its multiplicity. When you select an elbow, a period offset on a neighbor tells you which translated copy meets it. Turn off <b>Adjacent periods</b> to see the quotient in one period, or turn off <b>Frozen vertices</b> to see the principal quiver.</p>
   <p class="refs">Strip and distinguished-subword conventions follow <a href="https://arxiv.org/html/2607.15672v1#S3" target="_blank" rel="noopener">Martinez, §3</a>. The two-chart example is from <a href="https://arxiv.org/pdf/1011.3705" target="_blank" rel="noopener">Snider, Fig. 4.8</a>.</p>
 </dialog>
 <p id="status" class="sr" role="status"></p>
@@ -489,6 +513,197 @@ a { color: #246c63; text-underline-offset: 2px; }
 
 </script>
 <script>
+/* Positive chronological type-A film quiver, as in the project's
+ * richardson-seeds-and-affine-plabic-graphs.tex, section "Affine type A".
+ * Uses the same lifted defects and local half-arrows as output/affine-quiver.html.
+ */
+(() => {
+  "use strict";
+
+  function mod(a, n) {
+    return ((a % n) + n) % n;
+  }
+
+  function at(window, row) {
+    const n = window.length;
+    return window[mod(row - 1, n)] + n * Math.floor((row - 1) / n);
+  }
+
+  // The only faces of a lifted film at a cut are heights h for which the
+  // baseline and disturbed images of (-infinity,h] differ as sets.
+  function coveredHeights(baseline, changes) {
+    const rows = Array.from(changes.keys()).sort((a, b) => a - b);
+    const imbalance = new Map();
+    const heights = [];
+    function adjust(value, sign) {
+      const count = (imbalance.get(value) || 0) + sign;
+      if (count) imbalance.set(value, count);
+      else imbalance.delete(value);
+    }
+    for (let j = 0; j < rows.length; j++) {
+      const row = rows[j];
+      adjust(at(baseline, row), 1);
+      adjust(changes.get(row), -1);
+      if (imbalance.size) {
+        if (j + 1 === rows.length) throw Error("The film is missing a lifted strand.");
+        for (let h = row; h < rows[j + 1]; h++) heights.push(h);
+      }
+    }
+    return heights;
+  }
+
+  function sortFilm(baseline, changes, color) {
+    const n = baseline.length;
+    const touched = new Set();
+    for (const h of changes.keys()) {
+      const offset = mod(h - color, n);
+      if (offset === 0) touched.add(h);
+      if (offset === 1) touched.add(h - 1);
+    }
+    // Comparator pairs are disjoint, including s_0 at the periodic seam.
+    function put(row, value, ordinary) {
+      if (value === ordinary) changes.delete(row);
+      else changes.set(row, value);
+    }
+    for (const left of touched) {
+      const a = at(baseline, left), b = at(baseline, left + 1);
+      const u = changes.get(left) ?? a, v = changes.get(left + 1) ?? b;
+      put(left, Math.min(u, v), Math.min(a, b));
+      put(left + 1, Math.max(u, v), Math.max(a, b));
+    }
+  }
+
+  function compute(model) {
+    const { n, k, width } = model;
+    const depth = cell => k * cell.x - width * cell.y;
+    const gallery = [...model.cells].sort((a, b) => depth(a) - depth(b) || a.x - b.x);
+    // At (x,y) the frontier replaces its U,R edges by R,U. The first
+    // frontier slot has lifted index x+y+1-k measured from (0,k).
+    const level = cell => cell.x + cell.y + 1 - k;
+    const word = gallery.map(cell => mod(level(cell) - 1, n) + 1);
+    const vertices = [];
+    const arrows = [];
+    const liftArrows = [];
+    const answer = { vertices, arrows, liftArrows, word };
+    if (!gallery.length) return answer;
+
+    // At the southern boundary, slot h carries the northern label
+    // f^{-1}(h+k). Thus the gallery's right-action target is
+    // (Lambda^{-k} f)^{-1}. The positive film sign uses this gallery order.
+    const inverse = Array(n);
+    model.window.forEach((value, j) => {
+      inverse[mod(value - 1, n)] = j + 1 - n * Math.floor((value - 1) / n);
+    });
+    const baseline = Array.from({ length: n }, (_, j) => at(inverse, j + k + 1));
+
+    const rowFilms = Array.from({ length: n }, () => new Set());
+    const faceFilms = Array.from({ length: n }, () => new Map());
+    const live = new Set();
+    // Only films meeting the comparator can change. Index their finite
+    // defects by residue and their covered faces by lifted height.
+    function indexFilm(film) {
+      for (const h of film.changes.keys()) rowFilms[mod(h, n)].add(film);
+      film.heights = coveredHeights(baseline, film.changes);
+      for (const h of film.heights) {
+        const index = faceFilms[mod(h, n)];
+        if (!index.has(film.id)) index.set(film.id, []);
+        index.get(film.id).push(h);
+      }
+    }
+    function unindexFilm(film) {
+      for (const h of film.changes.keys()) rowFilms[mod(h, n)].delete(film);
+      for (const h of film.heights) faceFilms[mod(h, n)].delete(film.id);
+    }
+    function face(h) {
+      const result = [];
+      for (const [id, heights] of faceFilms[mod(h, n)]) {
+        for (const covered of heights) result.push({ id, sheet: (h - covered) / n });
+      }
+      return result;
+    }
+
+    // Each key represents the arrow from a base lift to a translated lift.
+    // Wedge products automatically cancel opposite half-arrows of equal degree.
+    const halves = new Map();
+    function wedge(sources, targets, doubledWeight) {
+      for (const a of sources) for (const b of targets) {
+        if (a.id === b.id) continue;
+        const forward = a.id < b.id;
+        const from = forward ? a : b, to = forward ? b : a;
+        const shift = to.sheet - from.sheet;
+        const key = `${from.id},${to.id},${shift}`;
+        const entry = halves.get(key) || { from: from.id, to: to.id, shift, value: 0 };
+        entry.value += forward ? doubledWeight : -doubledWeight;
+        if (entry.value) halves.set(key, entry);
+        else halves.delete(key);
+      }
+    }
+
+    for (let p = gallery.length - 1; p >= 0; p--) {
+      const cell = gallery[p], h = level(cell), i = mod(h - 1, n);
+      const a = at(baseline, h), b = at(baseline, h + 1);
+      const solid = cell.kind === "elbow";
+      if (solid !== (a < b)) throw Error("The Le filling and the distinguished gallery disagree.");
+      const right = solid ? face(h) : [];
+      const side = solid ? [...face(h - 1), ...face(h + 1)] : [];
+      const touched = new Set([...rowFilms[mod(h, n)], ...rowFilms[mod(h + 1, n)]]);
+      for (const film of touched) {
+        unindexFilm(film);
+        sortFilm(baseline, film.changes, h);
+      }
+      if (!solid) {
+        baseline[i] = b - n * Math.floor((h - 1) / n);
+        baseline[(i + 1) % n] = a - n * Math.floor(h / n);
+      }
+      for (const film of touched) {
+        if (film.changes.size) indexFilm(film);
+        else live.delete(film.id);
+      }
+      if (!solid) continue;
+
+      const id = p + 1;
+      const film = { id, changes: new Map([[h, b], [h + 1, a]]) };
+      indexFilm(film);
+      live.add(id);
+      vertices.push({ id, x: cell.x, y: cell.y, color: word[p], frozen: false });
+      const left = face(h);
+      wedge(right, left, 2);
+      wedge(left, side, 1);
+      wedge(side, right, 1);
+    }
+    if (baseline.some((image, i) => image !== i + 1)) throw Error("The initial frontier is inconsistent.");
+    vertices.reverse();
+    for (const vertex of vertices) vertex.frozen = live.has(vertex.id);
+    const quotient = new Map();
+    for (const { from, to, shift, value } of halves.values()) {
+      if (live.has(from) && live.has(to)) continue;
+      if (value % 2) throw Error("A lifted ice arrow has a fractional weight.");
+      liftArrows.push(value > 0
+        ? { from, to, shift, weight: value / 2 }
+        : { from: to, to: from, shift: -shift, weight: -value / 2 });
+      const key = `${from},${to}`;
+      const entry = quotient.get(key) || { from, to, value: 0 };
+      entry.value += value;
+      quotient.set(key, entry);
+    }
+    for (const { from, to, value } of quotient.values()) {
+      if (value === 0) continue;
+      arrows.push(value > 0
+        ? { from, to, weight: value / 2 }
+        : { from: to, to: from, weight: -value / 2 });
+    }
+    const compare = (a, b) => a.from - b.from || a.to - b.to || (a.shift || 0) - (b.shift || 0);
+    arrows.sort(compare);
+    liftArrows.sort(compare);
+    return answer;
+  }
+
+  globalThis.AffineLeQuiver = { compute };
+  if (typeof module !== "undefined" && module.exports) module.exports = globalThis.AffineLeQuiver;
+})();
+
+</script>
+<script>
 (() => {
   "use strict";
 
@@ -532,7 +747,7 @@ a { color: #246c63; text-underline-offset: 2px; }
 
   function label(parent, x, y, value, north, active, trip, selectedColor) {
     const radius = Math.max(0.207, 0.082 * String(value).length + 0.045);
-    const group = element(parent, "g", { "data-trip": trip, cursor: "pointer" });
+    const group = element(parent, "g", trip == null ? {} : { "data-trip": trip, cursor: "pointer" });
     element(group, "title", {}, `${north ? "Northern entrance" : "Southern exit"} ${value}`);
     const ink = active ? selectedColor : "#20564e";
     element(group, "circle", { cx: x, cy: -y, r: radius, fill: north ? ink : "#fff",
@@ -572,16 +787,140 @@ a { color: #246c63; text-underline-offset: 2px; }
     path(svg, `M${p(first.x-halfX,first.y-halfY)}L${p(last.x+halfX,last.y+halfY)}`, "#8fae9d", 0.028);
     for (const trip of trips) {
       const {x, y} = trip.entryPoint;
-      const active = opts.selected === trip.start;
-      const ink = color(trip.start);
-      const g = element(svg, "g", { opacity: opts.selected && !active ? 0.45 : 1, "data-trip": trip.start, cursor: "pointer" });
+      const interactive = opts.mode !== "quiver";
+      const active = interactive && opts.selected === trip.start;
+      const ink = interactive ? color(trip.start) : "#749286";
+      const g = element(svg, "g", interactive ? { opacity: opts.selected && !active ? 0.45 : 1, "data-trip": trip.start, cursor: "pointer" } : {});
       element(g, "title", {}, `${trip.start} → ${trip.end} · coincident boundary edges`);
       element(g, "circle", { cx:x, cy:-y, r:active ? 0.10 : 0.062, fill:ink });
       if (opts.labels) {
         const a = vertical ? -0.38 : 0, b = vertical ? 0 : 0.38;
-        label(g,x+a,y+b,trip.start,true,active,trip.start,ink);
-        label(g,x-a,y-b,trip.end,false,active,trip.start,ink);
+        label(g,x+a,y+b,trip.start,true,active,interactive ? trip.start : null,ink);
+        label(g,x-a,y-b,trip.end,false,active,interactive ? trip.start : null,ink);
       }
+    }
+  }
+
+  function vertexRadius(v) {
+    return Math.max(0.208, String(v.id).length * 0.073 + 0.052);
+  }
+
+  function quiverVertex(parent, v, x, y, opts, ghost) {
+    const active = opts.selectedVertex === v.id;
+    const ink = v.frozen ? "#77512f" : "#1b6559";
+    const r = vertexRadius(v);
+    const g = element(parent, "g", { "data-vertex":v.id, cursor:"pointer",
+      opacity:ghost ? (active ? 0.78 : 0.38) : 1,
+      "aria-label":`${v.frozen ? "Frozen" : "Mutable"} vertex ${v.id}` });
+    element(g, "title", {}, `Vertex ${v.id} · ${v.frozen ? "frozen" : "mutable"} · tile (${v.x}, ${v.y})`);
+    if (active) element(g, "circle", { cx:x, cy:-y, r:r+0.116, fill:"#f4cf75", opacity:0.9 });
+    if (v.frozen) {
+      element(g,"rect",{x:x-r,y:-y-r,width:2*r,height:2*r,rx:0.043,
+        fill:"#fff9eb",stroke:ink,"stroke-width":0.044});
+    } else {
+      element(g,"circle",{cx:x,cy:-y,r,fill:ink,stroke:"#fff","stroke-width":0.028});
+    }
+    if (opts.labels) element(g,"text",{x,y:-y,dy:"0.34em","text-anchor":"middle",
+      "font-size":0.25,"font-family":"Arial, sans-serif","font-weight":"700",
+      fill:v.frozen?ink:"#fff"},v.id);
+    element(g,"circle",{cx:x,cy:-y,r:r+0.06,fill:"transparent"});
+  }
+
+  function bowPoint(a, c, b, t) {
+    const u=1-t;
+    return {x:u*u*a.x+2*u*t*c.x+t*t*b.x, y:u*u*a.y+2*u*t*c.y+t*t*b.y};
+  }
+
+  function quiverBend(a,b,index,model,lifted) {
+    const dx=b.x-a.x, dy=b.y-a.y, length=Math.hypot(dx,dy);
+    const center={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    if (length < 1.6) return center;
+    // Use a straight arrow until a third vertex blocks it. Check the tile
+    // nearest each sample so route selection stays local on larger strips.
+    let best=center, lowest=Infinity;
+    const samples=Math.ceil(5*length);
+    for (const bend of [0,0.92,-0.92,1.48,-1.48,2.04,-2.04]) {
+      const c={x:center.x-bend*dy/length,y:center.y+bend*dx/length};
+      let overlap=0;
+      for (let j=1;j<samples;j++) {
+        const pt=bowPoint(a,c,b,j/samples);
+        const x=Math.floor(pt.x), y=Math.floor(pt.y);
+        if ((x+0.5===a.x && y+0.5===a.y) || (x+0.5===b.x && y+0.5===b.y)) continue;
+        const q=lifted ? Math.floor(x/model.width) : 0;
+        const v=index.get(`${x-q*model.width},${y-q*model.k}`);
+        if (!v) continue;
+        const ux=Math.abs(pt.x-x-0.5), uy=Math.abs(pt.y-y-0.5);
+        const gap=(v.frozen?Math.max(ux,uy):Math.hypot(ux,uy))-vertexRadius(v);
+        overlap+=Math.max(0,0.09-gap);
+      }
+      if (overlap<lowest) { lowest=overlap; best=c; }
+      if (!overlap) break;
+    }
+    return best;
+  }
+
+  function quiverArrow(parent,a,b,c,edge,opacity,active) {
+    const ink=active?"#155d52":"#49695d";
+    // Trim the arrow against the actual marker shape, leaving the arrowhead
+    // visible even when a diagonal edge enters the corner of a frozen square.
+    function trim(v) {
+      const length=Math.hypot(c.x-v.x,c.y-v.y);
+      const ux=(c.x-v.x)/length, uy=(c.y-v.y)/length;
+      const r=vertexRadius(v.vertex)/(v.vertex.frozen?Math.max(Math.abs(ux),Math.abs(uy)):1)+0.045;
+      return {x:v.x+ux*r,y:v.y+uy*r,ux,uy};
+    }
+    const start=trim(a), end=trim(b);
+    const g=element(parent,"g",{opacity,"data-arrow":`${edge.from}-${edge.to}`});
+    element(g,"title",{},`${edge.from} → ${edge.to}${edge.weight>1 ? ` · multiplicity ${edge.weight}` : ""}${edge.shift ? ` · target in period ${edge.shift>0?"+":""}${edge.shift}` : ""}`);
+    const d=`M${p(start.x,start.y)}Q${p(c.x,c.y)} ${p(end.x,end.y)}`;
+    path(g,d,"#f8fbf7",active?0.1:0.077);
+    path(g,d,ink,active?0.057:0.039);
+    const bx=end.x+0.164*end.ux, by=end.y+0.164*end.uy;
+    element(g,"path",{d:`M${p(end.x,end.y)}L${p(bx-0.075*end.uy,by+0.075*end.ux)}L${p(bx+0.075*end.uy,by-0.075*end.ux)}Z`,fill:ink});
+    if (edge.weight>1) {
+      const middle=bowPoint(start,c,end,0.48);
+      const w=String(edge.weight).length*0.137+0.12;
+      element(g,"rect",{x:middle.x-w/2,y:-middle.y-0.128,width:w,height:0.256,rx:0.048,fill:"#fcf8ec",stroke:"#d6c5a1","stroke-width":0.017});
+      element(g,"text",{x:middle.x,y:-middle.y,dy:"0.34em","text-anchor":"middle",
+        "font-size":0.205,"font-family":"Arial, sans-serif","font-weight":"700",fill:"#704e2d"},edge.weight);
+    }
+  }
+
+  function drawQuiver(parent,model,opts,clip,lifted) {
+    const {vertices,arrows}=opts.quiver;
+    const ids=new Map(vertices.map(v=>[v.id,v]));
+    const index=new Map(vertices.map(v=>[`${v.x},${v.y}`,v]));
+    const lo=lifted?Math.floor(clip.left/model.width):0;
+    const hi=lifted?Math.ceil(clip.right/model.width)-1:0;
+    const links=lifted?opts.quiver.liftArrows:arrows;
+    const edgeLayer=element(parent,"g");
+    const nodeLayer=element(parent,"g");
+    const jobs=[];
+    for (const edge of links) {
+      const source=ids.get(edge.from), target=ids.get(edge.to);
+      if (!source || !target) continue;
+      const shift=lifted?edge.shift:0;
+      const a={vertex:source,x:source.x+0.5,y:source.y+0.5};
+      const b={vertex:target,x:target.x+0.5+shift*model.width,y:target.y+0.5+shift*model.k};
+      if (a.x===b.x && a.y===b.y) continue;
+      const c=quiverBend(a,b,index,model,lifted);
+      for (let q=lo-Math.max(shift,0);q<=hi-Math.min(shift,0);q++) {
+        const dx=q*model.width,dy=q*model.k;
+        if (Math.max(a.x,b.x,c.x)+dx<clip.left || Math.min(a.x,b.x,c.x)+dx>clip.right ||
+            Math.max(a.y,b.y,c.y)+dy<clip.bottom || Math.min(a.y,b.y,c.y)+dy>clip.top) continue;
+        const incident=edge.from===opts.selectedVertex || edge.to===opts.selectedVertex;
+        const ghost=q!==0 && q+shift!==0;
+        const opacity=ghost ? (incident?0.6:0.29) : opts.selectedVertex!=null && !incident ? 0.28 : 1;
+        jobs.push({edge,a:{...a,x:a.x+dx,y:a.y+dy},b:{...b,x:b.x+dx,y:b.y+dy},
+          c:{x:c.x+dx,y:c.y+dy},incident,opacity});
+      }
+    }
+    jobs.sort((a,b)=>Number(a.incident)-Number(b.incident));
+    for (const j of jobs) quiverArrow(edgeLayer,j.a,j.b,j.c,j.edge,j.opacity,j.incident);
+    for (let q=lo;q<=hi;q++) for (const v of vertices) {
+      const x=v.x+0.5+q*model.width,y=v.y+0.5+q*model.k;
+      if (x<clip.left || x>clip.right || y<clip.bottom || y>clip.top) continue;
+      quiverVertex(nodeLayer,v,x,y,opts,q!==0);
     }
   }
 
@@ -590,14 +929,17 @@ a { color: #246c63; text-underline-offset: 2px; }
     const { n, k, width, steps, cells } = model;
     svg.replaceChildren();
     svg.setAttribute("preserveAspectRatio","xMidYMid meet");
-    element(svg, "title", {}, `Affine Le diagram for [${model.window.join(", ")}]`);
-    element(svg, "desc", {}, `Rank ${k}, period ${n}, up-steps ${model.indexSet.join(", ")}. Northern starts are filled circles and southern exits are outlined circles.`);
+    const quiverMode=opts.mode==="quiver";
+    const lifted=quiverMode && opts.periods && Array.isArray(opts.quiver?.liftArrows);
+    const name=quiverMode?(lifted?"Periodic quiver":"Quotient quiver in one representative period"):"Affine Le diagram";
+    element(svg, "title", {}, `${name} for [${model.window.join(", ")}]`);
+    element(svg, "desc", {}, `Rank ${k}, period ${n}, up-steps ${model.indexSet.join(", ")}. ${quiverMode ? "Frozen vertices are outlined squares. Mutable vertices are filled circles. Numbers on arrows give their multiplicities." : "Northern starts are filled circles and southern exits are outlined circles."}`);
     if (!cells.length) {
       emptyStrip(svg, model, trips, opts);
       return;
     }
 
-    const selected = trips.find(t => t.start === opts.selected);
+    const selected = quiverMode ? null : trips.find(t => t.start === opts.selected);
     const active = selected?.segments[opts.step];
     const ink = selected ? color(selected.start) : "";
     const filling = opts.mode === "filling";
@@ -606,6 +948,18 @@ a { color: #246c63; text-underline-offset: 2px; }
     const extraX = opts.periods ? Math.min(0.72 * width, 4) : 0;
     const extraY = opts.periods ? Math.min(1.15, 0.43 * k) : 0;
     const clip = { left:-extraX, right:width+extraX, bottom:baseBottom-extraY, top:baseTop+extraY };
+    if (lifted && opts.selectedVertex!=null) {
+      const verticesById=new Map(opts.quiver.vertices.map(v=>[v.id,v]));
+      for (const e of opts.quiver.liftArrows) {
+        let neighbor,shift;
+        if (e.from===opts.selectedVertex) { neighbor=verticesById.get(e.to); shift=e.shift; }
+        else if (e.to===opts.selectedVertex) { neighbor=verticesById.get(e.from); shift=-e.shift; }
+        if (!neighbor) continue;
+        const x=neighbor.x+shift*width, y=neighbor.y+shift*k;
+        clip.left=Math.min(clip.left,x); clip.right=Math.max(clip.right,x+1);
+        clip.bottom=Math.min(clip.bottom,y); clip.top=Math.max(clip.top,y+1);
+      }
+    }
     if (selected) {
       for (const s of selected.segments) {
         clip.left = Math.min(clip.left,s.x);
@@ -645,8 +999,9 @@ a { color: #246c63; text-underline-offset: 2px; }
         element(tileLayer,"rect",{ x, y:-y-1, width:1, height:1, fill:isStep ? "#f9e8b6" : "#eef5ef",
           stroke:isStep ? "#ad8531" : "#8fae9d", "stroke-width":isStep ? 0.045 : 0.018,
           opacity:isStep || !ghost ? 1 : 0.36 });
-        if (filling) {
-          const g = ghost ? element(symbolLayer,"g",{opacity:0.28}) : symbolLayer;
+        if (filling || quiverMode) {
+          const g = quiverMode ? element(symbolLayer,"g",{opacity:ghost ? 0.10 : 0.21})
+            : ghost ? element(symbolLayer,"g",{opacity:0.28}) : symbolLayer;
           markTile(g,x,y,c.kind);
           continue;
         }
@@ -699,6 +1054,7 @@ a { color: #246c63; text-underline-offset: 2px; }
       path(lineLayer,d,"#eef5ef",0.135,{opacity:ghost ? 0.45 : 1,"pointer-events":"none"});
       path(lineLayer,d,color(start),0.072,{opacity:dimOther ? (ghost?0.13:0.25) : (ghost?0.25:1),"data-trip":start,cursor:"pointer"});
     }
+    if (quiverMode && opts.quiver) drawQuiver(lineLayer,model,opts,clip,lifted);
     if (selected && !filling) {
       const g = element(lineLayer,"g",{"data-trip":selected.start,cursor:"pointer"});
       const d = selected.segments.map(s=>curve(s)).join("");
@@ -715,10 +1071,10 @@ a { color: #246c63; text-underline-offset: 2px; }
     labelJobs.sort((a,b)=>Number(Boolean(a.chosen))-Number(Boolean(b.chosen)));
     for (const j of labelJobs) {
       const {mx,my,lx,ly,chosen,ghost,trip,value,north} = j;
-      const g=element(markerLayer,"g",{opacity:chosen ? 1 : ghost ? 0.34 : selected ? 0.61 : 1});
+      const g=element(markerLayer,"g",{opacity:chosen ? 1 : ghost ? 0.34 : quiverMode ? 0.66 : selected ? 0.61 : 1});
       if (opts.labels) {
         path(g,`M${p(mx,my)}L${p(lx,ly)}`,chosen?ink:"#6f9484",0.033,{"pointer-events":"none"});
-        label(g,lx,ly,value,north,chosen,trip,ink);
+        label(g,lx,ly,value,north,chosen,quiverMode ? null : trip,ink);
       } else if (chosen) {
         element(g,"circle",{cx:mx,cy:-my,r:0.084,fill:north?ink:"#fff",stroke:ink,"stroke-width":0.035});
       }
@@ -737,12 +1093,16 @@ a { color: #246c63; text-underline-offset: 2px; }
     "snider-a": [[5, 4, 6, 8, 7, 9, 10], [1, 2, 4]],
     "snider-b": [[5, 4, 6, 8, 7, 9, 10], [4, 6, 7]],
     martinez: [[4, 10, 7, 9, 11, 8, 12, 14, 13, 16, 17], [2, 5, 8, 10, 11]],
+    square: [[3, 4, 5, 6], [1, 2]],
     elbows: [[4, 5, 6, 7, 8, 9, 10], [2, 4, 6]],
     crossings: [[1, 8, 3, 4, 11, 6], [2, 5]]
   };
   let model = null;
   let trips = [];
-  let mode = "trips";
+  let mode = location.hash === "#quiver" ? "quiver" : "trips";
+  let quiver = null;
+  let visibleQuiver = null;
+  let selectedVertex = null;
   let selected = null;
   let step = -1;
   let zoom = 1;
@@ -752,9 +1112,18 @@ a { color: #246c63; text-underline-offset: 2px; }
 
   function renderDiagram() {
     if (!model) return;
+    const drawingQuiver = mode === "quiver";
+    if (drawingQuiver && !visibleQuiver) prepareQuiver();
     DiagramView.draw($("strip"), model, trips, {
-      mode, selected, step, labels: $("labels").checked, periods: $("periods").checked
+      mode, selected, step, quiver: visibleQuiver, selectedVertex,
+      labels: $("labels").checked, periods: $("periods").checked
     });
+    $("figure-title").textContent = drawingQuiver ? "Richardson quiver" : "Periodic strip";
+    $("strip").setAttribute("aria-label", drawingQuiver ? "Richardson quiver on the elbows of the periodic strip" : "Periodic affine Le diagram");
+    $("quiver-mode").setAttribute("aria-pressed", drawingQuiver);
+    $("frozen-option").hidden = !drawingQuiver;
+    $("quiver-panel").hidden = !drawingQuiver;
+    $("trips-panel").hidden = drawingQuiver;
     $("trip-mode").setAttribute("aria-pressed", mode === "trips");
     $("tile-mode").setAttribute("aria-pressed", mode === "filling");
     const swatch = (symbol, label) =>
@@ -762,10 +1131,77 @@ a { color: #246c63; text-underline-offset: 2px; }
     const circle = (filled, letter) =>
       '<circle cx="11" cy="9" r="7.5" fill="' + (filled ? '#214d48' : 'white') + '" stroke="#214d48"/>' +
       '<text x="11" y="12" text-anchor="middle" font-family="sans-serif" font-size="9" fill="' + (filled ? 'white' : '#214d48') + '">' + letter + '</text>';
+    if (drawingQuiver) {
+      $("legend").innerHTML = swatch('<circle cx="11" cy="9" r="6.5" fill="#1b6559"/>', "Mutable") +
+        ($("frozen").checked ? swatch('<rect x="5" y="3" width="12" height="12" rx="2" fill="#fff9eb" stroke="#77512f" stroke-width="2"/>', "Frozen") : "");
+      return;
+    }
     $("legend").innerHTML = mode === "trips"
       ? swatch(circle(true, "i"), "Northern entry") + swatch(circle(false, "j"), "Southern exit")
       : swatch('<text x="11" y="15" text-anchor="middle" font-size="17" fill="#25554e">+</text>', "Elbow") +
         swatch('<text x="11" y="14" text-anchor="middle" font-family="monospace" font-size="14" fill="#4d5954">0</text>', "Crossing");
+  }
+
+  function prepareQuiver() {
+    if (!quiver) quiver = AffineLeQuiver.compute(model);
+    visibleQuiver = quiver;
+    if (!$("frozen").checked) {
+      const vertices = quiver.vertices.filter(vertex => !vertex.frozen);
+      const ids = new Set(vertices.map(vertex => vertex.id));
+      const keep = edge => ids.has(edge.from) && ids.has(edge.to);
+      visibleQuiver = { ...quiver, vertices, arrows: quiver.arrows.filter(keep), liftArrows: quiver.liftArrows?.filter(keep) };
+    }
+    const { vertices, arrows } = visibleQuiver;
+    if (!vertices.some(v => v.id === selectedVertex)) selectedVertex = null;
+    const options = document.createDocumentFragment();
+    options.append(new Option("All vertices", ""));
+    for (const v of vertices) options.append(new Option(v.id + " · " + (v.frozen ? "frozen" : "mutable"), v.id));
+    $("vertex-pick").replaceChildren(options);
+    $("vertex-label").hidden = !vertices.length;
+    const mutable = quiver.vertices.filter(v => !v.frozen).length;
+    const frozen = quiver.vertices.length - mutable;
+    const count = arrows.reduce((sum, a) => sum + a.weight, 0);
+    const arrowCount = count + (count === 1 ? " arrow" : " arrows");
+    let summary = $("frozen").checked
+      ? mutable + " mutable · " + frozen + " frozen · " + arrowCount + " in one period."
+      : mutable + (mutable === 1 ? " mutable vertex" : " mutable vertices") + " · " + arrowCount + " in the principal quiver.";
+    if (!quiver.vertices.length) summary = "This filling has no elbows, so its quiver has no vertices.";
+    else if (!vertices.length) summary = "All " + frozen + " vertices are frozen. Enable Frozen vertices to see them.";
+    $("quiver-summary").textContent = summary;
+    updateVertexDetail();
+  }
+
+  function updateVertexDetail() {
+    const vertex = visibleQuiver?.vertices.find(v => v.id === selectedVertex);
+    $("vertex-detail").hidden = !vertex;
+    $("clear-vertex").hidden = !vertex;
+    $("vertex-pick").value = vertex ? String(vertex.id) : "";
+    if (!vertex) return;
+    $("vertex-name").textContent = "Elbow " + vertex.id + " · " + (vertex.frozen ? "frozen" : "mutable") +
+      " · generator s" + String(vertex.color % model.n).replace(/\d/g, d => "₀₁₂₃₄₅₆₇₈₉"[Number(d)]);
+    const edges = $("periods").checked ? visibleQuiver.liftArrows : visibleQuiver.arrows;
+    for (const [side, endpoint, other] of [["incoming", "to", "from"], ["outgoing", "from", "to"]]) {
+      const links = document.createDocumentFragment();
+      for (const a of edges) {
+        if (a[endpoint] !== vertex.id) continue;
+        const button = document.createElement("button");
+        button.className = "vertex-link";
+        button.dataset.vertex = a[other];
+        const shift = (a.shift || 0) * (side === "incoming" ? -1 : 1);
+        const sheet = shift ? " (period " + (shift > 0 ? "+" : "−") + Math.abs(shift) + ")" : "";
+        button.textContent = a[other] + sheet + (a.weight > 1 ? " ×" + a.weight : "");
+        button.setAttribute("aria-label", "Inspect elbow " + a[other] + sheet + ", arrow weight " + a.weight);
+        links.append(button);
+      }
+      if (!links.childNodes.length) links.append("None");
+      $(side).replaceChildren(links);
+    }
+  }
+
+  function selectVertex(id) {
+    selectedVertex = id;
+    renderDiagram();
+    updateVertexDetail();
   }
 
   function syncZoom() {
@@ -872,6 +1308,8 @@ a { color: #246c63; text-underline-offset: 2px; }
 
   function showError(error) {
     model = null;
+    quiver = visibleQuiver = selectedVertex = null;
+    $("quiver-panel").hidden = true;
     trips = [];
     selected = null;
     $("error").hidden = false;
@@ -905,6 +1343,7 @@ a { color: #246c63; text-underline-offset: 2px; }
         throw new Error("The traced endpoints disagree with the entered window.");
       }
       model = built;
+      quiver = visibleQuiver = selectedVertex = null;
       trips = traced;
       selected = null;
       step = -1;
@@ -920,7 +1359,7 @@ a { color: #246c63; text-underline-offset: 2px; }
       if (!error.field) console.error(error);
       showError(error);
     }
-    for (const id of ["save", "trip-mode", "tile-mode", "labels", "periods", "all"]) $(id).disabled = !model;
+    for (const id of ["save", "trip-mode", "tile-mode", "quiver-mode", "labels", "periods", "frozen", "all"]) $(id).disabled = !model;
     zoom = 1;
     syncZoom();
   }
@@ -967,11 +1406,21 @@ a { color: #246c63; text-underline-offset: 2px; }
   $("examples").addEventListener("change", () => { if (samples[$("examples").value]) loadExample($("examples").value); });
   $("trip-mode").addEventListener("click", () => switchMode("trips"));
   $("tile-mode").addEventListener("click", () => switchMode("filling"));
+  $("quiver-mode").addEventListener("click", () => switchMode("quiver"));
+  $("frozen").addEventListener("change", () => { visibleQuiver = null; renderDiagram(); });
+  $("vertex-pick").addEventListener("change", () => selectVertex(Number($("vertex-pick").value) || null));
+  $("clear-vertex").addEventListener("click", () => selectVertex(null));
+  for (const id of ["strip", "vertex-detail"]) {
+    $(id).addEventListener("click", event => {
+      const node = event.target.closest("[data-vertex]");
+      if (mode === "quiver" && node) selectVertex(Number(node.dataset.vertex));
+    });
+  }
   $("all").addEventListener("click", () => selectTrip(null));
   for (const id of ["trip-list", "strip"]) {
     $(id).addEventListener("click", event => {
       const item = event.target.closest("[data-trip]");
-      if (item) selectTrip(Number(item.dataset.trip));
+      if (mode !== "quiver" && item) selectTrip(Number(item.dataset.trip));
     });
   }
   $("prev").addEventListener("click", () => { if (step >= 0) { step--; renderDiagram(); showDetails(); } });
@@ -982,7 +1431,10 @@ a { color: #246c63; text-underline-offset: 2px; }
   $("plus").addEventListener("click", () => changeZoom(1.4));
   $("fit").addEventListener("click", () => { zoom = 1; syncZoom(); });
   $("labels").addEventListener("change", renderDiagram);
-  $("periods").addEventListener("change", renderDiagram);
+  $("periods").addEventListener("change", () => {
+    renderDiagram();
+    if (mode === "quiver") updateVertexDetail();
+  });
   $("guide-open").addEventListener("click", () => $("guide").showModal());
   $("guide-close").addEventListener("click", () => $("guide").close());
   $("guide").addEventListener("click", event => { if (event.target === $("guide")) {
