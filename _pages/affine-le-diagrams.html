@@ -170,7 +170,8 @@ a { color: #246c63; text-underline-offset: 2px; }
 @media (max-width: 850px) {
   .tabs { max-width: 100%; flex-wrap: wrap; }
 }
-#strip [role="button"]:focus-visible { outline: none; }
+/* Pointer focus can paint the browser outline in scaled SVG coordinates. */
+#strip [role="button"]:focus { outline: none; }
 #strip [data-dot]:focus-visible { stroke: #386da6; stroke-width: .065; }
 #strip [data-bridge]:focus-visible [data-bridge-edge] { stroke: #386da6; stroke-width: .095; }
 #strip [data-bridge], #strip [data-dot] { -webkit-tap-highlight-color: transparent; }
