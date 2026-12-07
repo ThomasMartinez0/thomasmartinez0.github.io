@@ -1,0 +1,884 @@
+---
+title: "Deogram explorer"
+layout: null
+permalink: /lab/deogram-first-elbows/
+sitemap: false
+search: false
+---
+{% raw %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="color-scheme" content="light dark">
+<title>Deogram explorer · Thomas C. Martinez</title>
+<style>
+:root{color-scheme:light;--paper:#fff;--ink:#202622;--slate:#56615d;--rule:#d2dad5;--grid:#dfe6e2;--faint:#f4f7f5;--deep:#16463d;--green:#007567;--gold:#a45d06;--glow:#ffe4ac;--red:#a03023;--link:#225b53;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--serif:Georgia,"Times New Roman",serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#17201d;--ink:#f0f2ef;--slate:#b4c3bb;--rule:#3b4d45;--grid:#34443c;--faint:#202e28;--deep:#245a4c;--green:#72d7bc;--gold:#ffbc61;--glow:#5b4324;--red:#ffaea3;--link:#96d8c8}}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:1rem/1.55 var(--sans)}a{color:var(--link);text-underline-offset:.22em}a:hover{text-decoration:underline}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:3px}button,input[type=number],textarea{border:1px solid var(--rule);border-radius:.35rem;background:var(--paper)}button{padding:.52rem .85rem;font-weight:600}button:hover:enabled{border-color:var(--slate)}.primary{background:var(--deep);color:#fff;border-color:var(--deep)}button.primary:hover:enabled{filter:brightness(1.12)}
+header{border-bottom:1px solid var(--rule)}nav,main{width:min(1200px,calc(100% - clamp(2rem,9vw,8rem)));margin:auto}nav{display:flex;align-items:center;gap:1.25rem;padding-block:1.05rem}nav a{text-decoration:none}nav .name{font-weight:650;color:var(--ink);font-size:1.08rem}nav a+a{font-size:.94rem}main{padding:clamp(1.8rem,5vw,4.2rem) 0 4rem}h1,h2,h3,p,figure{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:normal;line-height:1.14}h1{font-size:clamp(2.65rem,6vw,4.6rem);letter-spacing:-.055em}h2{font-size:clamp(1.65rem,2.6vw,2.1rem);letter-spacing:-.03em}h3{font-size:1.45rem;letter-spacing:-.02em}.lead{margin:.7rem 0 1.7rem;max-width:72ch;color:var(--slate);font-size:1.07rem}.controls{display:flex;align-items:flex-end;gap:.65rem 1rem;flex-wrap:wrap;background:var(--faint);padding:1rem 1.2rem;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}.field{display:grid;gap:.23rem;font-size:.88rem;font-weight:600}.field i{font-family:var(--serif);font-size:1rem}input[type=number]{width:6rem;padding:.43rem .55rem;font-family:var(--mono);font-size:1rem;min-height:2.68rem}.controls button{min-height:2.68rem}.control-actions{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}.status{color:var(--slate);font-size:.91rem;overflow-wrap:anywhere}.status:empty{display:none}.status.error{color:var(--red)}.underbar{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin:.55rem .08rem 0}.example-control{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;font-size:.9rem;color:var(--slate)}.example-control select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:.3rem;padding:.18rem .2rem}.textbtn{padding:.2rem 0;border:0;border-radius:0;background:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.24em;color:var(--link);font-weight:500}.inputbox{border:1px solid var(--rule);padding:1rem;margin-top:.75rem;border-radius:.35rem}.inputbox p{margin:.35rem 0 .6rem;color:var(--slate);font-size:.93rem}.inputbox textarea{display:block;width:min(100%,45rem);min-height:7rem;padding:.5rem .65rem;font:1rem/1.5 var(--mono);margin:.5rem 0 .65rem}.inputbox label{font-weight:600}.input-modes{display:flex;gap:.4rem 1rem;flex-wrap:wrap;margin:.1rem 0 .9rem}.input-modes label{font-weight:500}.input-modes input{accent-color:var(--green)}.inputbox textarea#word{min-height:3.4rem}
+.comparison{display:grid;grid-template-columns:1fr 1fr;margin:2rem 0 0;border-bottom:1px solid var(--rule);padding:0 0 1.7rem}.panel{min-width:0;display:flex;flex-direction:column;gap:.6rem}.panel:first-child{padding-right:clamp(.8rem,3vw,2.2rem)}.panel+.panel{border-left:1px solid var(--rule);padding-left:clamp(.8rem,3vw,2.2rem)}.context{font-size:.9rem;color:var(--slate)}.diagram{width:100%;height:clamp(185px,20vw,255px);display:block}.legend{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem 1rem;font-size:.88rem;color:var(--slate)}.symbol{display:inline-block;width:.8rem;height:.8rem;margin:0 .3rem 0 .05rem;vertical-align:-.065rem;border-radius:.15rem;background:var(--glow);border:1.5px solid var(--gold)}.dot{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--slate);margin:0 .4rem .07rem .12rem}.scan-control{margin:.3rem 0 0}.scan-control label{font-size:.87rem;font-weight:600}.scan-control input{display:block;width:100%;margin:.35rem 0 .15rem;accent-color:var(--gold)}.readout{font: .87rem/1.55 var(--mono);overflow-wrap:anywhere;color:var(--slate)}.path-keys{display:flex;gap:.3rem 1.05rem;flex-wrap:wrap}.path-keys label{display:inline-flex;gap:.4rem;align-items:center;font-size:.9rem;cursor:pointer}.path-keys input{width:1.05rem;height:1.05rem;margin:0}.one{accent-color:var(--green)}.two{accent-color:var(--gold)}.linekey{width:1.5rem;height:0;border-top:3px solid var(--green)}.dashed{border-top-style:dashed;border-color:var(--gold)}.diff{font-size:.94rem;color:var(--ink);margin-top:.3rem}.pathdata{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.12rem .65rem;font-size:.88rem;line-height:1.55}.pathdata dt{color:var(--slate)}.pathdata dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere}.pathdata{margin:.05rem 0 0}details{border-bottom:1px solid var(--rule);padding:.8rem 0}summary{font-weight:600;color:var(--link);cursor:pointer}details p{max-width:90ch;margin:.65rem 0;color:var(--slate)}.proof{margin:.8rem 0;color:var(--slate);font-size:.94rem}.math{font-family:var(--serif);font-style:italic}.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.databox{margin-top:.65rem;overflow:auto;max-height:20rem}table{border-collapse:collapse;font-size:.91rem;width:min(100%,46rem)}th,td{text-align:left;padding:.35rem .75rem .35rem .12rem;border-bottom:1px solid var(--rule);vertical-align:top}th{color:var(--slate);font-weight:600}td:not(:first-child){font-family:var(--mono);overflow-wrap:anywhere}.definitions{display:grid;grid-template-columns:minmax(8rem,max-content) minmax(0,1fr);gap:.4rem .9rem;font-size:.92rem;margin:1rem 0}.definitions dt{color:var(--slate)}.definitions dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere}[hidden]{display:none!important}
+@media(max-width:780px){.comparison{grid-template-columns:1fr;gap:1.4rem}.panel:first-child{padding-right:0}.panel+.panel{border-left:0;border-top:1px solid var(--rule);padding:1.35rem 0 0}.diagram{height:215px}.controls{padding:.85rem}.lead{font-size:1rem}}@media(max-width:460px){nav,main{width:calc(100% - 1.8rem)}.controls{gap:.65rem}.field{font-size:.81rem}input[type=number]{width:5.1rem}.diagram{height:190px}.pathdata{grid-template-columns:1fr;gap:0}.pathdata dd+dt{margin-top:.25rem}.definitions{grid-template-columns:1fr;gap:.1rem}.definitions dd+dt{margin-top:.4rem}.path-keys{gap:.45rem .8rem}}
+</style>
+</head>
+<body>
+<header><nav aria-label="Site navigation"><a class="name" href="/">Thomas C. Martinez</a><a href="/publications/">Research</a></nav></header>
+<main>
+<h1>Deogram explorer</h1>
+<p class="lead">Compare column insertion with the first-elbow scan on the same maximal rectangular Deogram.</p>
+<form class="controls" id="params" novalidate>
+<label class="field" for="rank"><span>Rank <i>k</i></span><input id="rank" type="number" min="1" step="1" value="3" required></label>
+<label class="field" for="period"><span>Period <i>n</i></span><input id="period" type="number" min="2" step="1" value="10" required></label>
+<div class="control-actions"><button type="submit" class="primary" id="random">Random Deogram</button><button type="button" id="custom" aria-expanded="false" aria-controls="editor">Enter an example</button><button type="button" id="cancel" hidden>Cancel</button></div>
+</form>
+<div class="underbar"><div class="example-control"><label for="example">Example</label> <select id="example"><option value="paper">Fuss case · (3, 10)</option><option value="collision-a">Collision A · (3, 8)</option><option value="collision-b">Collision B · (3, 8)</option></select> <button class="textbtn" id="preset" type="button">Load</button></div><span id="status" class="status" role="status" aria-live="polite"></span></div>
+<div class="inputbox" id="editor" hidden><div class="input-modes"><label><input type="radio" name="input-kind" id="elbow-kind" checked> Deogram elbows</label><label><input type="radio" name="input-kind" id="path-kind"> Column-insertion path</label></div><div id="elbow-form"><label for="rows">Physical elbow columns in each row</label><p>Enter one row per line, beginning with row 1 at the bottom. Number columns from 1 at the left.</p><textarea id="rows" spellcheck="false" rows="4"></textarea><button type="button" id="read" class="primary">Read this Deogram</button></div><div id="path-form" hidden><label for="word">Dyck path word</label><p>Enter a path from (0, 0) to (<i>n</i> − <i>k</i>, <i>k</i>) using N and E. Its column-insertion preimage determines the rectangle.</p><textarea id="word" spellcheck="false" rows="2"></textarea><button type="button" id="invert" class="primary">Find its Deogram</button></div></div>
+<div class="comparison">
+<section class="panel"><h2>Rectangular Deogram</h2><p class="context" id="shape"></p>
+<canvas class="diagram" id="rect" role="img" aria-label="Rectangular Deogram with each first elbow marked"></canvas>
+<div class="legend"><span><i class="symbol"></i>First elbow</span><span><i class="dot"></i>Other elbow</span></div>
+<div class="scan-control"><label for="scan">Cyclic column scan</label><input id="scan" type="range" min="0" step="1" aria-describedby="scan-text"><p class="readout" id="scan-text"></p></div>
+</section>
+<section class="panel"><h2>Path comparison</h2><p class="context">North steps start at the displayed horizontal coordinates.</p>
+<canvas class="diagram" id="paths" role="img" aria-label="Column-insertion and first-elbow paths"></canvas>
+<div class="path-keys"><label><input type="checkbox" class="one" id="valley" checked><i class="linekey"></i>Column insertion</label><label><input type="checkbox" class="two" id="first" checked><i class="linekey dashed"></i>First elbows</label></div>
+<dl class="pathdata"><dt>Column insertion</dt><dd id="vc"></dd><dt>First elbows</dt><dd id="fc"></dd></dl>
+<p class="diff" id="diff"></p>
+</section></div>
+<p class="proof" id="scope"></p>
+<details id="record"><summary>Elbows and scan order</summary><dl class="definitions"><dt>Physical column order</dt><dd id="order"></dd><dt>First-elbow word by row</dt><dd id="parking"></dd></dl><p>The word lists the one-based scan position of each row’s first elbow. Sort its entries and subtract one to obtain the north-step coordinates.</p><div class="databox"><table><thead><tr><th scope="col">Row</th><th scope="col">Elbow columns</th><th scope="col">First column</th><th scope="col">Scan position</th></tr></thead><tbody id="row-data"></tbody></table></div></details>
+<details id="braid"><summary>Braid masks and path words</summary><p>Contract the rectangle to a distinguished mask on <span class="math">c<sup>n−k</sup></span>. Transport that mask to the valley word <span class="math">Y</span>. Each skip on an increasing run marks a north step in its column, after the forced initial north step.</p><dl class="definitions"><dt>Coxeter-word skips</dt><dd id="cox"></dd><dt>Valley-word skips</dt><dd id="yskip"></dd><dt>Skip → north step</dt><dd id="skipsteps"></dd><dt>Column-insertion path</dt><dd id="vw"></dd><dt>First-elbow path</dt><dd id="fw"></dd></dl><p>Skip positions begin at 1. Path coordinates begin at 0.</p></details>
+<noscript><p>Enable JavaScript to compute and display Deograms.</p></noscript>
+</main>
+<script type="text/plain" id="worker-code">/* Top-cell rectangles. Rows are listed bottom to top and physical columns start at 1. */
+(() => {
+  'use strict';
+
+  function dimensions(k, m) {
+    if (!Number.isSafeInteger(k) || !Number.isSafeInteger(m) || k < 1 || m < 1) {
+      throw new Error('The rectangle needs positive integer height and width.');
+    }
+    let a = k;
+    let b = m;
+    while (b) [a, b] = [b, a % b];
+    if (a !== 1) throw new Error('The rectangle height and width must be coprime.');
+    if (!Number.isSafeInteger(k * m) || k + m > 0xffffffff || (k - 1) * m > 0xffffffff) {
+      throw new Error('This rectangle exceeds the browser’s array capacity.');
+    }
+  }
+
+  function identity(size) {
+    return Array.from({length: size}, (_, i) => i + 1);
+  }
+
+  function isIdentity(wires) {
+    return wires.every((label, i) => label === i + 1);
+  }
+
+  // Rotate a uniformly chosen binary word just after its unique minimum rank.
+  // Coprimality makes every rotation orbit free, with one Dyck word per orbit.
+  function randomDyck(k, m) {
+    dimensions(k, m);
+    if (k === 1) return [0];
+    if (m === 1) return Array(k).fill(0);
+
+    const size = k + m;
+    const choices = new Uint8Array(size);
+    const random = new Uint32Array(128);
+    let offset = random.length;
+    function below(bound) {
+      const range = 0x100000000;
+      const limit = range - range % bound;
+      let sample;
+      do {
+        if (offset === random.length) {
+          globalThis.crypto.getRandomValues(random);
+          offset = 0;
+        }
+        sample = random[offset++];
+      } while (sample >= limit);
+      return sample % bound;
+    }
+    let northLeft = k;
+    let rank = 0;
+    let minRank = 0;
+    let start = 0;
+    for (let i = 0; i < size; ++i) {
+      const remaining = size - i;
+      const north = northLeft === remaining || (northLeft > 0 && below(remaining) < northLeft);
+      if (north) northLeft--;
+      choices[i] = Number(north);
+      rank += north ? m : -k;
+      if (rank < minRank) {
+        minRank = rank;
+        start = i + 1;
+      }
+    }
+    const columns = [];
+    let x = 0;
+    for (let i = 0; i < size; ++i) {
+      if (choices[(start + i) % size]) columns.push(x);
+      else x++;
+    }
+    return columns;
+  }
+
+  // Follow the leftmost wire across each Coxeter block. Its starting label,
+  // and each higher label reached at a skip, specify elbows of one column.
+  function expand(k, m, mask) {
+    dimensions(k, m);
+    if (!mask || mask.length !== (k - 1) * m) {
+      throw new Error('The Coxeter mask length does not fit the rectangle.');
+    }
+    const wires = identity(k);
+    const rows = Array.from({length: k}, () => []);
+    let skips = 0;
+    let t = 0;
+    for (let j = 1; j <= m; ++j) {
+      rows[wires[0] - 1].push(j);
+      for (let i = 0; i < k - 1; ++i, ++t) {
+        if (mask[t] === 0) {
+          if (wires[i] > wires[i+1]) throw new Error('Illegal Coxeter skip at letter ' + (t+1) + '.');
+          rows[wires[i+1] - 1].push(j);
+          ++skips;
+        } else if (mask[t] === 1) {
+          [wires[i], wires[i+1]] = [wires[i+1], wires[i]];
+        } else {
+          throw new Error('Coxeter masks use 0 for a skip and 1 for a crossing.');
+        }
+      }
+    }
+    if (skips !== k - 1 || !isIdentity(wires)) {
+      throw new Error('This mask is not a maximal distinguished identity mask.');
+    }
+    return rows;
+  }
+
+  function checkedRows(k, m, rows) {
+    if (!Array.isArray(rows) || rows.length !== k) {
+      throw new Error('Enter one list of physical elbow columns per row, bottom row first.');
+    }
+    const columns = Array.from({length: m}, () => new Set());
+    let count = 0;
+    for (let a = 1; a <= k; ++a) {
+      const row = rows[a-1];
+      if (!Array.isArray(row) || !row.length) throw new Error('Row ' + a + ' needs an elbow.');
+      for (const j of row) {
+        if (!Number.isInteger(j) || j < 1 || j > m) throw new Error('Invalid elbow column in row ' + a + '.');
+        if (columns[j-1].has(a)) throw new Error('Repeated elbow in row ' + a + ', column ' + j + '.');
+        columns[j-1].add(a);
+        ++count;
+      }
+    }
+    if (count !== k + m - 1) throw new Error('A maximal Deogram here has ' + (k+m-1) + ' elbows.');
+    return columns;
+  }
+
+  // This inverts expansion, even for k > m. After j full blocks the rectangle
+  // fixes 1,...,j and the next k labels are j plus the inverse Coxeter state.
+  function contract(k, m, rows) {
+    dimensions(k, m);
+    const columns = checkedRows(k, m, rows);
+    const wires = identity(k);
+    const mask = [];
+    for (let j = 1; j <= m; ++j) {
+      const marked = columns[j-1];
+      if (!marked.has(wires[0])) {
+        throw new Error('Column ' + j + ' needs an elbow in row ' + wires[0] + ' to close the strands.');
+      }
+      for (let i = 0; i < k-1; ++i) {
+        const right = wires[i+1];
+        if (marked.has(right)) {
+          if (wires[i] > right) {
+            throw new Error('Column ' + j + ' would skip a descending pair; this filling is not distinguished.');
+          }
+          mask.push(0);
+        } else {
+          [wires[i], wires[i+1]] = [right, wires[i]];
+          mask.push(1);
+        }
+      }
+    }
+    if (!isIdentity(wires)) throw new Error('The crossing strands do not return to the identity.');
+    return mask;
+  }
+
+  // Scan physical columns 1,1-k,1-2k,... modulo m, preserving the row labels
+  // at tied north-step positions. Outside the Fuss case this is the raw scan.
+  function firstElbows(k, m, rows) {
+    dimensions(k, m);
+    const columns = checkedRows(k, m, rows);
+    const order = [];
+    const firstColumns = Array(k).fill(0);
+    const rowNorthColumns = Array(k);
+    const northColumns = [];
+    const rowOrder = [];
+    let col = 0;
+    const delta = k % m;
+    for (let x = 0; x < m; ++x) {
+      order.push(col+1);
+      // checkedRows inserts rows in ascending order, including ties.
+      for (const a of columns[col]) {
+        if (firstColumns[a-1]) continue;
+        firstColumns[a-1] = col+1;
+        rowNorthColumns[a-1] = x;
+        northColumns.push(x);
+        rowOrder.push(a);
+      }
+      col -= delta;
+      if (col < 0) col += m;
+    }
+    const isDyck = northColumns.every((x, y) => k*x <= m*y);
+    return {order, firstColumns, rowNorthColumns, northColumns, rowOrder, isDyck};
+  }
+
+  function pathWord(k, m, northColumns) {
+    if (!Array.isArray(northColumns) || northColumns.length !== k) throw new Error('Wrong number of north steps.');
+    const pieces = [];
+    let previous = 0;
+    for (const x of northColumns) {
+      if (!Number.isInteger(x) || x < previous || x > m) throw new Error('Invalid north-step column.');
+      pieces.push('E'.repeat(x - previous), 'N');
+      previous = x;
+    }
+    pieces.push('E'.repeat(m - previous));
+    return pieces.join('');
+  }
+
+  globalThis.DeogramRectangle = Object.freeze({randomDyck, expand, contract, firstElbows, pathWord});
+})();
+
+/* Valley-word bijection. Public positions of skipped letters are one-based.
+ * The height k is the number of strands, and m is the horizontal width.
+ * All masks use 0 for a skip and 1 for a kept letter, read left to right.
+ */
+(function (host) {
+  'use strict';
+  const LEFT = 0, RIGHT = 1;
+  const commute = i => 2 + 2 * i;
+  const braid = i => 3 + 2 * i;
+  const inverse = op => op < 2 ? 1 - op : op;
+  const identity = k => Array.from({length:k + 1}, (_, i) => i);
+  const swap = (a, i, j) => { const old = a[i]; a[i] = a[j]; a[j] = old; };
+  function rotate(a, left) {
+    if (a.length < 2) return;
+    const last = a.length - 1;
+    const value = a[left ? 0 : last];
+    if (left) { a.copyWithin(0, 1); a[last] = value; }
+    else { a.copyWithin(1, 0, last); a[0] = value; }
+  }
+  function dimensions(k, m) {
+    if (!(Number.isSafeInteger(k) && Number.isSafeInteger(m) && k > 0 && m > 0 && Number.isSafeInteger(k * m)))
+      throw new RangeError('Use positive integer rectangle dimensions within exact arithmetic range.');
+    let a = k, b = m;
+    while (b) [a, b] = [b, a % b];
+    if (a !== 1) throw new RangeError('The rectangle dimensions must be coprime.');
+  }
+  function checkPath(k, m, columns) {
+    if (!columns || columns.length !== k || columns[0] !== 0)
+      throw new Error('Give one north-step column per height, starting with 0.');
+    for (let y = 1; y < k; y++) {
+      if (!Number.isSafeInteger(columns[y]) || columns[y] < columns[y-1] || k * columns[y] >= m * y)
+        throw new Error('North-step columns must increase weakly and stay above the diagonal.');
+    }
+  }
+  function visitValley(k, m, visit) {
+    if (k === 1) return;
+    let pos = 0;
+    for (let y = 1; y < k; y++) visit(pos++, 0, y, true);
+    for (let x = 1; x < m; x++) {
+      const first = Math.floor(k * x / m) + 1;
+      for (let y = k - 1; y >= first; y--) visit(pos++, x, y, false);
+      for (let y = first; y < k; y++) visit(pos++, x, y, true);
+    }
+  }
+  function valleyWord(k, m) {
+    dimensions(k, m);
+    const word = [];
+    visitValley(k, m, (_, x, y) => word.push(y));
+    return word;
+  }
+  function coxWord(k, m) {
+    return Array.from({length:(k-1)*m}, (_, i) => i%(k-1) + 1);
+  }
+  function validateMask(k, word, mask) {
+    if (!mask || mask.length !== word.length) throw new Error('The mask has the wrong length.');
+    const order = identity(k);
+    let skips = 0;
+    for (let j = 0; j < word.length; j++) {
+      const s = word[j];
+      if (mask[j] === 1) swap(order, s, s+1);
+      else if (mask[j] === 0 && order[s] < order[s+1]) skips++;
+      else throw new Error('The mask contains an illegal skip or a nonbinary entry.');
+    }
+    if (skips !== k-1 || order.some((label, i) => label !== i))
+      throw new Error('The input must be a distinguished identity mask with exactly k−1 skips.');
+  }
+  function skipsOf(mask) {
+    const skips = [];
+    for (let i = 0; i < mask.length; i++) if (!mask[i]) skips.push(i+1);
+    return skips;
+  }
+  function maskFromSkips(k, m, skips) {
+    if (!skips || skips.length !== k-1) throw new Error('A maximal mask has k−1 skips.');
+    const mask = new Array((k-1)*m).fill(1);
+    for (const j of skips) {
+      if (!Number.isSafeInteger(j) || j < 1 || j > mask.length || mask[j-1] === 0)
+        throw new Error('Skipped letter positions must be distinct and in range (one-based).');
+      mask[j-1] = 0;
+    }
+    return mask;
+  }
+  function prefixOrder(k, word, mask, end) {
+    const labels = identity(k);
+    for (let j = 0; j < end; j++) if (mask[j]) swap(labels, word[j], word[j]+1);
+    return labels;
+  }
+  function cycle(word, mask, k, left) {
+    const length = word.length, endpoint = left ? 0 : length-1;
+    const meetings = [], oldBits = [];
+    if (mask[endpoint]) {
+      const target = word[endpoint], wires = identity(k);
+      for (let j = 0; j < length; j++) {
+        const s = word[j], a = wires[s], b = wires[s+1];
+        if ((a === target && b === target+1) || (b === target && a === target+1)) {
+          meetings.push(j);
+          oldBits.push(mask[j]);
+        }
+        if (mask[j]) swap(wires, s, s+1);
+      }
+      const side = left ? 0 : meetings.length-2;
+      if (oldBits[side] !== 1 || oldBits[side+1] !== 1)
+        throw new Error('The forced pair of crossings is missing while cycling.');
+    }
+    rotate(word, left);
+    rotate(mask, left);
+    // The meeting positions are rotated. Their increasing order therefore
+    // shifts by one, whereas the subsequence of meeting bits shifts by two.
+    for (let a = 0; a < meetings.length; a++) {
+      const dest = (meetings[a] + (left ? length-1 : 1)) % length;
+      const source = (a + (left ? 1 : meetings.length-1)) % meetings.length;
+      mask[dest] = oldBits[source];
+    }
+  }
+  function applyWord(word, op) {
+    if (op < 2) { rotate(word, op === LEFT); return; }
+    const i = Math.floor((op-2)/2);
+    if (op % 2 === 0) swap(word, i, i+1);
+    else {
+      const s = word[i], t = word[i+1];
+      word[i] = t; word[i+1] = s; word[i+2] = t;
+    }
+  }
+  function carry(k, word, mask, op) {
+    if (op < 2) { cycle(word, mask, k, op === LEFT); return; }
+    const i = Math.floor((op-2)/2);
+    if (op % 2 === 0) swap(mask, i, i+1);
+    else {
+      const a = mask[i], b = mask[i+1], c = mask[i+2];
+      if (!b && a+c === 1) {
+        mask[i] = 0; mask[i+1] = 1; mask[i+2] = 0;
+      } else if (!a && b && !c) {
+        const entry = prefixOrder(k, word, mask, i), t = word[i+1];
+        mask[i] = Number(entry[t] > entry[t+1]);
+        mask[i+1] = 0; mask[i+2] = 1-mask[i];
+      } else swap(mask, i, i+2);
+    }
+    applyWord(word, op);
+  }
+
+  // A slide moves one generator across an increasing/decreasing interval.
+  // Reverse traversal emits the inverse sequence without storing its moves.
+  function slideUp(a, b, i, offset, back, emit) {
+    if (!back) {
+      for (let j=b; j>=i+2; j--) emit(commute(offset+j-a));
+      emit(braid(offset+i-a));
+      for (let j=i-1; j>=a; j--) emit(commute(offset+j-a));
+    } else {
+      for (let j=a; j<i; j++) emit(commute(offset+j-a));
+      emit(braid(offset+i-a));
+      for (let j=i+2; j<=b; j++) emit(commute(offset+j-a));
+    }
+  }
+  function slideDown(a, b, i, offset, back, emit) {
+    if (!back) {
+      for (let j=a; j<i; j++) emit(commute(offset+b-j));
+      emit(braid(offset+b-i-1));
+      for (let j=i+2; j<=b; j++) emit(commute(offset+b-j));
+    } else {
+      for (let j=b; j>=i+2; j--) emit(commute(offset+b-j));
+      emit(braid(offset+b-i-1));
+      for (let j=i-1; j>=a; j--) emit(commute(offset+b-j));
+    }
+  }
+  function interval(chars, a, width) {
+    for (let s=a+width-1; s>=a; s--) chars.push(s);
+    for (let s=a; s<a+width; s++) chars.push(s);
+  }
+  function alignRound(k, widths, round, back, emit) {
+    const at = 1 + round, fixed = [], moving = [];
+    let fixedLength = 0;
+    for (const width of widths) {
+      if (width+at >= k) {
+        fixed.push({a:k-width, width, offset:fixedLength}); fixedLength += 2*width;
+      } else interval(moving, at, width);
+    }
+    function crossFixed() {
+      for (let t=0; t<moving.length; t++) {
+        const j = back ? moving.length-1-t : t, i = moving[j];
+        for (let h=0; h<fixed.length; h++) {
+          const f = fixed[back ? h : fixed.length-1-h];
+          const offset = j + f.offset;
+          if (back) {
+            slideDown(f.a, k-1, i, offset, true, emit);
+            slideUp(f.a, k-1, i, offset+f.width, true, emit);
+          } else {
+            slideUp(f.a, k-1, i, offset+f.width, false, emit);
+            slideDown(f.a, k-1, i, offset, false, emit);
+          }
+        }
+      }
+    }
+    function cycleMoving() {
+      for (let j=0; j<moving.length; j++) emit(back ? RIGHT : LEFT);
+    }
+    function crossCoxeter() {
+      for (let t=0; t<moving.length; t++) {
+        const j = back ? moving.length-1-t : t;
+        slideUp(1,k-1,moving[j],fixedLength+j,back,emit);
+      }
+    }
+    if (back) { crossCoxeter(); cycleMoving(); crossFixed(); }
+    else { crossFixed(); cycleMoving(); crossCoxeter(); }
+  }
+  function alignment(k, widths, back, emit) {
+    // In X the widths are decreasing. Intervals stop moving on reaching k.
+    const rounds = widths.length ? k-1-widths[widths.length-1] : 0;
+    if (back) for (let t=1;t<k;t++) emit(LEFT);
+    for (let j=0; j<rounds; j++) alignRound(k,widths,back ? rounds-1-j : j,back,emit);
+    if (!back) for (let t=1;t<k;t++) emit(RIGHT);
+  }
+  // Expose a left divisor in the positive braid monoid using left lcm.
+  // Operate on a mutable word, record reversible moves and roll back a failed
+  // trial. An explicit stack allows words longer than the JS recursion limit.
+  function expose(word, start, want, log) {
+    const checkpoint = log.length;
+    const stack = [{i:start, want, stage:0}];
+    while (stack.length) {
+      const f = stack[stack.length-1];
+      if (f.stage === 0) {
+        if (f.i >= word.length) {
+          while (log.length > checkpoint) applyWord(word, log.pop());
+          return false;
+        }
+        if (word[f.i] === f.want) { stack.pop(); continue; }
+        f.head = word[f.i];
+        f.stage = 1;
+        stack.push({i:f.i+1, want:f.want, stage:0});
+      } else if (f.stage === 1 && Math.abs(f.head-f.want) === 1) {
+        f.stage = 2;
+        stack.push({i:f.i+2, want:f.head, stage:0});
+      } else {
+        const op = f.stage === 1 ? commute(f.i) : braid(f.i);
+        applyWord(word, op); log.push(op); stack.pop();
+      }
+    }
+    return true;
+  }
+  function normalization(k, m, widths) {
+    const w = [], log = [];
+    for (const width of widths) interval(w,1,width);
+    for (let i=1;i<k;i++) w.push(i);
+    // The inverse permutation of G, in one-line notation, is multiplication by m.
+    const inverseG = identity(k);
+    for (let i=1;i<=k;i++) inverseG[i] = (i*(m%k) % k) || k;
+    while (true) {
+      let found = false, descent = false;
+      for (let i=1; i<k; i++) {
+        if (inverseG[i] < inverseG[i+1]) continue;
+        descent = true;
+        if (!expose(w,0,i,log)) continue;
+        rotate(w,true); log.push(LEFT); swap(inverseG,i,i+1);
+        found = true; break;
+      }
+      if (!descent) break;
+      if (!found) throw new Error('Could not expose a common initial generator.');
+    }
+    for (let at=0; at<w.length; at++) {
+      const target = 1+at%(k-1);
+      if (w[at] !== target && !expose(w,at,target,log))
+        throw new Error('Could not expose the next Coxeter letter.');
+    }
+    return log;
+  }
+
+  let latest = null;
+  function getPlan(k,m) {
+    if (latest && latest.k===k && latest.m===m) return latest;
+    const valley = valleyWord(k,m), cox = coxWord(k,m), widths = [];
+    for (let x=1;k>1 && x<m;x++) {
+      const width=Math.floor((m-x)*k/m);
+      if (width>0) widths.push(width);
+    }
+    let special = null, normal = [];
+    if (valley.every((s,i)=>s===cox[i])) special = [];
+    else if (k===3 && m===5)
+      special = [RIGHT,braid(0),braid(2),braid(4),RIGHT,RIGHT,braid(1),braid(3),braid(0)];
+    else normal = normalization(k,m,widths);
+    latest = {k,m,valley,cox,widths,special,normal};
+    return latest;
+  }
+  function run(plan, mask, forward, onProgress) {
+    const {k, valley, cox, widths, special, normal} = plan;
+    const word=(forward ? valley : cox).slice();
+    let moves=0;
+    const emit=op=>{
+      carry(k,word,mask,op); moves++;
+      if (onProgress && moves%65536===0) onProgress(moves);
+    };
+    function list(ops, back) {
+      if (back) for (let i=ops.length-1;i>=0;i--) emit(inverse(ops[i]));
+      else for (const op of ops) emit(op);
+    }
+    if (special) list(special,!forward);
+    else if (forward) { alignment(k,widths,true,emit); list(normal,false); }
+    else { list(normal,true); alignment(k,widths,false,emit); }
+    const target=forward ? cox : valley;
+    if (word.length!==target.length || word.some((s,i)=>s!==target[i])) throw new Error('The transport ended on an unexpected braid word.');
+    validateMask(k,target,mask);
+    return moves;
+  }
+  function result(northColumns, coxMask, valleySkips, moves) {
+    return {northColumns:Array.from(northColumns), coxMask, coxSkips:skipsOf(coxMask), valleySkips, moves};
+  }
+  function fromDyck(k,m,columns,onProgress) {
+    dimensions(k,m); checkPath(k,m,columns);
+    const plan=getPlan(k,m), mask=new Array(plan.valley.length).fill(1);
+    visitValley(k,m,(j,x,y,up)=>{ if (up && columns[y]===x) mask[j]=0; });
+    const valleySkips=skipsOf(mask), moves=run(plan,mask,true,onProgress);
+    return result(columns,mask,valleySkips,moves);
+  }
+  function fromCoxMask(k,m,bits,onProgress) {
+    dimensions(k,m);
+    const plan=getPlan(k,m);
+    validateMask(k,plan.cox,bits);
+    const mask=Array.from(bits), moves=run(plan,mask,false,onProgress);
+    const columns=new Array(k).fill(-1);
+    columns[0]=0;
+    visitValley(k,m,(j,x,y,up)=>{
+      if (mask[j]) return;
+      if (!up || columns[y]!==-1) throw new Error('Unexpected skip on the valley word.');
+      columns[y]=x;
+    });
+    checkPath(k,m,columns);
+    return result(columns,Array.from(bits),skipsOf(mask),moves);
+  }
+  function toDyck(k,m,skips,onProgress) {
+    dimensions(k,m);
+    return fromCoxMask(k,m,maskFromSkips(k,m,skips),onProgress);
+  }
+  host.ValleyTransport = Object.freeze({fromDyck,fromCoxMask,toDyck,valleyWord});
+})(globalThis);
+
+'use strict';
+
+function gcd(a, b) {
+  while (b) [a, b] = [b, a % b];
+  return a;
+}
+
+function parseDyckWord(input, k, m) {
+  const word = String(input ?? '').replace(/\s/g, '').toUpperCase();
+  if (word.length !== k + m || /[^NE]/.test(word)) {
+    throw new Error('Enter a word of ' + k + ' N steps and ' + m + ' E steps.');
+  }
+  const north = [];
+  let east = 0;
+  for (const step of word) {
+    if (step === 'N') north.push(east);
+    else east++;
+    if (east > m || north.length > k) throw new Error('The path has the wrong number of north or east steps.');
+    if (m * north.length < k * east) throw new Error('The path passes below the diagonal.');
+  }
+  return north;
+}
+
+function computeDeogram(request) {
+  const {k, n, type} = request;
+  if (!Number.isSafeInteger(k) || !Number.isSafeInteger(n) || k < 1 || k >= n) {
+    throw new Error('Enter whole numbers with 1 ≤ k < n.');
+  }
+  if (gcd(k, n) !== 1) throw new Error('Choose coprime values of k and n.');
+  const m = n - k;
+  if (!Number.isSafeInteger(k * m)) throw new Error('This rectangle exceeds the exact indexing range of this browser.');
+
+  const rectangle = globalThis.DeogramRectangle;
+  const transport = globalThis.ValleyTransport;
+  let lastUpdate = Date.now();
+  const progress = moves => {
+    const now = Date.now();
+    if (now - lastUpdate < 400) return;
+    lastUpdate = now;
+    self.postMessage({type:'progress', message:'Transported ' + moves.toLocaleString() + ' braid moves…'});
+  };
+  let rows, result;
+  if (type === 'random' || type === 'path') {
+    const north = type === 'random' ? rectangle.randomDyck(k, m) : parseDyckWord(request.word, k, m);
+    result = transport.fromDyck(k, m, north, progress);
+    rows = rectangle.expand(k, m, result.coxMask);
+  } else if (type === 'custom') {
+    rows = request.rows;
+    const mask = rectangle.contract(k, m, rows);
+    result = transport.fromCoxMask(k, m, mask, progress);
+  } else {
+    throw new Error('Unknown diagram operation.');
+  }
+
+  const scan = rectangle.firstElbows(k, m, rows);
+  return {
+    type: 'result', k, n, rows,
+    scanOrder: scan.order,
+    firstPositions: scan.rowNorthColumns,
+    firstColumns: scan.northColumns,
+    firstIsDyck: scan.isDyck,
+    valleyColumns: result.northColumns,
+    coxSkips: result.coxSkips,
+    valleySkips: result.valleySkips,
+    moves: result.moves
+  };
+}
+
+self.onmessage = ({data}) => {
+  try {
+    self.postMessage({type: 'progress', message: 'Computing the braid transport and scanning the elbows…'});
+    self.postMessage(computeDeogram(data));
+  } catch (err) {
+    self.postMessage({type: 'error', message: err instanceof Error ? err.message : String(err)});
+  }
+};
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const examples = {
+    paper:{k:3,n:10,rows:[[1,4,5],[2,3,6],[2,4,7]],scanOrder:[1,5,2,6,3,7,4],firstPositions:[0,2,2],firstColumns:[0,2,2],firstIsDyck:true,valleyColumns:[0,1,2],coxSkips:[3,7],valleySkips:[5,10]},
+    'collision-a':{k:3,n:8,rows:[[1,2,3],[1,4],[2,5]],scanOrder:[1,3,5,2,4],firstPositions:[0,0,2],firstColumns:[0,0,2],firstIsDyck:true,valleyColumns:[0,0,1],coxSkips:[1,3],valleySkips:[1,6]},
+    'collision-b':{k:3,n:8,rows:[[1,3],[2,5],[1,4,5]],scanOrder:[1,3,5,2,4],firstPositions:[0,2,0],firstColumns:[0,0,2],firstIsDyck:true,valleyColumns:[0,0,0],coxSkips:[2,10],valleySkips:[1,2]}
+  };
+  let current, worker=null, resizeFrame=0, rowSets;
+  const colors = () => {
+    const css = getComputedStyle(document.documentElement);
+    return Object.fromEntries(['ink','slate','rule','grid','paper','faint','green','gold','glow'].map(key => [key,css.getPropertyValue('--'+key).trim()]));
+  };
+  function gcd(a,b){while(b){const t=a%b;a=b;b=t}return a}
+  function parameters(){
+    const k=$('rank').valueAsNumber,n=$('period').valueAsNumber;
+    if (!Number.isSafeInteger(k)||!Number.isSafeInteger(n)||k<1||n<=k) throw Error('Enter whole numbers with 1 ≤ k < n.');
+    if(gcd(k,n)!==1) throw Error('The rank k and period n must be coprime.');
+    return {k,n};
+  }
+  function enteredRows(k,m){
+    const lines=$('rows').value.trim().split(/\r?\n/);
+    if(lines.length!==k) throw Error('Enter exactly '+k+' rows, beginning with row 1 at the bottom.');
+    return lines.map((line,index)=>{
+      if(!/^\s*\d+(?:(?:\s*,\s*|\s+)\d+)*\s*$/.test(line)) throw Error('Row '+(index+1)+' needs a list of physical column numbers.');
+      const values=line.trim().split(/[\s,]+/).map(Number);
+      if(values.some(c=>!Number.isSafeInteger(c)||c<1||c>m)) throw Error('Row '+(index+1)+' contains a column outside 1–'+m+'.');
+      if(new Set(values).size!==values.length) throw Error('Row '+(index+1)+' contains a repeated column.');
+      return values.sort((a,b)=>a-b);
+    });
+  }
+  function status(text='',isError=false){$('status').textContent=text;$('status').classList.toggle('error',isError);$('status').setAttribute('role',isError?'alert':'status')}
+  function stop(){if(worker){worker.terminate();worker=null}$('cancel').hidden=true;}
+  function launch(type){
+    let k,n,rows,word;
+    try{({k,n}=parameters()); if(type==='custom') rows=enteredRows(k,n-k); if(type==='path'){word=$('word').value.replace(/\s/g,'').toUpperCase();if(!/^[NE]+$/.test(word))throw Error('Enter a nonempty path using N and E.');}}
+    catch(err){status(err.message,true);return}
+    stop();
+    let url;
+    try{
+      const blob=new Blob([$('worker-code').textContent],{type:'text/javascript'});
+      url=URL.createObjectURL(blob);
+      const task=new Worker(url);worker=task;
+      $('cancel').hidden=false;
+      status(type==='random'?'Sampling a maximal Deogram…':type==='path'?'Constructing the Deogram for your path…':'Checking and reading the supplied Deogram…');
+      task.onmessage=event=>{
+        if(worker!==task) return;
+        const r=event.data;
+        if(r.type==='progress'){status(r.message);return}
+        stop();
+        if(r.type==='error'){status(r.message||'The computation could not be completed.',true);return}
+        try{
+          if(r.type!=='result'||r.k!==k||r.n!==n)throw Error('Unexpected computation result.');
+          display(r);
+          status(type==='random'?'Random Deogram loaded.':'Your Deogram is displayed.');
+        }catch(err){status(err.message,true)}
+      };
+      task.onerror=event=>{if(worker===task){stop();status(event.message||'The calculation stopped before returning a diagram.',true)}};
+      task.postMessage({type,k,n,rows,word});
+    }catch(err){stop();status(err.message||'The browser could not start this calculation.',true)}
+    finally{if(url)URL.revokeObjectURL(url)}
+  }
+  function literalPath(cols,m){let last=0;const out=[];for(const x of cols){out.push('E'.repeat(x-last),'N');last=x}out.push('E'.repeat(m-last));return out.join('')}
+  function pathWord(cols,m){
+    let prev=0,out=[];
+    const large=cols.length+m>350;
+    const segment=(step,count)=>count===0?'':!large?step.repeat(count):count>1?step+'^'+count:step;
+    let ns=0;
+    for(const x of cols){
+      if(x>prev){out.push(segment('N',ns),segment('E',x-prev));ns=0;}ns++;prev=x;
+    }
+    out.push(segment('N',ns),segment('E',m-prev));
+    return out.join(large?' ':'').trim();
+  }
+  function fullData(){
+    if(!current)return;
+    const r=current;
+    if($('record').open){
+      $('order').textContent=r.scanOrder.join(', ');
+      $('parking').textContent=r.firstPositions.map(x=>x+1).join(', ');
+      const body=$('row-data');body.replaceChildren();
+      const appendRows=(start,end)=>{
+        const fragment=document.createDocumentFragment();
+        for(let i=start;i<end;i++){
+          const tr=document.createElement('tr');
+          [i+1,r.rows[i].join(', '),r.scanOrder[r.firstPositions[i]],r.firstPositions[i]+1].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.append(td)});
+          fragment.append(tr);
+        }
+        body.append(fragment);
+      };
+      // Very tall inputs can still be inspected without creating a DOM row per wire.
+      if(r.k<=200)appendRows(0,r.k);
+      else {
+        appendRows(0,100);
+        const tr=document.createElement('tr'),td=document.createElement('td');
+        td.colSpan=4;td.textContent=(r.k-200)+' middle rows omitted from the table. “Enter an example” contains the complete input.';tr.append(td);body.append(tr);appendRows(r.k-100,r.k);
+      }
+    }
+    if($('braid').open){
+      $('cox').textContent=r.coxSkips.length?r.coxSkips.join(', '):'∅';
+      $('yskip').textContent=r.valleySkips.length?r.valleySkips.join(', '):'∅';
+      $('skipsteps').textContent=r.valleySkips.length?r.valleySkips.map((pos,i)=>pos+' → ('+r.valleyColumns[i+1]+', '+(i+1)+')').join(' · '):'Only the forced initial north step.';
+      $('vw').textContent=pathWord(r.valleyColumns,r.n-r.k);$('fw').textContent=pathWord(r.firstColumns,r.n-r.k);
+    }
+  }
+  function shortVector(xs){return '('+(xs.length<=22?xs.join(', '):xs.slice(0,11).join(', ')+', …, '+xs.slice(-6).join(', '))+')'}
+  function display(r){
+    current=r;rowSets=r.rows.map(row=>new Set(row));
+    const m=r.n-r.k;
+    $('shape').textContent='Rank '+r.k+' · period '+r.n+' · '+m+' physical columns';
+    $('rect').setAttribute('aria-label',r.k+' rows and '+m+' columns. First-elbow coordinates by row '+shortVector(r.firstPositions)+'.');
+    $('paths').setAttribute('aria-label','North-step coordinates. Column insertion '+shortVector(r.valleyColumns)+'; first elbows '+shortVector(r.firstColumns)+'.');
+    $('vc').textContent=shortVector(r.valleyColumns);$('fc').textContent=shortVector(r.firstColumns);
+    const y=r.valleyColumns.findIndex((x,i)=>x!==r.firstColumns[i]);
+    $('diff').textContent=y<0?'The two paths coincide.':'At height '+y+', column insertion rises at x = '+r.valleyColumns[y]+' and first elbows at x = '+r.firstColumns[y]+'.';
+    $('scope').textContent=(m-1)%r.k===0?'Fuss–Catalan slope. Both constructions give bijections here.':'General coprime slope. The first-elbow scan gives a Dyck path, but distinct Deograms can give the same path. The path with all north steps first is absent from the scan.';
+    $('scan').max=m;$('scan').value=m;
+    if(r.n<=15000)$('word').value=literalPath(r.valleyColumns,m);else $('word').value='';
+    $('rows').value=r.rows.map(row=>row.join(', ')).join('\n');
+    fullData();draw();
+  }
+  function setup(id){
+    const cv=$(id),w=cv.clientWidth,h=cv.clientHeight,ratio=Math.min(window.devicePixelRatio||1,3);
+    if(w<1||h<1)return null;
+    if(cv.width!==Math.round(w*ratio)||cv.height!==Math.round(h*ratio)){cv.width=Math.round(w*ratio);cv.height=Math.round(h*ratio)}
+    const ctx=cv.getContext('2d');if(!ctx)return null;
+    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);ctx.font='12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash([]);
+    return {ctx,w,h};
+  }
+  function stroke(c,x,y,X,Y,color,width=1){
+    c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=color;c.lineWidth=width;c.stroke();
+  }
+  function text(c,s,x,y,color,align='center'){c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(String(s),x,y)}
+  function ticks(max,limit,min=0){
+    const stride=Math.max(1,Math.ceil((max-min)/Math.max(1,limit-1))),xs=[];
+    for(let x=min;x<=max;x+=stride)xs.push(x);
+    if(xs.at(-1)!==max){if(xs.length>1&&max-xs.at(-1)<stride*.65)xs.pop();xs.push(max)}
+    return xs;
+  }
+  function drawRect(palette){
+    const state=setup('rect');if(!state)return;
+    const {ctx:c,w,h}=state,{k,n,rows,scanOrder,firstPositions}=current,m=n-k;
+    const step=+$('scan').value,active=step>0?scanOrder[step-1]:0;
+    const found=firstPositions.reduce((s,t)=>s+(t<step?1:0),0);
+    $('scan-text').textContent=step?'Step '+step+' of '+m+' · column '+active+' · '+found+' of '+k+' first elbows found':'Before the first column · 0 of '+k+' first elbows found';
+    const edge=Math.min((w-55)/m,(h-50)/k,52),rw=Math.max(4,edge*m),rh=Math.max(4,edge*k);
+    const left=(w-rw+12)/2,top=(h-rh-4)/2,cw=rw/m,ch=rh/k;
+    const X=j=>left+j*cw,Y=a=>top+(k-a)*ch;
+    if(step>0&&step<m){c.fillStyle=palette.faint;c.fillRect(X(active-1),top,cw,rh)}
+    const large=Math.min(cw,ch)<7;
+    if(!large){
+      for(let j=0;j<=m;j++)stroke(c,X(j),top,X(j),top+rh,palette.grid);
+      for(let a=0;a<=k;a++)stroke(c,left,Y(a),left+rw,Y(a),palette.grid);
+    }else{c.strokeStyle=palette.rule;c.lineWidth=1;c.strokeRect(left,top,rw,rh)}
+    const highlights=[];
+    for(let a=1;a<=k;a++){
+      const firstCol=scanOrder[firstPositions[a-1]];
+      const visible=firstPositions[a-1]<step;
+      const marked=visible?firstCol:0;
+      if(marked){
+        c.fillStyle=palette.glow;c.fillRect(X(marked-1),Y(a),Math.max(1,cw),Math.max(1,ch));
+        if(!large){c.strokeStyle=palette.gold;c.lineWidth=1.2;c.strokeRect(X(marked-1)+.5,Y(a)+.5,cw-1,ch-1)}
+        highlights.push([X(marked-.5),Y(a)+ch/2]);
+      }
+      if(!large){
+        for(let j=1;j<=m;j++){
+          const x=X(j-1),y=Y(a),u=cw/2,v=ch/2,elbow=rowSets[a-1].has(j);
+          c.strokeStyle=elbow?(j===marked?palette.gold:palette.ink):palette.slate;c.lineWidth=elbow?1.85:1.05;c.beginPath();
+          if(elbow){c.moveTo(x,y+v);c.quadraticCurveTo(x+u,y+v,x+u,y+ch);c.moveTo(x+u,y);c.quadraticCurveTo(x+u,y+v,x+cw,y+v)}
+          else{c.moveTo(x,y+v);c.lineTo(x+cw,y+v);c.moveTo(x+u,y);c.lineTo(x+u,y+ch)}
+          c.stroke();
+          if(elbow&&j!==marked){c.beginPath();c.fillStyle=palette.slate;c.arc(x+u,y+v,Math.min(cw*.09,2.6),0,Math.PI*2);c.fill()}
+        }
+      }else{
+        c.fillStyle=palette.slate;
+        for(const j of rows[a-1])c.fillRect(X(j-.5)-.75,Y(a)+ch/2-.75,1.5,1.5);
+      }
+    }
+    if(large){c.fillStyle=palette.gold;for(const [x,y] of highlights)c.fillRect(x-1.5,y-1.5,3,3)}
+    for(const j of ticks(m,Math.max(2,Math.floor(rw/29)),1))text(c,j,X(j-.5),top+rh+13,palette.slate);
+    for(const a of ticks(k,Math.max(2,Math.floor(rh/19)),1))text(c,a,left-7,Y(a)+ch/2,palette.slate,'right');
+  }
+  function drawPaths(palette){
+    const state=setup('paths');if(!state)return;
+    const {ctx:c,w,h}=state,{k,n,firstColumns,valleyColumns}=current,m=n-k;
+    const edge=Math.min((w-58)/m,(h-49)/k,52);
+    const rw=Math.max(4,m*edge),rh=Math.max(4,k*edge),left=(w-rw+10)/2,top=(h-rh-4)/2;
+    const X=x=>left+rw*x/m,Y=y=>top+rh*(1-y/k);
+    const xx=ticks(m,Math.max(2,Math.floor(rw/28)+1)), yy=ticks(k,Math.max(2,Math.floor(rh/18)+1));
+    for(const x of (rw/m>=9?Array.from({length:m+1},(_,j)=>j):xx))stroke(c,X(x),top,X(x),top+rh,palette.grid);
+    for(const y of (rh/k>=9?Array.from({length:k+1},(_,j)=>j):yy))stroke(c,left,Y(y),left+rw,Y(y),palette.grid);
+    c.setLineDash([2,4]);stroke(c,X(0),Y(0),X(m),Y(k),palette.slate);c.setLineDash([]);
+    const line=(cols,color,dashed)=>{
+      c.beginPath();c.moveTo(X(0),Y(0));cols.forEach((x,y)=>{c.lineTo(X(x),Y(y));c.lineTo(X(x),Y(y+1))});c.lineTo(X(m),Y(k));
+      c.strokeStyle=color;c.lineWidth=dashed?2.8:3.3;c.setLineDash(dashed?[6,5]:[]);c.stroke();c.setLineDash([]);
+    };
+    if($('valley').checked)line(valleyColumns,palette.green,false);
+    if($('first').checked)line(firstColumns,palette.gold,true);
+    if(rw>=30){for(const x of xx)text(c,x,X(x),top+rh+14,palette.slate)}else{text(c,'0–'+m,left+rw/2,top+rh+14,palette.slate)}
+    if(rh>=20){for(const y of yy)text(c,y,left-7,Y(y),palette.slate,'right')}else{text(c,'0–'+k,left-7,top+rh/2,palette.slate,'right')}
+  }
+  function draw(){if(current){const palette=colors();drawRect(palette);drawPaths(palette)}}
+  function queueDraw(){if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;draw()})}
+  function example(){stop();const data=examples[$('example').value];$('rank').value=data.k;$('period').value=data.n;display(data);status('Example loaded.')}
+  $('params').addEventListener('submit',e=>{e.preventDefault();launch('random')});
+  $('custom').addEventListener('click',()=>{const editor=$('editor');editor.hidden=!editor.hidden;$('custom').setAttribute('aria-expanded',String(!editor.hidden));if(!editor.hidden)($('path-kind').checked?$('word'):$('rows')).focus()});
+  for(const id of ['elbow-kind','path-kind'])$(id).addEventListener('change',()=>{const path=$('path-kind').checked;$('elbow-form').hidden=path;$('path-form').hidden=!path});
+  $('invert').addEventListener('click',()=>launch('path'));
+  $('read').addEventListener('click',()=>launch('custom'));
+  $('cancel').addEventListener('click',()=>{stop();status('Calculation cancelled.')});
+  $('preset').addEventListener('click',example);
+  $('scan').addEventListener('input',queueDraw);$('valley').addEventListener('change',queueDraw);$('first').addEventListener('change',queueDraw);
+  $('record').addEventListener('toggle',fullData);$('braid').addEventListener('toggle',fullData);
+  if(window.ResizeObserver){const observer=new ResizeObserver(queueDraw);observer.observe($('rect'));observer.observe($('paths'))}else window.addEventListener('resize',queueDraw);
+  const media=window.matchMedia('(prefers-color-scheme: dark)');if(media.addEventListener)media.addEventListener('change',queueDraw);
+  display(examples.paper);
+})();
+</script>
+</body>
+</html>
+
+{% endraw %}
