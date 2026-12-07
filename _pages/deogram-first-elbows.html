@@ -22,12 +22,13 @@ header{border-bottom:1px solid var(--rule)}nav,main{width:min(1200px,calc(100% -
 .comparison{display:grid;grid-template-columns:1fr 1fr;margin:2rem 0 0;border-bottom:1px solid var(--rule);padding:0 0 1.7rem}.panel{min-width:0;display:flex;flex-direction:column;gap:.6rem}.panel:first-child{padding-right:clamp(.8rem,3vw,2.2rem)}.panel+.panel{border-left:1px solid var(--rule);padding-left:clamp(.8rem,3vw,2.2rem)}.context{font-size:.9rem;color:var(--slate)}.diagram{width:100%;height:clamp(185px,20vw,255px);display:block}.legend{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem 1rem;font-size:.88rem;color:var(--slate)}.symbol{display:inline-block;width:.8rem;height:.8rem;margin:0 .3rem 0 .05rem;vertical-align:-.065rem;border-radius:.15rem;background:var(--glow);border:1.5px solid var(--gold)}.dot{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--slate);margin:0 .4rem .07rem .12rem}.scan-control{margin:.3rem 0 0}.scan-control label{font-size:.87rem;font-weight:600}.scan-control input{display:block;width:100%;margin:.35rem 0 .15rem;accent-color:var(--gold)}.readout{font: .87rem/1.55 var(--mono);overflow-wrap:anywhere;color:var(--slate)}.path-keys{display:flex;gap:.3rem 1.05rem;flex-wrap:wrap}.path-keys label{display:inline-flex;gap:.4rem;align-items:center;font-size:.9rem;cursor:pointer}.path-keys input{width:1.05rem;height:1.05rem;margin:0}.one{accent-color:var(--green)}.two{accent-color:var(--gold)}.linekey{width:1.5rem;height:0;border-top:3px solid var(--green)}.dashed{border-top-style:dashed;border-color:var(--gold)}.diff{font-size:.94rem;color:var(--ink);margin-top:.3rem}.pathdata{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.12rem .65rem;font-size:.88rem;line-height:1.55}.pathdata dt{color:var(--slate)}.pathdata dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere}.pathdata{margin:.05rem 0 0}details{border-bottom:1px solid var(--rule);padding:.8rem 0}summary{font-weight:600;color:var(--link);cursor:pointer}details p{max-width:90ch;margin:.65rem 0;color:var(--slate)}.proof{margin:.8rem 0;color:var(--slate);font-size:.94rem}.math{font-family:var(--serif);font-style:italic}.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.databox{margin-top:.65rem;overflow:auto;max-height:20rem}table{border-collapse:collapse;font-size:.91rem;width:min(100%,46rem)}th,td{text-align:left;padding:.35rem .75rem .35rem .12rem;border-bottom:1px solid var(--rule);vertical-align:top}th{color:var(--slate);font-weight:600}td:not(:first-child){font-family:var(--mono);overflow-wrap:anywhere}.definitions{display:grid;grid-template-columns:minmax(8rem,max-content) minmax(0,1fr);gap:.4rem .9rem;font-size:.92rem;margin:1rem 0}.definitions dt{color:var(--slate)}.definitions dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere}[hidden]{display:none!important}
 @media(max-width:780px){.comparison{grid-template-columns:1fr;gap:1.4rem}.panel:first-child{padding-right:0}.panel+.panel{border-left:0;border-top:1px solid var(--rule);padding:1.35rem 0 0}.diagram{height:215px}.controls{padding:.85rem}.lead{font-size:1rem}}@media(max-width:460px){nav,main{width:calc(100% - 1.8rem)}.controls{gap:.65rem}.field{font-size:.81rem}input[type=number]{width:5.1rem}.diagram{height:190px}.pathdata{grid-template-columns:1fr;gap:0}.pathdata dd+dt{margin-top:.25rem}.definitions{grid-template-columns:1fr;gap:.1rem}.definitions dd+dt{margin-top:.4rem}.path-keys{gap:.45rem .8rem}}
 </style>
+<style>.ci-shortcut{display:inline-block;font-size:.93rem;white-space:normal}#ci-replay{scroll-margin-top:1rem}</style>
 </head>
 <body>
 <header><nav aria-label="Site navigation"><a class="name" href="/">Thomas C. Martinez</a><a href="/publications/">Research</a></nav></header>
 <main>
 <h1>Deogram explorer</h1>
-<p class="lead">Compare column insertion with the first-elbow scan on the same maximal rectangular Deogram.</p>
+<p class="lead">Compare column insertion with the first-elbow scan on the same maximal rectangular Deogram. <a class="ci-shortcut" href="#ci-replay">Step through column insertion</a></p>
 <form class="controls" id="params" novalidate>
 <label class="field" for="rank"><span>Rank <i>k</i></span><input id="rank" type="number" min="1" step="1" value="3" required></label>
 <label class="field" for="period"><span>Period <i>n</i></span><input id="period" type="number" min="2" step="1" value="10" required></label>
@@ -48,6 +49,643 @@ header{border-bottom:1px solid var(--rule)}nav,main{width:min(1200px,calc(100% -
 <p class="diff" id="diff"></p>
 </section></div>
 <p class="proof" id="scope"></p>
+<details id="ci-contraction">
+  <summary>How the rectangle gives the initial Coxeter mask</summary>
+  <p>Read the physical columns from left to right. Each column gives one copy of <i>c</i>. The first entering label supplies a compulsory elbow. At each generator, look up the right-hand label in the same physical column. An elbow in that row means skip the generator. Otherwise, keep the crossing and exchange the two labels.</p>
+  <div class="ci-column-picker">
+    <label for="ci-physical-column">Physical column <output id="ci-physical-value" for="ci-physical-column"></output></label>
+    <input id="ci-physical-column" type="range" min="1" step="1" value="1">
+  </div>
+  <div id="ci-block-record" aria-live="polite">
+    <dl class="definitions ci-block-orders">
+      <dt>Entering labels</dt><dd id="ci-enter-order"></dd>
+      <dt>Compulsory elbow</dt><dd id="ci-start-row"></dd>
+    </dl>
+    <p id="ci-block-empty" hidden>This one-strand block has no generators. Its compulsory elbow accounts for the entire column.</p>
+    <div id="ci-block-data">
+      <div class="ci-block-word"><span>Block word</span> <span id="ci-gen-run"></span></div>
+      <div class="ci-contract-table"><table><thead><tr><th scope="col">Letter in <i>c</i><sup id="ci-width"></sup></th><th scope="col">Left, right labels</th><th scope="col">Tile in the right label’s row</th><th scope="col">Mask</th></tr></thead><tbody id="ci-read-cells"></tbody></table></div>
+      <div class="ci-run-pages" id="ci-page-letters" hidden>
+        <button type="button" id="ci-letters-back">Previous letters</button>
+        <span id="ci-page-text"></span>
+        <button type="button" id="ci-letters-next">Next letters</button>
+      </div>
+    </div>
+    <dl class="definitions ci-block-orders"><dt>Leaving labels</dt><dd id="ci-exit-order"></dd></dl>
+  </div>
+</details>
+<style>
+#ci-contraction {margin-bottom:1rem}
+#ci-contraction .ci-column-picker {display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin:.85rem 0}
+#ci-contraction .ci-column-picker label {font-weight:600}
+#ci-contraction .ci-column-picker input {width:min(18rem,100%);accent-color:var(--green);margin:0;min-height:1.8rem}
+#ci-contraction .ci-block-orders {margin:.55rem 0}
+#ci-contraction .ci-block-word {display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap}
+#ci-contraction .ci-block-word>span:first-child {color:var(--slate);font-size:.92rem}
+#ci-contraction #ci-gen-run {display:inline-flex;flex-wrap:wrap;gap: .25rem;align-items:baseline}
+#ci-contraction #ci-gen-run span {font-family:var(--serif);font-style:italic;padding:.05rem .3rem}
+#ci-contraction #ci-gen-run .ci-skip {background:var(--glow);border:1px solid var(--gold);border-radius:.25rem}
+#ci-contraction .ci-contract-table {overflow-x:auto}
+#ci-contraction .ci-contract-table table {margin:.45rem 0;width:auto;max-width:100%;font-size:.9rem}
+#ci-contraction .ci-contract-table th,#ci-contraction .ci-contract-table td {padding:.3rem .8rem .3rem 0}
+#ci-contraction .ci-contract-table td {font-family:var(--sans)}
+#ci-contraction .ci-contract-table td:nth-child(2) {font-family:var(--mono)}
+#ci-contraction .ci-run-pages {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-size:.88rem;margin:.4rem 0}
+#ci-contraction .ci-run-pages button {padding:.25rem .65rem}
+</style>
+<script>
+(() => {
+  'use strict';
+  const root = document.getElementById('ci-contraction');
+  const get = id => root.querySelector('#' + id);
+  const picker = get('ci-physical-column');
+  const pageSize = 12;
+  let diagram = null, page = 0;
+
+  function enteringLabels(k, startColumn, skips) {
+    const labels = Array.from({length:k}, (_, i) => i + 1);
+    if (k === 1) return labels;
+    // An all-kept block rotates its entering labels left. A skipped generator
+    // cuts that rotation into segments. At most k-1 blocks have any cuts.
+    let offset = 0, prior = 0, pos = 0;
+    const key = i => (i + offset) % k;
+    while (pos < skips.length) {
+      const block = Math.floor((skips[pos] - 1) / (k - 1));
+      if (block >= startColumn - 1) break;
+      offset = (offset + block - prior) % k;
+      const ends = [], starts = [];
+      let start = 0;
+      while (pos < skips.length && Math.floor((skips[pos] - 1) / (k - 1)) === block) {
+        const end = (skips[pos++] - 1) % (k - 1);
+        ends.push(end);
+        starts.push(labels[key(start)]);
+        start = end + 1;
+      }
+      ends.push(k - 1);
+      starts.push(labels[key(start)]);
+      offset = (offset + 1) % k;
+      for (let i = 0; i < ends.length; i++) labels[key(ends[i])] = starts[i];
+      prior = block + 1;
+    }
+    offset = (offset + startColumn - 1 - prior) % k;
+    return labels.slice(offset).concat(labels.slice(0, offset));
+  }
+
+  function formatLabels(labels) {
+    if (labels.length <= 32) return labels.join(' · ');
+    return labels.slice(0,16).join(' · ') + ' · … · ' + labels.slice(-8).join(' · ');
+  }
+
+  function render() {
+    if (!diagram || !root.open) return;
+    const {k, n, rows, coxSkips} = diagram;
+    const col = Number(picker.value), m = n - k;
+    const entry = enteringLabels(k, col, coxSkips), wires = entry.slice();
+    get('ci-physical-value').textContent = col + ' of ' + m;
+    get('ci-width').textContent = m;
+    get('ci-enter-order').textContent = formatLabels(entry);
+    get('ci-start-row').textContent = 'Row ' + wires[0];
+    get('ci-block-empty').hidden = k !== 1;
+    get('ci-block-data').hidden = k === 1;
+    const first = page * pageSize + 1, end = Math.min(k-1, first+pageSize-1);
+    const cells = get('ci-read-cells'), word = get('ci-gen-run');
+    cells.replaceChildren(); word.replaceChildren();
+    if (first > 1) word.append('…');
+    for (let i = 1; i < k; i++) {
+      const left = wires[i-1], right = wires[i];
+      const skipped = rows[right-1].includes(col);
+      if (i >= first && i <= end) {
+        const chip = document.createElement('span');
+        chip.append('s');
+        const sub = document.createElement('sub');
+        sub.textContent = i; chip.append(sub);
+        if (skipped) chip.className = 'ci-skip';
+        chip.title = (skipped ? 'Skip' : 'Keep') + ' s' + i;
+        word.append(chip);
+        const row = document.createElement('tr');
+        const values = [(col-1)*(k-1)+i, left + ', ' + right,
+          'Row ' + right + (skipped ? ' · elbow' : ' · crossing'),
+          skipped ? '0 · skip' : '1 · keep'];
+        for (const value of values) {
+          const td = document.createElement('td');
+          td.textContent = value; row.append(td);
+        }
+        cells.append(row);
+      }
+      if (!skipped) [wires[i-1],wires[i]] = [right,left];
+    }
+    if (end < k-1) word.append('…');
+    get('ci-exit-order').textContent = formatLabels(wires);
+    get('ci-page-letters').hidden = k-1 <= pageSize;
+    get('ci-letters-back').disabled = page === 0;
+    get('ci-letters-next').disabled = end === k-1;
+    get('ci-page-text').textContent = 'Letters ' + first + '–' + end + ' of ' + (k-1);
+  }
+
+  picker.addEventListener('input', () => { page = 0; render(); });
+  get('ci-letters-back').addEventListener('click', () => { if (page > 0) page--; render(); });
+  get('ci-letters-next').addEventListener('click', () => {
+    if (diagram && (page+1)*pageSize < diagram.k-1) page++;
+    render();
+  });
+  root.addEventListener('toggle', render);
+  window.DeogramContraction = {setDiagram(r) {
+    diagram = r; page = 0; picker.max = r.n - r.k; picker.value = 1;
+    picker.disabled = r.n-r.k === 1;
+    render();
+  }};
+})();
+</script>
+
+<style>
+.ciw { margin:.75rem 0; color:var(--ink) }
+.ciw-head { margin:0 0 .4rem; font-weight:650; font-size:.94rem }
+.ciw-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem 1.25rem }
+.ciw-pair figure { display:flex; flex-direction:column; align-items:flex-start; margin:0; min-width:0 }
+.ciw-pair figcaption { font-size:.83rem; color:var(--slate); margin:0 }
+.ciw-pair svg { width:100%; max-width:24rem; display:block; overflow:visible }
+.ciw-pair svg text { font:12px var(--mono); fill:var(--ink) }
+.ciw-pair svg text.ciw-pos { font-size:11px; fill:var(--slate) }
+.ciw-pair svg text.ciw-skip { fill:var(--gold); font-weight:700 }
+.ciw-note { margin:.45rem 0 0; font-size:.88rem; color:var(--slate) }
+@media(max-width:620px){ .ciw-pair { grid-template-columns:1fr; gap:.7rem } .ciw-pair svg {max-width:21rem} }
+</style>
+<script>
+(() => {
+  'use strict';
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const ink = ['var(--ink)', 'var(--green)', 'var(--slate)', 'var(--link)'];
+  const subscript = i => String(i).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[Number(d)]);
+  function block(tag, style, text) {
+    const el = document.createElement(tag);
+    if (style) el.className = style;
+    if (text) el.textContent = text;
+    return el;
+  }
+  function mark(svg, type, attrs, text) {
+    const el = document.createElementNS(svgNS, type);
+    for (const [key,value] of Object.entries(attrs)) el.setAttribute(key, String(value));
+    if (text !== undefined) el.textContent=text;
+    svg.append(el);
+    return el;
+  }
+  function path(svg,d,stroke,width=2,dash) {
+    const attrs={d,stroke,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
+    if (dash) attrs['stroke-dasharray']=dash;
+    return mark(svg,'path',attrs);
+  }
+  const text = (svg,x,y,value,cls='',anchor='middle') => mark(svg,'text',{x,y,class:cls,'text-anchor':anchor},value);
+  const uniq = nums => Array.from(new Set(nums)).sort((a,b)=>a-b);
+  function localStates(word,bits,focus,entry) {
+    const rows=uniq(focus.flatMap(p=>[word[p-1],word[p-1]+1]));
+    const lanes=rows.map(r=>entry[r-1]);
+    return {
+      lanes, rows,
+      events:focus.map(pos=>({pos,s:word[pos-1],bit:bits[pos-1],upper:rows.indexOf(word[pos-1])}))
+    };
+  }
+  function endpointMeetings(word,bits,pair) {
+    const k = word.reduce((m,s)=>Math.max(m,s+1),pair[1]);
+    const wires=Array.from({length:k},(_,j)=>j+1);
+    const meetings=[];
+    for(let t=0;t<word.length;t++){
+      const s=word[t]-1,a=wires[s],b=wires[s+1];
+      if(Math.min(a,b)===pair[0] && Math.max(a,b)===pair[1]) meetings.push(t+1);
+      if(bits[t]) [wires[s],wires[s+1]]=[b,a];
+    }
+    return meetings;
+  }
+  // An omitted stretch retains the relative order of the two wires exactly when
+  // it contains an even number of their mutual crossings.
+  function meetingStates(word,bits,positions,pair,changed) {
+    function region(pos) {return {pos,s:word[pos-1],bit:bits[pos-1],upper:0};}
+    let events;
+    if(positions.length<=5) events=positions.map(region);
+    else {
+      const keep=new Set([0,positions.length-1]);
+      const candidate=positions.findIndex(p=>changed.has(p));
+      if(candidate!==-1)keep.add(candidate);
+      for(const idx of [1,positions.length-2]){if(keep.size<4)keep.add(idx);}
+      events=[];
+      let last=-1;
+      for(const idx of [...keep].sort((a,b)=>a-b)){
+        if(last+1<idx){
+          let flips=0;
+          for(let j=last+1;j<idx;j++)flips+=bits[positions[j]-1];
+          events.push({gap:idx-last-1,flip:Boolean(flips%2)});
+        }
+        events.push(region(positions[idx]));
+        last=idx;
+      }
+    }
+    return {lanes:pair.slice(),rows:[1,2],events};
+  }
+  function diagram(caption,data,labelColors,changed) {
+    const fig=block('figure'), cap=block('figcaption','',caption);
+    const {events,rows}=data,labels=data.lanes.slice();
+    const labelMargin=18+7*Math.max(1,...labels.map(s=>String(s).length));
+    const colWidth=48, top=37, spacing=28;
+    const rowY=[];
+    let y=top;
+    for(let i=0;i<rows.length;i++){
+      if(i)y+=spacing+(rows[i]-rows[i-1]>1?10:0);
+      rowY.push(y);
+    }
+    const bottom=rowY.at(-1)??top;
+    const width=labelMargin*2+colWidth*events.length;
+    const height=bottom+29, svg=document.createElementNS(svgNS,'svg');
+    svg.setAttribute('viewBox','0 0 '+width+' '+height);
+    svg.setAttribute('role','img');
+    svg.setAttribute('aria-label',caption+'. Entering strand labels '+labels.join(', ')+'. '+events.map(e=>e.gap?e.gap+' intervening meetings':('Letter '+e.pos+', s'+e.s+', '+(e.bit?'kept':'skipped'))).join('. ')+'.');
+    svg.style.maxWidth=Math.min(400,width*1.4)+'px';
+    const color=i=>labelColors.get(labels[i]) || ink[0];
+    const drawLabel=(x,j,anchor)=>text(svg,x,rowY[j]+4,labels[j],'',anchor);
+    for(let j=0;j<labels.length;j++)drawLabel(labelMargin-7,j,'end');
+    for(let j=1;j<rows.length;j++){
+      if(rows[j]-rows[j-1]>1)text(svg,labelMargin-7,(rowY[j-1]+rowY[j])/2+3,'⋮','ciw-pos','end');
+    }
+    events.forEach((e,i)=>{
+      const x0=labelMargin+colWidth*i,x1=x0+colWidth,mid=(x0+x1)/2;
+      if(e.gap){
+        text(svg,mid,17,'…','ciw-pos');
+        text(svg,mid,bottom+19,e.gap+' more','ciw-pos');
+        for(let j=0;j<labels.length;j++){
+          path(svg,'M '+x0+' '+rowY[j]+' H '+(x0+5),color(j));
+          path(svg,'M '+(x0+5)+' '+rowY[j]+' H '+(x1-5),'var(--rule)',1,'2 5');
+        }
+        if(e.flip)[labels[0],labels[1]]=[labels[1],labels[0]];
+        for(let j=0;j<labels.length;j++)path(svg,'M '+(x1-5)+' '+rowY[j]+' H '+x1,color(j));
+        return;
+      }
+      const j=e.upper,a=rowY[j],b=rowY[j+1];
+      if(changed.has(e.pos)){
+        mark(svg,'rect',{x:x0+2,y:1,width:colWidth-4,height:bottom+6,rx:4,fill:'var(--glow)',opacity:0.6});
+      }
+      text(svg,mid,17,'s'+subscript(e.s),e.bit?'':'ciw-skip');
+      text(svg,mid,bottom+19,'#'+e.pos,'ciw-pos');
+      for(let l=0;l<labels.length;l++){
+        if(l!==j && l!==j+1)path(svg,'M '+x0+' '+rowY[l]+' H '+x1,color(l));
+      }
+      if(e.bit){
+        const cross=(from,to)=>'M '+x0+' '+from+' C '+(x0+12)+' '+from+' '+(x1-12)+' '+to+' '+x1+' '+to;
+        path(svg,cross(b,a),color(j+1));
+        path(svg,cross(a,b),'var(--paper)',5.3);
+        path(svg,cross(a,b),color(j));
+        [labels[j],labels[j+1]]=[labels[j+1],labels[j]];
+      }else{
+        const bend=(from,near)=>'M '+x0+' '+from+' C '+(x0+11)+' '+from+' '+(mid-7)+' '+from+' '+mid+' '+near+' C '+(mid+7)+' '+from+' '+(x1-11)+' '+from+' '+x1+' '+from;
+        const center=(a+b)/2;
+        path(svg,bend(a,center-3.5),color(j));
+        path(svg,bend(b,center+3.5),color(j+1));
+        mark(svg,'circle',{cx:mid,cy:center,r:2.6,fill:'var(--paper)',stroke:'var(--gold)','stroke-width':1.5});
+      }
+    });
+    for(let j=0;j<labels.length;j++)drawLabel(width-labelMargin+7,j,'start');
+    fig.append(cap,svg);return fig;
+  }
+  function reset(container){if(container)container.replaceChildren();}
+  function render(container,f) {
+    reset(container);
+    if(!container || !f || f.kind==='start')return;
+    const cycle=f.kind==='cycle-left'||f.kind==='cycle-right';
+    const wrapper=block('div','ciw'),pairBox=block('div','ciw-pair');
+    let before,after,beforeChanged=new Set(),afterChanged=new Set(),note;
+    if(cycle){
+      const c=f.cycle, pair=c.labels;
+      let bm=c.beforeMeetings,am=c.afterMeetings;
+      if(!bm?.length)bm=endpointMeetings(f.beforeWord,f.beforeBits,pair);
+      if(!am?.length)am=endpointMeetings(f.afterWord,f.afterBits,pair);
+      const left=f.kind==='cycle-left', len=f.beforeWord.length;
+      afterChanged=new Set(c.correctedPositions);
+      beforeChanged=new Set((c.correctedPositions??[]).map(p=>1+(p-1+(left?1:len-1))%len));
+      before=meetingStates(f.beforeWord,f.beforeBits,bm,pair,beforeChanged);
+      after=meetingStates(f.afterWord,f.afterBits,am,pair,afterChanged);
+      wrapper.append(block('p','ciw-head','Meetings of strands '+pair.join(' and ')));
+      note='Read the two strands from left to right. The numbers below each meeting give its position in the whole word.';
+      if(afterChanged.size)note+=' Shading marks positions where cycling the word requires a change to the rotated mask.';
+    }else{
+      before=localStates(f.beforeWord,f.beforeBits,f.beforeFocus,f.entryLabels);
+      after=localStates(f.afterWord,f.afterBits,f.afterFocus,f.entryLabels);
+      wrapper.append(block('p','ciw-head','Wiring at the move'));
+      note='End labels identify strands. A kept letter crosses them. At a skipped letter the two bends turn back beside the hollow dot.';
+    }
+    const palette=new Map(uniq(before.lanes).map((lab,i)=>[lab,ink[i%ink.length]]));
+    pairBox.append(diagram('Before',before,palette,beforeChanged),diagram('After',after,palette,afterChanged));
+    wrapper.append(pairBox,block('p','ciw-note',note));
+    container.append(wrapper);
+  }
+  globalThis.DeogramMoveWires=Object.freeze({render,reset});
+})();
+</script>
+
+<section id="ci-replay" aria-labelledby="ci-heading">
+  <div class="ci-top">
+    <div><h2 id="ci-heading">Column insertion, move by move</h2>
+    <p class="ci-intro">Starting from a Deogram runs column insertion in reverse. Each move carries its skips from the Coxeter word <i>c</i><sup>n−k</sup> toward the valley word <i>Y</i>. On <i>Y</i>, each skip gives a north step.</p></div>
+    <div class="ci-views" aria-label="Column-insertion view">
+      <button type="button" id="ci-moves-tab" aria-pressed="true" aria-controls="ci-moves-view">Braid moves</button>
+      <button type="button" id="ci-path-tab" aria-pressed="false" aria-controls="ci-path-view">Read north steps</button>
+    </div>
+  </div>
+  <div id="ci-moves-view">
+    <div class="ci-toolbar">
+      <button type="button" id="ci-start">Start</button>
+      <button type="button" id="ci-prev">Previous</button>
+      <button type="button" id="ci-next" class="primary">Next move</button>
+      <button type="button" id="ci-change">Next skip change</button>
+      <button type="button" id="ci-last">Last move</button>
+    </div>
+    <label class="ci-range" for="ci-position"><span id="ci-position-label">Move</span><input id="ci-position" type="range" step="1" min="0" value="0" max="0"></label>
+    <p id="ci-status" role="status" aria-live="polite"></p>
+    <div id="ci-frame" hidden>
+      <p class="ci-stage" id="ci-stage"></p><h3 id="ci-name"></h3>
+      <div class="ci-maskkey"><span><b class="ci-ring-key" aria-hidden="true"></b>Skipped generator (0)</span><span>Kept generator (1)</span><span><i class="ci-focus-key" aria-hidden="true"></i>Moved letters</span></div>
+      <div id="ci-windows" hidden><label for="ci-window">Inspect word near letter <output id="ci-window-label"></output></label><input type="range" id="ci-window" min="1" step="1" value="1"><button id="ci-refocus" type="button" class="textbtn">Show moved letters</button></div>
+      <div id="ci-word-pair" aria-label="Braid words with positions and masks"></div>
+      <p class="ci-rule" id="ci-rule"></p>
+      <div class="ci-wiring" id="ci-wiring" aria-label="Wiring diagrams for the displayed move"></div>
+    </div>
+  </div>
+  <div id="ci-path-view" hidden>
+    <h3>Read the skips on the valley word</h3>
+    <div class="ci-reading">
+      <div>
+        <label class="ci-range" for="ci-height"><span id="ci-height-label">North step</span><input id="ci-height" type="range" min="0" step="1" value="0" max="1"></label>
+        <p class="ci-rule" id="ci-read-rule"></p>
+        <p class="ci-stage" id="ci-run-title"></p>
+        <div id="ci-run" class="ci-tokens" aria-label="Increasing run in the selected valley column"></div>
+        <p class="ci-pathdata" id="ci-all-columns"></p>
+      </div>
+      <svg id="ci-path-plot" role="img" aria-label="Dyck path with selected north step"></svg>
+    </div>
+  </div>
+</section>
+<style>
+#ci-replay{margin:2rem 0 1.25rem;padding:1.35rem 0 1.25rem;border-top:2px solid var(--deep);border-bottom:1px solid var(--rule);scroll-margin-top:1rem}
+#ci-replay [hidden]{display:none!important}
+#ci-replay .ci-top{display:flex;justify-content:space-between;align-items:flex-start;gap:.9rem 2rem;flex-wrap:wrap}
+#ci-replay .ci-intro{max-width:71ch;color:var(--slate);margin:.4rem 0 0}
+#ci-replay .ci-views{display:flex;max-width:100%;flex-wrap:wrap;gap:.35rem;align-items:center}
+#ci-replay .ci-views button[aria-pressed=true]{background:var(--faint);border-color:var(--green);color:var(--green)}
+#ci-replay button{font-size:.9rem}
+#ci-replay .ci-toolbar{display:flex;flex-wrap:wrap;gap:.35rem .45rem;margin:1rem 0 .25rem}
+#ci-replay .ci-range{display:flex;align-items:center;gap:.85rem;flex-wrap:wrap;margin:.55rem 0;font-size:.9rem;font-weight:600}
+#ci-replay .ci-range input{flex:1 1 10rem;min-width:0;accent-color:var(--green)}
+#ci-position-label,#ci-height-label{font-variant-numeric:tabular-nums}
+#ci-status{min-height:0;line-height:1.4;font-size:.9rem;color:var(--slate);margin:.3rem 0}
+#ci-status:empty{display:none}
+#ci-frame,#ci-path-view{margin-top:1rem}
+#ci-replay .ci-stage{font-size:.86rem;color:var(--slate);margin:0 0 .18rem}
+#ci-replay .ci-maskkey{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem 1rem;margin:.5rem 0 .65rem;color:var(--slate);font-size:.83rem}
+#ci-replay .ci-maskkey span{display:inline-flex;align-items:center;gap:.35rem}
+#ci-replay .ci-ring-key{width:.84rem;height:.84rem;border:2px solid var(--gold);border-radius:.5rem}
+#ci-replay .ci-focus-key{width:1.1rem;height:.8rem;border-bottom:3px solid var(--green);background:var(--faint)}
+#ci-windows{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;color:var(--slate);font-size:.85rem;margin:.5rem 0}
+#ci-windows input{width:min(12rem,100%);accent-color:var(--green)}
+#ci-word-pair{display:grid;gap:.45rem}
+#ci-replay .ci-line{display:grid;grid-template-columns:4.15rem minmax(0,1fr);gap:.25rem .6rem;align-items:center}
+#ci-replay .ci-line-title{font-weight:600;font-size:.9rem}
+#ci-replay .ci-tokens{display:flex;flex-wrap:wrap;align-items:center;gap:.18rem .13rem;min-width:0}
+#ci-replay .ci-token{display:inline-flex;flex-direction:column;align-items:center;min-width:2.28rem;line-height:1.25;padding:.13rem .06rem;border-bottom:3px solid transparent;font-family:var(--mono);font-size:.9rem}
+#ci-replay .ci-token.ci-focused{background:var(--faint);border-bottom-color:var(--green)}
+#ci-replay .ci-index{font-size:.72rem;color:var(--slate);line-height:1.3}
+#ci-replay .ci-generator{min-width:1.85rem;text-align:center;border:2px solid transparent;line-height:1.36;border-radius:1rem;white-space:nowrap}
+#ci-replay .ci-generator sub{font-size:.78em;vertical-align:sub;line-height:0}
+#ci-replay .ci-skip .ci-generator{border-color:var(--gold);color:var(--gold);font-weight:650}
+#ci-replay .ci-bit{font-size:.78rem;color:var(--slate)}
+#ci-replay .ci-skip .ci-bit{color:var(--gold)}
+#ci-replay .ci-gap{display:inline-block;text-align:center;color:var(--slate);padding:0 .1rem}
+#ci-replay .ci-list{grid-column:2;font: .83rem/1.45 var(--mono);color:var(--slate);overflow-wrap:anywhere}
+#ci-replay .ci-rule{margin:.8rem 0;max-width:100ch;font-size:.98rem;overflow-wrap:anywhere}
+#ci-replay .ci-reading{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:1.4rem}
+#ci-path-plot{display:block;width:100%;height:215px}
+#ci-replay .ci-pathdata{font: .85rem/1.5 var(--mono);color:var(--slate);margin:.6rem 0;overflow-wrap:anywhere}
+@media(max-width:720px){#ci-replay .ci-reading{grid-template-columns:minmax(0,1fr);gap:.4rem}#ci-path-plot{height:185px}}
+@media(max-width:540px){#ci-replay .ci-line{grid-template-columns:minmax(0,1fr);gap:.1rem}#ci-replay .ci-list{grid-column:1}#ci-replay .ci-token{min-width:1.98rem}#ci-replay .ci-top{gap:.65rem}#ci-replay .ci-toolbar button{padding:.4rem .55rem}}
+</style>
+<script>
+(() => {
+  'use strict';
+  const root = document.getElementById('ci-replay');
+  const el = name => root.querySelector('#ci-' + name);
+  const text = (name,s) => {el(name).textContent=s};
+  const goButtons=['start','prev','next','change','last'];
+  const focusClass='ci-focused';
+  let diagram=null, frame=null, worker=null, cursor=null, pathMode=false;
+  let busy=false, exhaustedAt=-1;
+  function describeList(items) {
+    if (!items.length) return '∅';
+    if(items.length<=20) return items.join(', ');
+    return items.slice(0,10).join(', ')+', …, '+items.slice(-6).join(', ')+' ('+items.length+' total)';
+  }
+  function updateControls() {
+    const bounds=frame && frame.total>0;
+    const hasNext=bounds && frame.step<frame.total;
+    const hasPrev=bounds && frame.step>0;
+    for (const b of goButtons) {
+      const backwards=b==='prev'||b==='start';
+      el(b).disabled=busy || !(backwards?hasPrev:hasNext) || (b==='change' && frame.step===exhaustedAt);
+    }
+    el('position').disabled=!bounds || busy;
+    el('moves-tab').setAttribute('aria-pressed',String(!pathMode));
+    el('path-tab').setAttribute('aria-pressed',String(pathMode));
+    el('moves-view').hidden=pathMode;el('path-view').hidden=!pathMode;
+  }
+  function node(tag,cls,content) {
+    const n=document.createElement(tag);if(cls)n.className=cls;
+    if(content!==undefined)n.textContent=content;
+    return n;
+  }
+  function windows(length, focus, forceFull=false) {
+    if(length<=24 || forceFull) return Array.from({length},(_,i)=>i+1);
+    const set=new Set();
+    const mark=(j,r)=>{for(let i=Math.max(1,j-r);i<=Math.min(length,j+r);i++)set.add(i)};
+    if(cursor!==null) mark(cursor,7);
+    else {mark(1,1);mark(length,1);for(const j of focus)mark(j,2);}
+    return Array.from(set).sort((a,b)=>a-b);
+  }
+  function token(j,s,b,focus) {
+    const cell=node('span','ci-token'+(focus?' '+focusClass:'')+(b===0?' ci-skip':''));
+    cell.title='Letter '+j+' · generator s'+s+' · '+(b?'keep':'skip');
+    cell.setAttribute('aria-label',cell.title+(focus?' · moved':''));
+    const index=node('span','ci-index',j), g=node('span','ci-generator','s'), bit=node('span','ci-bit',b);
+    g.append(node('sub','',s));cell.append(index,g,bit);return cell;
+  }
+  function tokenStrip(indices,word,mask,focus) {
+    const strip=node('div','ci-tokens');let prev=0;
+    const gap=()=>strip.append(node('span','ci-gap','…'));
+    for(const i of indices){if(i>prev+1)gap();strip.append(token(i,word[i-1],mask[i-1],focus.includes(i)));prev=i}
+    if(prev<word.length)gap();
+    if(!word.length)strip.textContent='Empty word';
+    return strip;
+  }
+  function wordLine(label,word,bits,skips,indices,focus) {
+    const line=node('div','ci-line');
+    line.append(node('span','ci-line-title',label),tokenStrip(indices,word,bits,focus),
+                node('span','ci-list','Skip positions '+describeList(skips)));
+    return line;
+  }
+  function getSkips(bits){const a=[];for(let i=0;i<bits.length;i++)if(bits[i]===0)a.push(i+1);return a}
+  function paintWords() {
+    if(!frame)return;
+    const f=frame, length=f.beforeWord.length;
+    el('windows').hidden=length<=24;el('window').max=Math.max(1,length);
+    const focus=[...f.beforeFocus,...f.afterFocus];
+    const indices=windows(length,focus);
+    const midpoint=cursor??focus[0]??1;el('window').value=midpoint;
+    text('window-label',midpoint);
+    const pair=el('word-pair');
+    const before=wordLine(f.kind==='start'?'Input':'Before',f.beforeWord,f.beforeBits,f.beforeSkips??getSkips(f.beforeBits),indices,f.beforeFocus);
+    pair.replaceChildren(before);
+    if(f.kind!=='start') pair.append(wordLine('After',f.afterWord,f.afterBits,f.afterSkips??getSkips(f.afterBits),indices,f.afterFocus));
+  }
+  function describeMove(f) {
+    if(f.kind==='start') return [f.total?'Input mask on the Coxeter word':'The Coxeter and valley words coincide',
+      f.total?'Each physical column contributes one Coxeter block. A zero marks one skipped letter. Next move applies the first change of word.':'The input mask is already on the valley word. Choose Read north steps to locate its rises.'];
+    const i=f.beforeFocus[0], local=(state,bits)=>state.map(j=>bits[j-1]).join('');
+    const s=f.beforeWord[i-1];
+    if(f.kind==='commute'){
+      const t=f.beforeWord[i];
+      return ['Commute letters '+i+' and '+(i+1),'The generators s'+s+' and s'+t+' act on disjoint pairs of positions. Each mask bit travels with its generator.'];
+    }
+    if(f.kind==='braid'){
+      const t=f.beforeWord[i], old=local(f.beforeFocus,f.beforeBits), bits=local(f.afterFocus,f.afterBits);
+      let rule;
+      if(old==='001'||old==='100')rule='Only one crossing is kept in this triple. It becomes the middle crossing of the new triple.';
+      else if(old==='010'){
+        const p=f.entryPair || [],inc=bits==='001';
+        rule='The new first generator s'+t+' meets '+(p.length?'labels '+p[0]+' and '+p[1]+' in ':'an ')+(inc?'increasing':'decreasing')+' order. '+(inc?'Skip it and keep the last crossing.':'Keep this forced crossing and skip the next two letters.');
+      }else rule='Reverse the three mask bits as the generators braid.';
+      return ['Braid letters '+i+'–'+(i+2), 'Replace s'+s+' s'+t+' s'+s+' by s'+t+' s'+s+' s'+t+'. The local mask changes from '+old+' to '+bits+'. '+rule];
+    }
+    const left=f.kind==='cycle-left',c=f.cycle;
+    const title=left?'Cycle the first letter to the end':'Cycle the last letter to the front';
+    const prefix='Move generator s'+s+' from position '+i+' to position '+f.afterFocus[0]+'. ';
+    if(!c || !c.endpointKept) return [title,prefix+'Its bit is a skip, so the mask rotates with the word.'];
+    const pair='strands '+c.labels.join(' and '), record=v=>v.length>36?v.slice(0,16).join('')+'…'+v.slice(-10).join(''):v.join('');
+    let desc='The cycled letter is kept. At the meetings of '+pair+', shift the two forced crossings '+(left?'to the end':'to the front')+' of their record ('+record(c.beforeMeetingBits)+' → '+record(c.afterMeetingBits)+'). ';
+    desc+=c.correctedPositions.length?'Compared with simply rotating the bits, the correction changes positions '+describeList(c.correctedPositions)+'.':'Here this gives the same bits as rotating the mask.';
+    return [title,prefix+desc];
+  }
+  function paintFrame(f) {
+    frame=f;cursor=null;
+    el('frame').hidden=false;
+    el('position').max=f.total;el('position').value=f.step;
+    text('position-label',f.total?'Move '+f.step.toLocaleString()+' of '+f.total.toLocaleString():'0 moves');
+    text('stage',f.stage);const [title,rule]=describeMove(f);
+    text('name',title);text('rule',rule);
+    paintWords();
+    if(window.DeogramMoveWires) {
+      if(f.kind==='start') window.DeogramMoveWires.reset(el('wiring'));
+      else window.DeogramMoveWires.render(el('wiring'),f);
+    }
+    updateControls();
+  }
+  function send(request) {
+    if(!worker||busy)return;
+    busy=true;text('status','Computing this move…');updateControls();
+    worker.postMessage(request);
+  }
+  function go(step) {
+    if(!frame||!Number.isFinite(step))return;
+    const where=Math.max(0,Math.min(frame.total,Math.trunc(step)));
+    if(where===frame.step)return;
+    send({type:'trace-seek',step:where});
+  }
+  function view(path){
+    pathMode=path;updateControls();if(path&&diagram)drawReadout();
+  }
+  function setDiagram(r,initialStep) {
+    if(worker)worker.terminate();
+    worker=null;frame=null;diagram=r;exhaustedAt=-1;busy=true;cursor=null;pathMode=false;
+    el('frame').hidden=true;text('position-label','Preparing moves');text('status','Preparing the transport from the Coxeter word…');el('position').value=0;el('position').max=0;
+    el('height').max=r.k-1;el('height').value=r.k===1?0:1;
+    updateControls();
+    const url=URL.createObjectURL(new Blob([document.getElementById('worker-code').textContent],{type:'text/javascript'}));
+    try{
+      const task=new Worker(url);worker=task;
+      task.onmessage=({data})=>{
+        if(task!==worker)return;
+        if(data.type==='progress'){text('status',data.message);return;}
+        busy=false;
+        if(data.type==='trace-frame'){
+          text('status','');paintFrame(data.frame);
+        }else if(data.type==='trace-end'){
+          exhaustedAt=data.step;text('status','No later move changes the skip positions.');updateControls();
+        }else{
+          text('status',data.message||'The move could not be displayed.');updateControls();
+        }
+      };
+      task.onerror=e=>{if(task===worker){busy=false;text('status',e.message||'The braid replay could not start.');updateControls();}};
+      const request={type:'trace-open',k:r.k,n:r.n,coxSkips:r.coxSkips,valleySkips:r.valleySkips};
+      if(Number.isSafeInteger(initialStep)&&initialStep>=1)request.step=initialStep;
+      task.postMessage(request);
+    }catch(err){busy=false;text('status',err.message);updateControls();}finally{URL.revokeObjectURL(url)}
+  }
+  function drawReadout(){
+    const r=diagram;if(!r)return;
+    const y=Number(el('height').value),k=r.k,m=r.n-r.k,x=r.valleyColumns[y],j=r.valleySkips[y-1];
+    text('height-label','North step '+(y+1)+' of '+k);
+    text('read-rule',y===0?'Begin with the forced north step from (0, 0) to (0, 1). No skip is used for this step.':
+      'Letter '+j+' is the skipped s'+y+' on the increasing run of column '+x+'. Draw the north step from ('+x+', '+y+') to ('+x+', '+(y+1)+').');
+    text('run-title','Increasing run of valley column '+x);
+    const strip=el('run');strip.replaceChildren();
+    const start=Math.floor(k*x/m)+1, count=k-start;
+    // The flat position of the first increasing letter follows from any
+    // selected skip in this column. Column zero is the initial Coxeter run.
+    const first=x===0?1:j-(y-start);
+    const ix=new Set();
+    if(count<=22)for(let a=start;a<k;a++)ix.add(a);
+    else for(const c of [start,Math.max(start,y),k-1])for(let a=Math.max(start,c-2);a<=Math.min(k-1,c+2);a++)ix.add(a);
+    let last=start-1;for(const a of [...ix].sort((u,v)=>u-v)){
+      if(a>last+1)strip.append(node('span','ci-gap','…'));
+      strip.append(token(first+a-start,a,r.valleyColumns[a]===x?0:1,a===y));last=a;
+    }
+    if(!count)strip.textContent='Empty run';
+    text('all-columns','North-step columns ('+describeList(r.valleyColumns)+')');
+    drawPath(y);
+  }
+  function drawPath(y){
+    if(!diagram||el('path-view').hidden)return;
+    const svg=el('path-plot'),r=diagram,k=r.k,m=r.n-k,x=r.valleyColumns[y];
+    const w=Math.max(170,Math.round(svg.getBoundingClientRect().width)),h=Math.max(150,Math.round(svg.getBoundingClientRect().height));
+    svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.replaceChildren();
+    svg.setAttribute('aria-label','Dyck path with the north step at ('+x+', '+y+') highlighted.');
+    const unit=Math.min((w-46)/m,(h-37)/k);
+    const left=(w-unit*m)/2+4, top=(h-unit*k)/2-3;
+    const X=a=>left+a*unit,Y=b=>top+(k-b)*unit;
+    const add=(tag,attrs,t)=>{
+      const a=document.createElementNS('http://www.w3.org/2000/svg',tag);
+      for(const [key,v] of Object.entries(attrs))a.setAttribute(key,v);
+      if(t!==undefined)a.textContent=t;svg.append(a);return a;
+    };
+    const line=(a,b,c,d,color,width=1,extra={})=>add('line',{x1:X(a),y1:Y(b),x2:X(c),y2:Y(d),stroke:'var(--'+color+')','stroke-width':width,...extra});
+    function ticks(max,pixels){const stride=Math.max(1,Math.ceil(max/Math.max(2,Math.floor(pixels/30))));const v=[];for(let t=0;t<=max;t+=stride)v.push(t);if(v[v.length-1]!==max){if(v.length>1&&max-v[v.length-1]<stride*.7)v.pop();v.push(max)}return v}
+    const xs=ticks(m,m*unit),ys=ticks(k,k*unit);
+    for(const a of xs){line(a,0,a,k,'grid');if(a===0||a*unit>14)add('text',{x:X(a),y:Y(0)+16,'text-anchor':'middle',fill:'var(--slate)','font-size':12},a)}
+    for(const b of ys){line(0,b,m,b,'grid');if(b===0||b*unit>14)add('text',{x:X(0)-7,y:Y(b)+4,'text-anchor':'end',fill:'var(--slate)','font-size':12},b)}
+    line(0,0,m,k,'slate',1,{'stroke-dasharray':'3 4'});
+    const d=['M',X(0),Y(0)];for(let b=0;b<k;b++)d.push('H',X(r.valleyColumns[b]),'V',Y(b+1));d.push('H',X(m));
+    add('path',{d:d.join(' '),fill:'none',stroke:'var(--green)','stroke-width':2.5,'stroke-linejoin':'round'});
+    line(x,y,x,y+1,'gold',5,{'stroke-linecap':'round'});
+    add('circle',{cx:X(x),cy:Y(y),r:3,fill:'var(--paper)',stroke:'var(--gold)','stroke-width':2});
+  }
+  el('start').addEventListener('click',()=>go(0));
+  el('prev').addEventListener('click',()=>go(frame.step-1));
+  el('next').addEventListener('click',()=>go(frame.step+1));
+  el('last').addEventListener('click',()=>go(frame.total));
+  el('change').addEventListener('click',()=>send({type:'trace-next-change',step:frame.step}));
+  el('position').addEventListener('input',()=>text('position-label','Move '+Number(el('position').value).toLocaleString()+' of '+frame.total.toLocaleString()));
+  el('position').addEventListener('change',()=>go(Number(el('position').value)));
+  el('window').addEventListener('input',()=>{cursor=Number(el('window').value);paintWords()});
+  el('refocus').addEventListener('click',()=>{cursor=null;paintWords()});
+  el('path-tab').addEventListener('click',()=>view(true));el('moves-tab').addEventListener('click',()=>view(false));
+  el('height').addEventListener('input',drawReadout);
+  if(window.ResizeObserver) new ResizeObserver(()=>{if(diagram&&pathMode)drawPath(Number(el('height').value))}).observe(el('path-plot'));
+  window.DeogramReplay=Object.freeze({setDiagram});
+})();
+</script>
+
 <details id="record"><summary>Elbows and scan order</summary><dl class="definitions"><dt>Physical column order</dt><dd id="order"></dd><dt>First-elbow word by row</dt><dd id="parking"></dd></dl><p>The word lists the one-based scan position of each row’s first elbow. Sort its entries and subtract one to obtain the north-step coordinates.</p><div class="databox"><table><thead><tr><th scope="col">Row</th><th scope="col">Elbow columns</th><th scope="col">First column</th><th scope="col">Scan position</th></tr></thead><tbody id="row-data"></tbody></table></div></details>
 <details id="braid"><summary>Braid masks and path words</summary><p>Contract the rectangle to a distinguished mask on <span class="math">c<sup>n−k</sup></span>. Transport that mask to the valley word <span class="math">Y</span>. Each skip on an increasing run marks a north step in its column, after the forced initial north step.</p><dl class="definitions"><dt>Coxeter-word skips</dt><dd id="cox"></dd><dt>Valley-word skips</dt><dd id="yskip"></dd><dt>Skip → north step</dt><dd id="skipsteps"></dd><dt>Column-insertion path</dt><dd id="vw"></dd><dt>First-elbow path</dt><dd id="fw"></dd></dl><p>Skip positions begin at 1. Path coordinates begin at 0.</p></details>
 <noscript><p>Enable JavaScript to compute and display Deograms.</p></noscript>
@@ -391,28 +1029,14 @@ header{border-bottom:1px solid var(--rule)}nav,main{width:min(1200px,calc(100% -
 
   // A slide moves one generator across an increasing/decreasing interval.
   // Reverse traversal emits the inverse sequence without storing its moves.
-  function slideUp(a, b, i, offset, back, emit) {
-    if (!back) {
-      for (let j=b; j>=i+2; j--) emit(commute(offset+j-a));
-      emit(braid(offset+i-a));
-      for (let j=i-1; j>=a; j--) emit(commute(offset+j-a));
-    } else {
-      for (let j=a; j<i; j++) emit(commute(offset+j-a));
-      emit(braid(offset+i-a));
-      for (let j=i+2; j<=b; j++) emit(commute(offset+j-a));
+  function slide(a,b,i,offset,back,up,emit) {
+    const length=b-a;
+    for (let j=0;j<length;j++) {
+      emit(slideOperation(a,b,i,offset,back ? length-1-j : j,up));
     }
   }
-  function slideDown(a, b, i, offset, back, emit) {
-    if (!back) {
-      for (let j=a; j<i; j++) emit(commute(offset+b-j));
-      emit(braid(offset+b-i-1));
-      for (let j=i+2; j<=b; j++) emit(commute(offset+b-j));
-    } else {
-      for (let j=b; j>=i+2; j--) emit(commute(offset+b-j));
-      emit(braid(offset+b-i-1));
-      for (let j=i-1; j>=a; j--) emit(commute(offset+b-j));
-    }
-  }
+  function slideUp(a,b,i,offset,back,emit) { slide(a,b,i,offset,back,true,emit); }
+  function slideDown(a,b,i,offset,back,emit) { slide(a,b,i,offset,back,false,emit); }
   function interval(chars, a, width) {
     for (let s=a+width-1; s>=a; s--) chars.push(s);
     for (let s=a; s<a+width; s++) chars.push(s);
@@ -506,12 +1130,13 @@ header{border-bottom:1px solid var(--rule)}nav,main{width:min(1200px,calc(100% -
       if (!descent) break;
       if (!found) throw new Error('Could not expose a common initial generator.');
     }
+    const conjugatorLength = log.length;
     for (let at=0; at<w.length; at++) {
       const target = 1+at%(k-1);
       if (w[at] !== target && !expose(w,at,target,log))
         throw new Error('Could not expose the next Coxeter letter.');
     }
-    return log;
+    return {log,conjugatorLength};
   }
 
   let latest = null;
@@ -522,12 +1147,15 @@ header{border-bottom:1px solid var(--rule)}nav,main{width:min(1200px,calc(100% -
       const width=Math.floor((m-x)*k/m);
       if (width>0) widths.push(width);
     }
-    let special = null, normal = [];
+    let special = null, normal = [], conjugatorLength = 0;
     if (valley.every((s,i)=>s===cox[i])) special = [];
     else if (k===3 && m===5)
       special = [RIGHT,braid(0),braid(2),braid(4),RIGHT,RIGHT,braid(1),braid(3),braid(0)];
-    else normal = normalization(k,m,widths);
-    latest = {k,m,valley,cox,widths,special,normal};
+    else {
+      const result = normalization(k,m,widths);
+      normal = result.log; conjugatorLength = result.conjugatorLength;
+    }
+    latest = {k,m,valley,cox,widths,special,normal,conjugatorLength};
     return latest;
   }
   function run(plan, mask, forward, onProgress) {
@@ -579,7 +1207,183 @@ header{border-bottom:1px solid var(--rule)}nav,main{width:min(1200px,calc(100% -
     dimensions(k,m);
     return fromCoxMask(k,m,maskFromSkips(k,m,skips),onProgress);
   }
-  host.ValleyTransport = Object.freeze({fromDyck,fromCoxMask,toDyck,valleyWord});
+  // Return the index of the last prefix <= value. The final prefix is a sentinel.
+  function blockAt(prefix, value) {
+    let low=0, high=prefix.length-1;
+    while (low+1<high) {
+      const mid=Math.floor((low+high)/2);
+      if (prefix[mid]<=value) low=mid; else high=mid;
+    }
+    return low;
+  }
+  // Within a slide, commutations on the two sides enclose a single braid move.
+  function slideOperation(a,b,i,offset,local,up) {
+    if (up) {
+      const left=b-i-1;
+      if (local<left) return commute(offset+b-local-a);
+      if (local===left) return braid(offset+i-a);
+      return commute(offset+i-1-(local-left-1)-a);
+    }
+    const left=i-a;
+    if (local<left) return commute(offset+b-a-local);
+    if (local===left) return braid(offset+b-i-1);
+    return commute(offset+b-(i+2+local-left-1));
+  }
+  // Index the inverse transport c^m -> Y. Whole commuting intervals have known
+  // lengths; even a very long alignment needs only one entry per width and round.
+  function replaySchedule(plan) {
+    const {k,widths,special,normal,conjugatorLength}=plan;
+    const lengths=[0], costs=[0], roundStarts=[0], rounds=[];
+    let fixed=0;
+    if (!special) {
+      for (const w of widths) {
+        lengths.push(lengths[lengths.length-1]+2*w);
+        costs.push(costs[costs.length-1]+2*(w-1));
+      }
+      const count=widths.length ? k-1-widths[widths.length-1] : 0;
+      const allLetters=lengths[lengths.length-1];
+      for (let n=0;n<count;n++) {
+        const at=n+1;
+        while (fixed<widths.length && widths[fixed]+at>=k) fixed++;
+        const moving=allLetters-lengths[fixed];
+        const size=moving*(costs[fixed]+k-1);
+        rounds.push({fixed,moving,at,stage:'Align column intervals · round '+(n+1)});
+        roundStarts.push(roundStarts[n]+size);
+      }
+    }
+    const alignmentLength=roundStarts[roundStarts.length-1];
+    const total=special ? special.length : normal.length+alignmentLength+k-1;
+    if (!Number.isSafeInteger(total)) throw new Error('This trace exceeds the exact move-index range of this browser.');
+    function index(t) {
+      if (special) return {op:inverse(special[total-1-t]),stage:'Nine-move route · 3 rows, 5 columns'};
+      if (t<normal.length) {
+        const n=normal.length-1-t;
+        return {op:inverse(normal[n]),stage:n<conjugatorLength?'Restore the conjugating prefix':'Undo Coxeter-word straightening'};
+      }
+      const offset=t-normal.length;
+      if (offset>=alignmentLength) return {op:RIGHT,stage:'Cycle the Coxeter run to the front'};
+      const r=blockAt(roundStarts,offset), {fixed,moving,at,stage}=rounds[r];
+      const fixedCost=costs[fixed], phaseEnd=moving*fixedCost;
+      const local=offset-roundStarts[r];
+      if (local>=phaseEnd && local<phaseEnd+moving) return {op:LEFT,stage};
+      const crossFixed=local<phaseEnd;
+      const offsetWithinPhase=crossFixed ? local : local-phaseEnd-moving;
+      const operationsPerLetter=crossFixed ? fixedCost : k-2;
+      const j=Math.floor(offsetWithinPhase/operationsPerLetter);
+      const letterLocal=offsetWithinPhase%operationsPerLetter;
+      const pos=lengths[fixed]+j, owner=blockAt(lengths,pos);
+      const slot=pos-lengths[owner], w=widths[owner];
+      const letter=at+(slot<w?w-1-slot:slot-w);
+      if (!crossFixed) return {op:slideOperation(1,k-1,letter,lengths[fixed]+j,letterLocal,true),stage};
+      const h=blockAt(costs,fixedCost-letterLocal-1), width=widths[h];
+      const crossLocal=letterLocal-(fixedCost-costs[h+1]);
+      const up=crossLocal<width-1, start=j+lengths[h]+(up?width:0);
+      return {op:slideOperation(k-width,k-1,letter,start,up?crossLocal:crossLocal-(width-1),up),stage};
+    }
+    return {total,index};
+  }
+  function moveKind(op) {
+    if (op===LEFT) return 'cycle-left';
+    if (op===RIGHT) return 'cycle-right';
+    return op%2===0 ? 'commute' : 'braid';
+  }
+  function focus(op,length) {
+    if (op===LEFT) return [[1],[length]];
+    if (op===RIGHT) return [[length],[1]];
+    const j=Math.floor((op-2)/2)+1, span=op%2===0 ? [j,j+1] : [j,j+1,j+2];
+    return [span,span.slice()];
+  }
+  function pairMeetings(k,word,bits,label) {
+    const order=identity(k), positions=[];
+    for (let i=0;i<word.length;i++) {
+      const s=word[i], a=order[s], b=order[s+1];
+      if (Math.min(a,b)===label && Math.max(a,b)===label+1) positions.push(i+1);
+      if (bits[i]) swap(order,s,s+1);
+    }
+    return positions;
+  }
+  function cycleExplanation(k,op,beforeWord,beforeBits,afterBits) {
+    const length=beforeWord.length, left=op===LEFT, endpoint=left?0:length-1;
+    const label=beforeWord[endpoint];
+    const beforeMeetings=pairMeetings(k,beforeWord,beforeBits,label);
+    const rotated=p=>1+(p-1+(left?length-1:1))%length;
+    const afterMeetings=beforeMeetings.map(rotated).sort((a,b)=>a-b);
+    const correctedPositions=[];
+    for (let i=0;i<length;i++) {
+      const source=(i+(left?1:length-1))%length;
+      if (afterBits[i]!==beforeBits[source]) correctedPositions.push(i+1);
+    }
+    return {labels:[label,label+1],endpointKept:beforeBits[endpoint]===1,
+      beforeMeetings,afterMeetings,beforeMeetingBits:beforeMeetings.map(p=>beforeBits[p-1]),
+      afterMeetingBits:afterMeetings.map(p=>afterBits[p-1]),correctedPositions};
+  }
+  function createReplay(k,m,coxSkips,valleySkips) {
+    dimensions(k,m);
+    const plan=getPlan(k,m), schedule=replaySchedule(plan), total=schedule.total;
+    const first=maskFromSkips(k,m,coxSkips);
+    validateMask(k,plan.cox,first);
+    const anchors=[{state:0,word:plan.cox,bits:first}];
+    if (valleySkips && total) {
+      const last=maskFromSkips(k,m,valleySkips);
+      validateMask(k,plan.valley,last);
+      anchors.push({state:total,word:plan.valley,bits:last});
+    }
+    // Keep at most twelve interior checkpoints; word and bits cost ~16 bytes/letter.
+    const capacity=Math.min(12,Math.floor(2_000_000/(16*Math.max(1,first.length))));
+    const stride=Math.max(1,Math.ceil(total/(capacity+1)));
+    let state=0,word=plan.cox.slice(),bits=first.slice();
+    function save() {
+      if (state>0 && state<total && state%stride===0 && !anchors.some(a=>a.state===state)) {
+        anchors.push({state,word:word.slice(),bits:bits.slice()});
+      }
+    }
+    function seek(destination) {
+      let nearest=null,distance=Math.abs(state-destination);
+      for (const a of anchors) {
+        const d=Math.abs(a.state-destination);
+        if (d<distance) {nearest=a;distance=d;}
+      }
+      if (nearest) {state=nearest.state;word=nearest.word.slice();bits=nearest.bits.slice();}
+      while (state<destination) {carry(k,word,bits,schedule.index(state).op);state++;save();}
+      while (state>destination) {carry(k,word,bits,inverse(schedule.index(state-1).op));state--;save();}
+    }
+    const check=s=>{
+      if (!Number.isSafeInteger(s)||s<0||s>total) throw new RangeError('Trace step is outside the move sequence.');
+    };
+    function frame(step) {
+      check(step);
+      seek(step ? step-1 : 0);
+      const beforeWord=word.slice(),beforeBits=bits.slice(),beforeSkips=skipsOf(beforeBits);
+      if (!step) return {step,total,stage:'Coxeter word',kind:'start',beforeWord,beforeBits,beforeSkips,
+        afterWord:word.slice(),afterBits:bits.slice(),afterSkips:beforeSkips.slice(),
+        beforeFocus:[],afterFocus:[],touchesSkip:false,cycle:null,entryLabels:[],entryPair:null};
+      const {op,stage}=schedule.index(state), kind=moveKind(op);
+      const [beforeFocus,afterFocus]=focus(op,word.length);
+      const entryLabels=op<2 ? [] : prefixOrder(k,word,bits,beforeFocus[0]-1).slice(1);
+      const t=kind==='braid'?word[beforeFocus[0]]:0;
+      const entryPair=t?[entryLabels[t-1],entryLabels[t]]:null;
+      carry(k,word,bits,op);state++;save();
+      const cycle=op<2?cycleExplanation(k,op,beforeWord,beforeBits,bits):null;
+      const touchesSkip=cycle ? !cycle.endpointKept||cycle.correctedPositions.length>0 : beforeFocus.some(p=>beforeBits[p-1]===0);
+      return {step,total,stage,kind,beforeWord,beforeBits,beforeSkips,afterWord:word.slice(),afterBits:bits.slice(),
+        afterSkips:skipsOf(bits),beforeFocus,afterFocus,touchesSkip,cycle,entryLabels,entryPair};
+    }
+    function nextSkip(step) {
+      check(step);seek(step);
+      while (state<total) {
+        const {op}=schedule.index(state);
+        const first=op<2?0:Math.floor((op-2)/2);
+        const end=op<2?bits.length:first+(op%2===0?2:3);
+        const old=bits.slice(first,end);
+        carry(k,word,bits,op);state++;save();
+        if (old.some((b,i)=>b!==bits[first+i])) return frame(state);
+      }
+      return null;
+    }
+    return {total,frame,nextSkip};
+  }
+
+  host.ValleyTransport = Object.freeze({fromDyck,fromCoxMask,toDyck,valleyWord,createReplay});
 })(globalThis);
 
 'use strict';
@@ -650,8 +1454,33 @@ function computeDeogram(request) {
   };
 }
 
+// A replay worker belongs to the current diagram. It retains the cursor across
+// slider changes, so consecutive steps use the same transported mask.
+let replay;
+
+function handleReplay(request) {
+  let frame;
+  if (request.type === 'trace-open') {
+    const {k,n,coxSkips,valleySkips} = request;
+    replay = globalThis.ValleyTransport.createReplay(k, n-k, coxSkips, valleySkips);
+    const start = Number.isSafeInteger(request.step) ? request.step : 1;
+    frame = replay.frame(Math.max(0,Math.min(start,replay.total)));
+  } else {
+    if (!replay) throw new Error('Choose a Deogram before inspecting its moves.');
+    if (request.type === 'trace-seek') frame = replay.frame(request.step);
+    else if (request.type === 'trace-next-change') frame = replay.nextSkip(request.step);
+    else throw new Error('Unknown replay operation.');
+  }
+  if (frame) self.postMessage({type:'trace-frame',frame});
+  else self.postMessage({type:'trace-end',step:request.step});
+}
+
 self.onmessage = ({data}) => {
   try {
+    if (typeof data.type === 'string' && data.type.startsWith('trace-')) {
+      handleReplay(data);
+      return;
+    }
     self.postMessage({type: 'progress', message: 'Computing the braid transport and scanning the elbows…'});
     self.postMessage(computeDeogram(data));
   } catch (err) {
@@ -766,7 +1595,7 @@ self.onmessage = ({data}) => {
     }
   }
   function shortVector(xs){return '('+(xs.length<=22?xs.join(', '):xs.slice(0,11).join(', ')+', …, '+xs.slice(-6).join(', '))+')'}
-  function display(r){
+  function display(r, initialReplayStep){
     current=r;rowSets=r.rows.map(row=>new Set(row));
     const m=r.n-r.k;
     $('shape').textContent='Rank '+r.k+' · period '+r.n+' · '+m+' physical columns';
@@ -780,6 +1609,8 @@ self.onmessage = ({data}) => {
     if(r.n<=15000)$('word').value=literalPath(r.valleyColumns,m);else $('word').value='';
     $('rows').value=r.rows.map(row=>row.join(', ')).join('\n');
     fullData();draw();
+    DeogramContraction.setDiagram(r);
+    DeogramReplay.setDiagram(r, initialReplayStep);
   }
   function setup(id){
     const cv=$(id),w=cv.clientWidth,h=cv.clientHeight,ratio=Math.min(window.devicePixelRatio||1,3);
@@ -875,7 +1706,17 @@ self.onmessage = ({data}) => {
   $('record').addEventListener('toggle',fullData);$('braid').addEventListener('toggle',fullData);
   if(window.ResizeObserver){const observer=new ResizeObserver(queueDraw);observer.observe($('rect'));observer.observe($('paths'))}else window.addEventListener('resize',queueDraw);
   const media=window.matchMedia('(prefers-color-scheme: dark)');if(media.addEventListener)media.addEventListener('change',queueDraw);
-  display(examples.paper);
+  const exampleKey = new URLSearchParams(window.location.search).get('example');
+  if (Object.prototype.hasOwnProperty.call(examples,exampleKey)) {
+    $('example').value=exampleKey;
+    const selected=examples[exampleKey];
+    $('rank').value=selected.k;
+    $('period').value=selected.n;
+    const requestedMove=Number(new URLSearchParams(window.location.search).get('move'));
+    display(selected, Number.isSafeInteger(requestedMove) && requestedMove>0 ? requestedMove : undefined);
+  } else {
+    display(examples.paper);
+  }
 })();
 </script>
 </body>
