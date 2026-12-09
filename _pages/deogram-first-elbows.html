@@ -28,7 +28,7 @@ header{border-bottom:1px solid var(--rule)}nav,main{width:min(1200px,calc(100% -
 <header><nav aria-label="Site navigation"><a class="name" href="/">Thomas C. Martinez</a><a href="/publications/">Research</a></nav></header>
 <main>
 <h1>Deogram explorer</h1>
-<p class="lead">Compare column insertion with the first-elbow scan on the same maximal rectangular Deogram. <a class="ci-shortcut" href="#ci-replay">Step through column insertion</a></p>
+<p class="lead">Compare column insertion with the first-elbow scan on the same maximal rectangular Deogram. <a class="ci-shortcut" href="#ci-replay">Step through column insertion</a> · <a class="ci-shortcut" href="#parking-bijection">Explore the parking bijection</a></p>
 <form class="controls" id="params" novalidate>
 <label class="field" for="rank"><span>Rank <i>k</i></span><input id="rank" type="number" min="1" step="1" value="3" required></label>
 <label class="field" for="period"><span>Period <i>n</i></span><input id="period" type="number" min="2" step="1" value="10" required></label>
@@ -686,6 +686,158 @@ header{border-bottom:1px solid var(--rule)}nav,main{width:min(1200px,calc(100% -
 })();
 </script>
 
+<section id="parking-bijection" aria-labelledby="pf-title">
+  <div class="pf-heading"><p class="context">The labelled version · Corollary 5</p><h2 id="pf-title">Parking bijection</h2>
+  <p class="pf-intro">Label a rational Dyck path, then follow its pair <span class="math">(v, mask)</span> from the valley word <i>Y</i> to <i>c</i><sup>p</sup>. A kept letter moved around the end changes the starting permutation. Each step can be reversed.</p></div>
+  <form id="pf-form" class="controls" novalidate>
+    <label class="field" for="pf-n"><span>North steps <i>n</i></span><input id="pf-n" type="number" min="1" max="12" step="1" value="3" required></label>
+    <label class="field" for="pf-p"><span>East steps <i>p</i></span><input id="pf-p" type="number" min="1" max="50" step="1" value="2" required></label>
+    <label class="field pf-wide" for="pf-path"><span>Path word</span><input id="pf-path" type="text" spellcheck="false" value="NNENE" autocomplete="off"></label>
+    <label class="field pf-wide" for="pf-labels"><span>Labels, bottom to top</span><input id="pf-labels" type="text" spellcheck="false" value="1 2 3" autocomplete="off"></label>
+    <div class="control-actions"><button class="primary" type="submit" id="pf-build">Follow this path</button><button type="button" id="pf-random">Random labelled path</button><button type="button" id="pf-cancel" hidden>Cancel</button></div>
+  </form>
+  <p class="pf-help">Use each label 1,…,<i>n</i> once, increasing from bottom to top within a column. Choose coprime n ≤ 12 and p ≤ 50; very long move sequences may exceed the replay limit. Here <i>n</i> = the rectangle’s rank <i>k</i>, and <i>p</i> = its period minus <i>k</i>. <button type="button" class="textbtn" id="pf-current" disabled>Use the column-insertion path above</button></p>
+  <div class="pf-presets" role="group" aria-label="All four parking functions for n equals 3 and p equals 2"><span>All four for (3, 2):</span><button type="button" data-pf-example="0">NNNEE · 123</button><button type="button" data-pf-example="1">NNENE · 123</button><button type="button" data-pf-example="2">NNENE · 132</button><button type="button" data-pf-example="3">NNENE · 231</button></div>
+  <p id="pf-status" class="status" role="status" aria-live="polite"></p>
+  <div id="pf-result" hidden>
+    <div class="pf-overview">
+      <figure><svg id="pf-path-plot" role="img" aria-label="Labelled rational Dyck path"></svg><figcaption id="pf-path-caption" class="context"></figcaption></figure>
+      <div class="pf-endpoints"><h3>The matched pairs</h3><p class="context">0 = skip · 1 = keep. Permutations list the labels in positions 1,…,<i>n</i>.</p><div class="pf-table-wrap"><table><thead><tr><th scope="col">Word</th><th scope="col">Starting permutation</th><th scope="col">Mask</th></tr></thead><tbody id="pf-endpoint-rows"></tbody></table></div><p class="pf-help">The same starting permutation can have different images when the masks differ. These pairs use the move sequence of the original column-insertion note.</p></div>
+    </div>
+    <div class="pf-replay">
+      <div class="pf-replay-head"><h3>Follow the middle bijection</h3><span id="pf-counter" class="context"></span></div>
+      <div class="pf-toolbar"><button type="button" id="pf-start">Start</button><button type="button" id="pf-prev">← Previous</button><button type="button" id="pf-next" class="primary">Next →</button><button type="button" id="pf-change">Next permutation change</button><button type="button" id="pf-end">End</button></div>
+      <label class="pf-slider-label" for="pf-step">Move through the word sequence</label><input type="range" id="pf-step" min="0" max="0" value="0" step="1">
+      <div class="pf-move-title"><h3 id="pf-move-name"></h3><span id="pf-change-badge"></span></div><p id="pf-explanation" class="pf-explanation"></p>
+      <div id="pf-permutations" class="pf-permutations" aria-live="polite"></div>
+      <div class="pf-wirings"><figure><figcaption>Before the move</figcaption><div id="pf-before-wires"></div><p id="pf-before-data" class="readout"></p></figure><figure><figcaption>After the move</figcaption><div id="pf-after-wires"></div><p id="pf-after-data" class="readout"></p></figure></div>
+      <p id="pf-check" class="pf-check"></p>
+    </div>
+  </div>
+  <details class="pf-inverse"><summary>Start with a pair on the Coxeter word</summary><p>Use the same <i>n</i> and <i>p</i> above. Enter a starting permutation and a binary mask on (<i>s</i><sub>1</sub>⋯<i>s</i><sub>n−1</sub>)<sup>p</sup>. The inverse recovers the labelled path; Previous then lets you follow the moves backwards.</p><form id="pf-inverse-form" novalidate><label class="field" for="pf-cox-v"><span>Starting permutation</span><input id="pf-cox-v" type="text" value="1 3 2" spellcheck="false"></label><label class="field pf-wide" for="pf-cox-mask"><span>Mask on <i>c</i><sup>p</sup></span><input id="pf-cox-mask" type="text" value="0101" spellcheck="false"></label><button type="submit" id="pf-invert">Recover labelled path</button></form></details>
+</section>
+<style>
+#parking-bijection{margin-top:2.5rem;padding-top:2rem;border-top:2px solid var(--rule);scroll-margin-top:1.5rem}#parking-bijection .pf-heading{max-width:80ch;margin-bottom:1.2rem}.pf-heading h2{margin:.25rem 0 .6rem}.pf-intro{color:var(--slate)}#parking-bijection input[type=text]{padding:.43rem .55rem;border:1px solid var(--rule);border-radius:.35rem;background:var(--paper);font:1rem/1.5 var(--mono);width:100%;min-width:0}#parking-bijection .pf-wide{flex:1 1 10rem}.pf-help{font-size:.88rem;color:var(--slate);margin:.65rem 0;max-width:90ch}.pf-presets{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin:1rem 0}.pf-presets>span{font-size:.88rem;color:var(--slate);margin-right:.3rem}.pf-presets button{padding:.3rem .55rem;font: .84rem/1.5 var(--mono)}.pf-presets button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}#pf-status{margin:.75rem 0}.pf-overview{display:grid;grid-template-columns:minmax(200px,.75fr) minmax(0,1.5fr);gap:2rem;margin:1.4rem 0 2rem;align-items:center}#pf-path-plot{display:block;width:100%;height:230px}.pf-endpoints h3{margin-bottom:.5rem}.pf-table-wrap{overflow:auto;margin:.6rem 0}.pf-table-wrap table{width:100%}.pf-table-wrap td{max-width:22rem;overflow-wrap:anywhere}.pf-replay{border-top:1px solid var(--rule);padding-top:1.25rem}.pf-replay-head,.pf-move-title{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;flex-wrap:wrap}.pf-toolbar{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0 .7rem}.pf-slider-label{display:block;font-size:.85rem;color:var(--slate)}#pf-step{width:100%;accent-color:var(--green);margin:.5rem 0 1.1rem}.pf-explanation{margin:.65rem 0;max-width:90ch;color:var(--slate);min-height:3em}#pf-change-badge{border:1px solid var(--rule);border-radius:2rem;padding:.2rem .6rem;font-size:.8rem;color:var(--slate)}#pf-change-badge.pf-changed{border-color:var(--gold);background:var(--glow);color:var(--ink)}.pf-permutations{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:1rem 0}.pf-permutation{display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}.pf-permutation>span:first-child{font-size:.88rem;color:var(--slate);margin-right:.3rem}.pf-label{display:inline-flex;align-items:center;justify-content:center;min-width:2rem;height:2rem;border:1px solid var(--rule);border-radius:.3rem;font-family:var(--mono)}.pf-label.pf-highlight{background:var(--glow);border-color:var(--gold)}.pf-wirings{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}.pf-wirings figure{min-width:0;border:1px solid var(--rule);border-radius:.35rem;padding:.7rem .8rem}.pf-wirings figcaption{font-size:.87rem;font-weight:600;margin-bottom:.45rem}.pf-wirings svg{display:block;width:100%;height:auto;margin:.25rem auto}.pf-wirings .readout{margin-top:.4rem}.pf-check{color:var(--green);font-size:.87rem;margin:.75rem 0 1rem}.pf-inverse form{display:flex;gap:.75rem;align-items:flex-end;flex-wrap:wrap}.pf-inverse form .field{flex:1 1 12rem}.pf-inverse form button{min-height:2.7rem}#parking-bijection svg text{fill:var(--ink);font-family:var(--mono)}
+@media(max-width:720px){.pf-wirings{grid-template-columns:1fr}.pf-overview{grid-template-columns:1fr;gap:1rem}.pf-overview figure{max-width:340px;width:100%;margin:auto}#pf-path-plot{height:210px}.pf-toolbar button{padding:.4rem .55rem;font-size:.88rem}.pf-wirings figure{padding:.5rem}.pf-explanation{min-height:0}}@media(prefers-reduced-motion:no-preference){.pf-label{transition:background .2s,border-color .2s}}
+</style>
+<script>
+(() => {
+  'use strict';
+  const $=id=>document.getElementById('pf-'+id), section=document.getElementById('parking-bijection');
+  let worker=null, summary=null, frame=null, busy=false, current=null, pendingEnd=false;
+  const examples=[{word:'NNNEE',labels:[1,2,3]},{word:'NNENE',labels:[1,2,3]},{word:'NNENE',labels:[1,3,2]},{word:'NNENE',labels:[2,3,1]}];
+  const ns='http://www.w3.org/2000/svg';
+  const color=a=>(window.matchMedia('(prefers-color-scheme: dark)').matches?['#72d7bc','#ffbc61','#89b4ff','#f09bd0','#b6cd6d','#ff9c94','#78d5e9','#beabff','#a3d7a0','#e0b38b','#9bc6e9','#d9b1d0']:['#007567','#b56415','#496eb0','#a14483','#768227','#a03a38','#3189a1','#7660a8','#5c8057','#a57048','#4e7491','#8c657e'])[(a-1)%12];
+  const equal=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+  const vector=a=>a.join(' '), bits=a=>a.join('');
+  function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+  function svgNode(tag,attrs,text){const e=document.createElementNS(ns,tag);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e;}
+  function status(s,error=false){$('status').textContent=s;$('status').classList.toggle('error',error);$('status').setAttribute('role',error?'alert':'status');}
+  function controls(){
+    for(const id of ['build','random','invert'])$(id).disabled=busy;
+    $('current').disabled=busy||!current;$('cancel').hidden=!busy;
+    const has=!!frame&&!!worker;for(const id of ['start','prev'])$(id).disabled=busy||!has||frame.step===0;
+    for(const id of ['next','end'])$(id).disabled=busy||!has||frame.step===frame.total;
+    $('change').disabled=busy||!has||frame.step===frame.total;$('step').disabled=busy||!has||frame.total===0;
+    for(const b of section.querySelectorAll('[data-pf-example]'))b.disabled=busy;
+  }
+  function dims(){const k=Number($('n').value),m=Number($('p').value);if(!Number.isSafeInteger(k)||!Number.isSafeInteger(m)||k<1||m<1)throw Error('Enter positive whole numbers for n and p.');return {k,m};}
+  function labels(value){const s=value.trim();if(!/^\d+(?:[\s,]+\d+)*$/.test(s))throw Error('Separate the permutation labels with spaces or commas.');return s.split(/[\s,]+/).map(Number);}
+  function parsePath(word,k,m){word=word.replace(/\s/g,'').toUpperCase();if(word.length!==k+m||/[^NE]/.test(word))throw Error('Enter a path word with '+k+' N steps and '+m+' E steps.');let x=0,y=0;const cols=[];for(const c of word){if(c==='N'){cols.push(x);y++;}else x++;if(x>m||y>k||m*y<k*x)throw Error('The path must stay above the diagonal and have the specified endpoint.');}return cols;}
+  function pathWord(cols,m){let x=0,s='';for(const c of cols){s+='E'.repeat(c-x)+'N';x=c;}return s+'E'.repeat(m-x);}
+  function clearPreset(){for(const b of section.querySelectorAll('[data-pf-example]'))b.setAttribute('aria-pressed','false');}
+  function stop(){if(worker)worker.terminate();worker=null;busy=false;controls();}
+  function start(request,end=false){
+    stop();busy=true;summary=null;frame=null;pendingEnd=end;$('result').hidden=true;status('Preparing the labelled braid transport…');controls();
+    const url=URL.createObjectURL(new Blob([document.getElementById('worker-code').textContent],{type:'text/javascript'}));
+    try{const task=new Worker(url);worker=task;task.onmessage=({data})=>{
+      if(worker!==task)return;
+      if(data.type==='progress'){status(data.message);return;}
+      busy=false;
+      if(data.type==='error'){status(data.message,true);controls();return;}
+      if(data.summary){summary=data.summary;paintSummary();}
+      if(data.frame){frame=data.frame;paintFrame();status('');}
+      else if(data.atEnd)status('There are no later changes of the starting permutation.');
+      controls();if(pendingEnd&&frame){pendingEnd=false;seek(frame.total);}
+    };task.onerror=e=>{if(worker===task){busy=false;status(e.message||'The parking replay could not start.',true);controls();}};task.postMessage(request);}catch(e){busy=false;status(e.message,true);controls();}finally{URL.revokeObjectURL(url);}
+  }
+  function submit(){const {k,m}=dims();start({type:'parking-open',k,m,columns:parsePath($('path').value,k,m),labels:labels($('labels').value)});}
+  function send(message){if(!worker||busy)return;busy=true;status('Following the moves…');controls();worker.postMessage(message);}
+  function seek(step){if(frame)send({type:'parking-seek',step:Math.max(0,Math.min(frame.total,step))});}
+  function paintSummary(){
+    const r=summary;$('n').value=r.k;$('p').value=r.m;$('path').value=pathWord(r.columns,r.m);$('labels').value=vector(r.labels);
+    $('cox-v').value=vector(r.final.v);$('cox-mask').value=bits(r.final.bits);
+    const rows=$('endpoint-rows');rows.replaceChildren();for(const [label,data]of [['Y',r.initial],['c^'+r.m,r.final]]){const tr=node('tr');for(const v of [label,vector(data.v),bits(data.bits)||'empty'])tr.append(node('td','',v));rows.append(tr);}
+    $('path-caption').textContent='North-step columns ('+r.columns.join(', ')+'); labels '+vector(r.labels)+'.';drawPath();$('result').hidden=false;
+  }
+  function drawPath(){
+    const {k,m,columns,labels}=summary,svg=$('path-plot');svg.replaceChildren();const W=330,H=230,pad=25,unit=Math.min((W-2*pad)/m,(H-2*pad)/k),ox=(W-m*unit)/2,oy=H-pad;
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('aria-label','Labelled path '+pathWord(columns,m)+', bottom-to-top labels '+vector(labels));
+    const X=x=>ox+x*unit,Y=y=>oy-y*unit,add=(tag,at,t)=>svg.append(svgNode(tag,at,t));
+    for(let x=0;x<=m;x++)add('line',{x1:X(x),y1:Y(0),x2:X(x),y2:Y(k),stroke:'var(--grid)','stroke-width':.7});
+    for(let y=0;y<=k;y++)add('line',{x1:X(0),y1:Y(y),x2:X(m),y2:Y(y),stroke:'var(--grid)','stroke-width':.7});
+    add('line',{x1:X(0),y1:Y(0),x2:X(m),y2:Y(k),stroke:'var(--slate)','stroke-dasharray':'4 5','stroke-width':1});
+    let d='M '+X(0)+' '+Y(0);for(let y=0;y<k;y++){d+=' H '+X(columns[y])+' V '+Y(y+1);add('text',{x:X(columns[y])+Math.min(unit*.45,12),y:Y(y+.5)+4,'font-size':Math.min(15,unit*.7),'text-anchor':'middle'},labels[y]);}d+=' H '+X(m);add('path',{d,fill:'none',stroke:'var(--green)','stroke-width':2.8,'stroke-linejoin':'round'});
+    for(const [x,y,t]of [[0,0,'0'],[m,0,m],[0,k,k]])add('text',{x:X(x)+(x===0?-10:0),y:Y(y)+(y===0?18:4),'text-anchor':'middle','font-size':11},t);
+  }
+  function permutation(v,prior,title){const box=node('div','pf-permutation');box.append(node('span','',title));v.forEach((a,i)=>box.append(node('span','pf-label'+(prior&&a!==prior[i]?' pf-highlight':''),a)));return box;}
+  function describe(f){
+    if(!f.step)return ['Start on the valley word Y','The bottom-to-top path labels give v. Each higher north step chooses one skipped generator in its column; an ascent uses the increasing run and a descent uses the decreasing run.'];
+    if(f.kind==='cycle-left'||f.kind==='cycle-right'){
+      const left=f.kind==='cycle-left',pos=left?0:f.beforeWord.length-1,s=f.beforeWord[pos],kept=f.beforeBits[pos]===1;
+      return [(left?'Left':'Right')+' cycle · '+(kept?'kept':'skipped')+' s'+s,'Move the '+(left?'first':'last')+' letter and its bit to the '+(left?'end':'front')+'. '+(kept?'It is kept, so swap positions '+s+' and '+(s+1)+' of v: '+vector(f.beforeV)+' → '+vector(f.afterV)+'. This changes where we begin the closed walk.':'It is skipped, so the starting permutation stays '+vector(f.beforeV)+'.')];
+    }
+    const focus=f.beforeFocus,old=focus.map(j=>f.beforeBits[j-1]).join(''),now=f.afterFocus.map(j=>f.afterBits[j-1]).join('');
+    if(f.kind==='commute')return ['Commute letters '+focus.join(' and '),'Exchange two generators acting on disjoint positions, carrying their bits with them. The starting permutation stays '+vector(f.afterV)+'.'];
+    const local=focus.map(j=>f.beforeWord[j-1]).join(' '),next=f.afterFocus.map(j=>f.afterWord[j-1]).join(' ');
+    return ['Braid letters '+focus[0]+'–'+focus[focus.length-1],'Replace '+local+' by '+next+'. The local mask changes '+old+' → '+now+'. Entering labels: '+vector(f.entryLabels||[]) +'. The local rule preserves the exiting labels, and v stays '+vector(f.afterV)+'.'];
+  }
+  function drawWires(id,word,mask,startV,focus,label){
+    const host=$(id);host.replaceChildren();const L=word.length,k=startV.length;
+    if(!L){host.append(node('p','context','Empty word on one strand; v = '+vector(startV)+'.'));return;}
+    let lo=0,hi=L;if(L>24){const p=focus.length?focus[0]-1:0;lo=Math.max(0,Math.min(L-16,p-5));hi=Math.min(L,lo+16);}
+    const order=startV.slice();for(let j=0;j<lo;j++)if(mask[j]){const s=word[j]-1;[order[s],order[s+1]]=[order[s+1],order[s]];}
+    const count=hi-lo,dx=34,dy=26,left=40,top=38,W=left*2+count*dx,H=top+Math.max(1,k-1)*dy+48;
+    const svg=svgNode('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':label+' word '+word.join(' ')+'; starting permutation '+vector(startV)+'; mask '+bits(mask)}),add=(tag,attrs,t)=>svg.append(svgNode(tag,attrs,t));
+    const Y=i=>top+i*dy,X=j=>left+(j-lo)*dx;
+    if(lo>0||hi<L){host.append(node('p','context','Showing letters '+(lo+1)+'–'+hi+' of '+L+'. Edge labels are the labels at this window.'));}
+    for(let i=0;i<k;i++)add('text',{x:left-13,y:Y(i)+4,'text-anchor':'end','font-size':13},order[i]);
+    for(let j=lo;j<hi;j++){
+      const s=word[j]-1,x=X(j),selected=focus.includes(j+1);
+      if(selected)add('rect',{x:x+1,y:8,width:dx-2,height:H-15,fill:'var(--glow)',rx:3});
+      add('text',{x:x+dx/2,y:21,'text-anchor':'middle','font-size':11},'s'+word[j]);
+      for(let i=0;i<k;i++){const dest=mask[j]?(i===s?i+1:i===s+1?i-1:i):i;add('line',{x1:x,y1:Y(i),x2:x+dx,y2:Y(dest),stroke:color(order[i]),'stroke-width':2.3});}
+      if(!mask[j]){for(const i of [s,s+1])add('circle',{cx:x+dx/2,cy:Y(i),r:3.8,fill:'var(--paper)',stroke:'var(--green)','stroke-width':2});}
+      add('text',{x:x+dx/2,y:H-18,'text-anchor':'middle','font-size':12},mask[j]);
+      add('text',{x:x+dx/2,y:H-3,'text-anchor':'middle','font-size':9,opacity:.65},j+1);
+      if(mask[j])[order[s],order[s+1]]=[order[s+1],order[s]];
+    }
+    svg.style.maxWidth=Math.max(420,W)+'px';
+    for(let i=0;i<k;i++)add('text',{x:X(hi)+13,y:Y(i)+4,'text-anchor':'start','font-size':13},order[i]);host.append(svg);
+  }
+  function paintFrame(){
+    const f=frame;$('counter').textContent='Move '+f.step+' of '+f.total;$('step').max=f.total;$('step').value=f.step;
+    const [title,explanation]=describe(f);$('move-name').textContent=title;$('explanation').textContent=explanation;
+    const changed=!equal(f.beforeV,f.afterV);$('change-badge').textContent=changed?'v changes':'v unchanged';$('change-badge').className=changed?'pf-changed':'';
+    const p=$('permutations');p.replaceChildren(permutation(f.beforeV,null,'Before v'),node('span','','→'),permutation(f.afterV,f.beforeV,'After v'));
+    drawWires('before-wires',f.beforeWord,f.beforeBits,f.beforeV,f.beforeFocus,'Before');drawWires('after-wires',f.afterWord,f.afterBits,f.afterV,f.afterFocus,'After');
+    $('before-data').textContent='v = '+vector(f.beforeV)+' · mask '+(bits(f.beforeBits)||'empty');$('after-data').textContent='v = '+vector(f.afterV)+' · mask '+(bits(f.afterBits)||'empty');
+    $('check').textContent=(summary.k-1)+' skips · every skip compares increasing labels · the kept subword returns to its starting permutation.';
+  }
+  $('form').addEventListener('submit',e=>{e.preventDefault();try{clearPreset();submit();}catch(err){status(err.message,true);}});
+  $('random').addEventListener('click',()=>{try{clearPreset();start({type:'parking-random',...dims()});}catch(err){status(err.message,true);}});
+  $('cancel').addEventListener('click',()=>{stop();status('Calculation stopped.');});
+  $('start').addEventListener('click',()=>seek(0));$('prev').addEventListener('click',()=>seek(frame.step-1));$('next').addEventListener('click',()=>seek(frame.step+1));$('end').addEventListener('click',()=>seek(frame.total));$('step').addEventListener('change',()=>seek(Number($('step').value)));
+  $('change').addEventListener('click',()=>send({type:'parking-next-permutation',step:frame.step}));
+  $('inverse-form').addEventListener('submit',e=>{e.preventDefault();try{const {k,m}=dims(),mask=$('cox-mask').value.replace(/\s/g,'');if(/[^01]/.test(mask))throw Error('The mask must contain only 0 and 1.');clearPreset();start({type:'parking-cox',k,m,bits:Array.from(mask,Number),labels:labels($('cox-v').value)},true);}catch(err){status(err.message,true);}});
+  for(const b of section.querySelectorAll('[data-pf-example]'))b.addEventListener('click',()=>{const i=Number(b.dataset.pfExample),ex=examples[i];clearPreset();b.setAttribute('aria-pressed','true');$('n').value=3;$('p').value=2;$('path').value=ex.word;$('labels').value=vector(ex.labels);submit();});
+  $('current').addEventListener('click',()=>{if(!current)return;clearPreset();start({type:'parking-open',k:current.k,m:current.n-current.k,columns:current.valleyColumns,labels:Array.from({length:current.k},(_,i)=>i+1)});});
+  window.DeogramParking=Object.freeze({setDiagram(r){current=r;controls();}});
+  const theme=window.matchMedia('(prefers-color-scheme: dark)');if(theme.addEventListener)theme.addEventListener('change',()=>{if(frame)paintFrame();});
+  controls();setTimeout(()=>{const b=section.querySelector('[data-pf-example="1"]');b.setAttribute('aria-pressed','true');submit();},0);
+})();
+</script>
+
 <details id="record"><summary>Elbows and scan order</summary><dl class="definitions"><dt>Physical column order</dt><dd id="order"></dd><dt>First-elbow word by row</dt><dd id="parking"></dd></dl><p>The word lists the one-based scan position of each row’s first elbow. Sort its entries and subtract one to obtain the north-step coordinates.</p><div class="databox"><table><thead><tr><th scope="col">Row</th><th scope="col">Elbow columns</th><th scope="col">First column</th><th scope="col">Scan position</th></tr></thead><tbody id="row-data"></tbody></table></div></details>
 <details id="braid"><summary>Braid masks and path words</summary><p>Contract the rectangle to a distinguished mask on <span class="math">c<sup>n−k</sup></span>. Transport that mask to the valley word <span class="math">Y</span>. Each skip on an increasing run marks a north step in its column, after the forced initial north step.</p><dl class="definitions"><dt>Coxeter-word skips</dt><dd id="cox"></dd><dt>Valley-word skips</dt><dd id="yskip"></dd><dt>Skip → north step</dt><dd id="skipsteps"></dd><dt>Column-insertion path</dt><dd id="vw"></dd><dt>First-elbow path</dt><dd id="fw"></dd></dl><p>Skip positions begin at 1. Path coordinates begin at 0.</p></details>
 <noscript><p>Enable JavaScript to compute and display Deograms.</p></noscript>
@@ -895,6 +1047,7 @@ header{border-bottom:1px solid var(--rule)}nav,main{width:min(1200px,calc(100% -
 (function (host) {
   'use strict';
   const LEFT = 0, RIGHT = 1;
+  let parkingPlanningBudget = null;
   const commute = i => 2 + 2 * i;
   const braid = i => 3 + 2 * i;
   const inverse = op => op < 2 ? 1 - op : op;
@@ -1091,6 +1244,8 @@ header{border-bottom:1px solid var(--rule)}nav,main{width:min(1200px,calc(100% -
     const checkpoint = log.length;
     const stack = [{i:start, want, stage:0}];
     while (stack.length) {
+      if (parkingPlanningBudget !== null && --parkingPlanningBudget < 0)
+        throw new Error('This parking transport needs too much planning work. Try smaller dimensions.');
       const f = stack[stack.length-1];
       if (f.stage === 0) {
         if (f.i >= word.length) {
@@ -1383,7 +1538,191 @@ header{border-bottom:1px solid var(--rule)}nav,main{width:min(1200px,calc(100% -
     return {total,frame,nextSkip};
   }
 
-  host.ValleyTransport = Object.freeze({fromDyck,fromCoxMask,toDyck,valleyWord,createReplay});
+  // Parking objects retain their actual initial permutation. Cycling therefore
+  // rebases the closed labelled walk instead of applying the fixed-e H11 rule.
+  // Public permutations are ordinary zero-indexed arrays with values 1,...,k.
+  function parkingDimensions(k,m) {
+    dimensions(k,m);
+    if (k>12 || m>50 || (k-1)*m>1000)
+      throw new RangeError('Parking playback supports at most 12 strands, width 50, and 1,000 letters. Try smaller dimensions.');
+  }
+  function checkParkingLabels(k,labels) {
+    if (!Array.isArray(labels) || labels.length!==k ||
+        labels.some(a=>!Number.isSafeInteger(a)||a<1||a>k) || new Set(labels).size!==k)
+      throw new Error('North-step labels must be a permutation of 1 through '+k+'.');
+  }
+  function validateParking(k,m,columns,labels) {
+    parkingDimensions(k,m);
+    if (!Array.isArray(columns)) throw new Error('Enter one north-step column per height.');
+    checkPath(k,m,columns);checkParkingLabels(k,labels);
+    for (let y=1;y<k;y++) if (columns[y]===columns[y-1] && labels[y]<labels[y-1])
+      throw new Error('Labels must increase from bottom to top within each vertical run.');
+    return true;
+  }
+  function validateParkingMask(k,word,bits,v) {
+    checkParkingLabels(k,v);
+    if (!Array.isArray(bits)||bits.length!==word.length)
+      throw new Error('The parking mask must have exactly '+word.length+' binary entries.');
+    const order=v.slice();let skips=0;
+    for (let j=0;j<word.length;j++) {
+      const i=word[j]-1;
+      if (bits[j]===1) swap(order,i,i+1);
+      else if (bits[j]===0) {
+        if (order[i]>order[i+1]) throw new Error('Illegal parking skip at letter '+(j+1)+': the compared labels decrease.');
+        skips++;
+      } else throw new Error('Parking masks use 0 for a skip and 1 for a crossing.');
+    }
+    if (skips!==k-1 || order.some((a,i)=>a!==v[i]))
+      throw new Error('A parking mask must return to its initial labels with exactly k−1 skips.');
+  }
+  function parkingPrefix(word,bits,v,end) {
+    const order=v.slice();
+    for (let j=0;j<end;j++) if(bits[j]) swap(order,word[j]-1,word[j]);
+    return order;
+  }
+  function parkingCarry(word,bits,v,op) {
+    if (op<2) {
+      const left=op===LEFT, endpoint=left?0:word.length-1;
+      if (bits[endpoint]) swap(v,word[endpoint]-1,word[endpoint]);
+      rotate(word,left);rotate(bits,left);
+      return;
+    }
+    const i=Math.floor((op-2)/2);
+    if (op%2===0) swap(bits,i,i+1);
+    else {
+      const a=bits[i],b=bits[i+1],c=bits[i+2];
+      if (!b && a+c===1) {bits[i]=0;bits[i+1]=1;bits[i+2]=0;}
+      else if (!a && b && !c) {
+        const entry=parkingPrefix(word,bits,v,i),t=word[i+1];
+        bits[i]=Number(entry[t-1]>entry[t]);bits[i+1]=0;bits[i+2]=1-bits[i];
+      } else swap(bits,i,i+2);
+    }
+    applyWord(word,op);
+  }
+  function parkingPlan(k,m) {
+    parkingDimensions(k,m);
+    let plan;
+    parkingPlanningBudget=1000000;
+    try {plan=getPlan(k,m);} finally {parkingPlanningBudget=null;}
+    const reverse=replaySchedule(plan);
+    if (reverse.total>75000)
+      throw new RangeError('This parking transport has more than 75,000 moves. Try smaller dimensions.');
+    function forward(t) {
+      const move=reverse.index(reverse.total-1-t);
+      let stage=move.stage;
+      if(stage==='Restore the conjugating prefix') stage='Remove the conjugator';
+      else if(stage==='Undo Coxeter-word straightening') stage='Straighten to the Coxeter word';
+      else if(stage==='Cycle the Coxeter run to the front') stage='Move the opening Coxeter run to the end';
+      return {op:inverse(move.op),stage};
+    }
+    return {plan,total:reverse.total,index:forward,reverse};
+  }
+  function parkingValleyMask(k,m,columns,labels) {
+    const bits=new Array((k-1)*m).fill(1);
+    visitValley(k,m,(j,x,y,up)=>{
+      if(columns[y]===x && up===(labels[y-1]<labels[y])) bits[j]=0;
+    });
+    return bits;
+  }
+  function buildParkingReplay(k,m,columns,labels,routing) {
+    const {plan,total,index}=routing;
+    const first=parkingValleyMask(k,m,columns,labels);
+    validateParkingMask(k,plan.valley,first,labels);
+    const initial={word:plan.valley.slice(),bits:first.slice(),v:labels.slice()};
+    const anchors=[{state:0,word:initial.word.slice(),bits:first.slice(),v:labels.slice()}];
+    const capacity=12,stride=Math.max(1,Math.ceil(total/(capacity+1)));
+    let state=0,word=initial.word.slice(),bits=first.slice(),v=labels.slice();
+    // Compute the endpoint once, retaining only a bounded set of checkpoints.
+    while(state<total) {
+      parkingCarry(word,bits,v,index(state).op);state++;
+      if(state<total && state%stride===0)
+        anchors.push({state,word:word.slice(),bits:bits.slice(),v:v.slice()});
+    }
+    if(word.length!==plan.cox.length||word.some((s,i)=>s!==plan.cox[i]))
+      throw new Error('The parking transport ended on an unexpected braid word.');
+    validateParkingMask(k,plan.cox,bits,v);
+    const final={word:word.slice(),bits:bits.slice(),v:v.slice()};
+    if(total) anchors.push({state:total,word:word.slice(),bits:bits.slice(),v:v.slice()});
+    function check(step) {
+      if(!Number.isSafeInteger(step)||step<0||step>total)
+        throw new RangeError('Parking trace step is outside the move sequence.');
+    }
+    function seek(destination) {
+      let nearest=null,distance=Math.abs(state-destination);
+      for(const a of anchors) {
+        const d=Math.abs(a.state-destination);
+        if(d<distance) {nearest=a;distance=d;}
+      }
+      if(nearest) {state=nearest.state;word=nearest.word.slice();bits=nearest.bits.slice();v=nearest.v.slice();}
+      while(state<destination) {parkingCarry(word,bits,v,index(state).op);state++;}
+      while(state>destination) {parkingCarry(word,bits,v,inverse(index(state-1).op));state--;}
+    }
+    function frame(step) {
+      check(step);seek(step?step-1:0);
+      const beforeWord=word.slice(),beforeBits=bits.slice(),beforeV=v.slice(),beforeSkips=skipsOf(bits);
+      if(!step) return {step,total,stage:'Valley word',kind:'start',beforeWord,beforeBits,beforeV,beforeSkips,
+        afterWord:word.slice(),afterBits:bits.slice(),afterV:v.slice(),afterSkips:beforeSkips.slice(),
+        beforeFocus:[],afterFocus:[],entryLabels:[],entryPair:null,touchesSkip:false,permutationChanged:false,cycle:null};
+      const {op,stage}=index(state),kind=moveKind(op);
+      const [beforeFocus,afterFocus]=focus(op,word.length);
+      const endpoint=op===LEFT?0:word.length-1;
+      const entryAt=op<2?endpoint:beforeFocus[0]-1;
+      const entryLabels=parkingPrefix(word,bits,v,entryAt);
+      const t=kind==='braid'?word[beforeFocus[0]]:0;
+      const entryPair=t?[entryLabels[t-1],entryLabels[t]]:null;
+      let cycle=null;
+      if(op<2) {
+        const generator=word[endpoint],kept=bits[endpoint]===1;
+        cycle={generator,kept,endpointKept:kept,positions:[generator,generator+1],
+          labels:[beforeV[generator-1],beforeV[generator]],
+          encounteredLabels:[entryLabels[generator-1],entryLabels[generator]]};
+      }
+      parkingCarry(word,bits,v,op);state++;
+      return {step,total,stage,kind,beforeWord,beforeBits,beforeV,beforeSkips,
+        afterWord:word.slice(),afterBits:bits.slice(),afterV:v.slice(),afterSkips:skipsOf(bits),
+        beforeFocus,afterFocus,entryLabels,entryPair,cycle,
+        touchesSkip:beforeFocus.some(p=>beforeBits[p-1]===0),
+        permutationChanged:beforeV.some((a,i)=>a!==v[i])};
+    }
+    function nextPermutation(step) {
+      check(step);seek(step);
+      while(state<total) {
+        const {op}=index(state),endpoint=op===LEFT?0:word.length-1;
+        const changed=op<2 && bits[endpoint]===1;
+        parkingCarry(word,bits,v,op);state++;
+        if(changed) return frame(state);
+      }
+      return null;
+    }
+    return {total,frame,nextPermutation,initial,final,columns:columns.slice(),labels:labels.slice()};
+  }
+  function createParkingReplay(k,m,columns,labels) {
+    validateParking(k,m,columns,labels);
+    return buildParkingReplay(k,m,columns,labels,parkingPlan(k,m));
+  }
+  function fromCoxParking(k,m,bits,labels) {
+    parkingDimensions(k,m);checkParkingLabels(k,labels);
+    const routing=parkingPlan(k,m),{plan,total,reverse}=routing;
+    validateParkingMask(k,plan.cox,bits,labels);
+    const word=plan.cox.slice(),mask=bits.slice(),v=labels.slice();
+    for(let t=0;t<total;t++) parkingCarry(word,mask,v,reverse.index(t).op);
+    if(word.some((s,i)=>s!==plan.valley[i])) throw new Error('The inverse parking transport did not reach the valley word.');
+    validateParkingMask(k,word,mask,v);
+    const columns=new Array(k).fill(-1);columns[0]=0;
+    visitValley(k,m,(j,x,y,up)=>{
+      if(mask[j]) return;
+      if(columns[y]!==-1 || up!==(v[y-1]<v[y])) throw new Error('Unexpected labelled skip on the valley word.');
+      columns[y]=x;
+    });
+    validateParking(k,m,columns,v);
+    const replay=buildParkingReplay(k,m,columns,v,routing);
+    if(replay.final.bits.some((b,i)=>b!==bits[i])||replay.final.v.some((a,i)=>a!==labels[i]))
+      throw new Error('The inverse parking transport did not round-trip.');
+    return replay;
+  }
+
+  host.ValleyTransport = Object.freeze({fromDyck,fromCoxMask,toDyck,valleyWord,createReplay,
+    createParkingReplay,fromCoxParking,validateParking});
 })(globalThis);
 
 'use strict';
@@ -1475,8 +1814,60 @@ function handleReplay(request) {
   else self.postMessage({type:'trace-end',step:request.step});
 }
 
+let parkingReplay=null;
+function randomParkingLabels(k,columns) {
+  const labels=Array.from({length:k},(_,i)=>i+1),sample=new Uint32Array(1);
+  function below(bound) {
+    const limit=0x100000000-0x100000000%bound;
+    do {globalThis.crypto.getRandomValues(sample);} while(sample[0]>=limit);
+    return sample[0]%bound;
+  }
+  for(let i=k-1;i>0;i--) {const j=below(i+1);[labels[i],labels[j]]=[labels[j],labels[i]];}
+  for(let first=0;first<k;) {
+    let last=first+1;while(last<k&&columns[last]===columns[first]) last++;
+    const sorted=labels.slice(first,last).sort((a,b)=>a-b);
+    for(let j=first;j<last;j++) labels[j]=sorted[j-first];
+    first=last;
+  }
+  return labels;
+}
+function handleParking(request) {
+  const transport=globalThis.ValleyTransport;
+  let frame,summary;
+  if(request.type==='parking-open'||request.type==='parking-random'||request.type==='parking-cox') {
+    const {k,m}=request;
+    if(request.type==='parking-cox') parkingReplay=transport.fromCoxParking(k,m,request.bits,request.labels);
+    else {
+      let columns=request.columns,labels=request.labels;
+      if(request.type==='parking-random') {
+        // Validate bounds before allocating a random path.
+        transport.validateParking(k,m,Array.from({length:Math.min(Math.max(k,0),13)},()=>0),
+          Array.from({length:Math.min(Math.max(k,0),13)},(_,i)=>i+1));
+        columns=globalThis.DeogramRectangle.randomDyck(k,m);
+        labels=randomParkingLabels(k,columns);
+      }
+      parkingReplay=transport.createParkingReplay(k,m,columns,labels);
+    }
+    summary={k,m,columns:parkingReplay.columns,labels:parkingReplay.labels,
+      initial:parkingReplay.initial,final:parkingReplay.final,total:parkingReplay.total};
+    const start=request.step===undefined?0:request.step;
+    frame=parkingReplay.frame(start);
+  } else {
+    if(!parkingReplay) throw new Error('Choose a parking function before inspecting its moves.');
+    if(request.type==='parking-seek') frame=parkingReplay.frame(request.step);
+    else if(request.type==='parking-next-permutation') frame=parkingReplay.nextPermutation(request.step);
+    else throw new Error('Unknown parking operation.');
+  }
+  self.postMessage({type:'parking-frame',frame,summary,atEnd:frame===null,
+    step:frame?frame.step:parkingReplay.total});
+}
+
 self.onmessage = ({data}) => {
   try {
+    if (typeof data.type === 'string' && data.type.startsWith('parking-')) {
+      handleParking(data);
+      return;
+    }
     if (typeof data.type === 'string' && data.type.startsWith('trace-')) {
       handleReplay(data);
       return;
@@ -1611,6 +2002,7 @@ self.onmessage = ({data}) => {
     fullData();draw();
     DeogramContraction.setDiagram(r);
     DeogramReplay.setDiagram(r, initialReplayStep);
+    if(window.DeogramParking) DeogramParking.setDiagram(r);
   }
   function setup(id){
     const cv=$(id),w=cv.clientWidth,h=cv.clientHeight,ratio=Math.min(window.devicePixelRatio||1,3);
@@ -1723,3 +2115,4 @@ self.onmessage = ({data}) => {
 </html>
 
 {% endraw %}
+
