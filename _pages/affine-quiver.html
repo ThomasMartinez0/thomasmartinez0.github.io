@@ -335,6 +335,7 @@ sitemap: false
 .pg-stage,.pg-inspections {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .pg-stage.pg-single,.pg-inspections.pg-single {grid-template-columns:minmax(0,1fr)}
 .pg-card {min-width:0;position:relative;display:flex;flex-direction:column}
+.pg-card>.figure-link{margin:8px 14px 10px;font-size:13px;justify-self:start;align-self:start}
 .pg-card+.pg-card {border-left:1px solid var(--pg-rule)}
 .pg-cardhead {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px;padding:12px 14px 3px}
 .pg-card-name {font:600 17px/1.22 Georgia,serif}
@@ -423,7 +424,7 @@ sitemap: false
   .pg-stage.pg-single .pg-views[data-layout=linked] .pg-view:not([data-view=space]) {
     grid-column:2;border-left:1px solid var(--pg-rule);
   }
-  .pg-stage:not(.pg-single) .pg-card {display:grid;grid-row:span 4;grid-template-rows:subgrid}
+  .pg-stage:not(.pg-single) .pg-card {display:grid;grid-row:span 5;grid-template-rows:subgrid}
 }
 @container (max-width:595px) {
   .pg-stage,.pg-inspections {grid-template-columns:minmax(0,1fr)}
@@ -517,6 +518,11 @@ sitemap: false
 #soapFilms .di-controls{align-items:center;gap:.6rem 1rem}
 #soapFilms .di-controls label{display:flex;gap:.4rem;align-items:center}
 #soapFilms [data-film-cut]{max-width:11rem}
+#soapFilms .di-controls .nextbtn{min-width:7.4rem;background:var(--deep);color:#fff;justify-content:center}
+#soapFilms output{font:600 13px var(--mono);min-width:4em}
+#soapFilms [data-film-scan] summary{cursor:pointer;font-weight:600;color:var(--deep)}
+#soapFilms [data-film-intervals]{font-variant-numeric:tabular-nums}
+#archiveNote{margin:.6em 0;padding:.55em 1em;background:#fff2d7}
 #soapFilms .di-graph-views{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);row-gap:14px}
 #soapFilms .di-graph-views figure:first-child{grid-row:auto}
 #soapFilms .film-quiver-key{font-size:12px;color:var(--muted)}
@@ -552,15 +558,16 @@ sitemap: false
  </div>
 </header>
 <main>
- <div class="intro"><div><h1>Affine 3D plabic graph explorer</h1><p>Build the graph of a signed word and follow a soap film to the marked boundary. <a class="figure-link" href="?n=6&amp;beta=2123454234231&amp;v=213542&amp;series=bao-ye&amp;stage=2&amp;move=1#film-proof">Bao–Ye Example 5.3 · stage 2</a></p></div>
+ <div class="intro"><div><h1>Affine 3D plabic graph explorer</h1><p>Flags lie in <i>B</i><sub>−</sub>\<i>G</i>. Scan from <i>v</i> to <i>e</i> and trace soap films from left to right. <a class="figure-link" href="?n=6&amp;beta=2123454234231&amp;v=213542&amp;series=bao-ye&amp;stage=2&amp;move=1#film-proof">Bao–Ye Example 5.3 · stage 2</a></p></div>
  <label class="example-label"><span>Load an example</span><select id="examples" aria-label="Load an example"></select></label></div>
  <form id="wordForm" class="word-form" novalidate>
   <label class="field field-n"><span>Nodes <i>n</i></span><input id="rank" type="number" min="3" max="24" inputmode="numeric" value="3" required></label>
-  <label class="field beta"><span id="betaLabel">Braid word β</span><input id="beta" type="text" autocomplete="off" spellcheck="false" value="1 2 3 1 2 3 1 2 3" aria-describedby="formatHint"></label>
-  <label class="field target"><span id="targetLabel">Selected target v</span><input id="target" type="text" autocomplete="off" spellcheck="false" value="1 2 3 1 2" aria-describedby="formatHint"></label>
+  <label class="field beta"><span id="betaLabel">Signed word β</span><input id="beta" type="text" autocomplete="off" spellcheck="false" value="-1 1 2 1 -2" aria-describedby="formatHint"></label>
+  <label class="field target"><span id="targetLabel">Left boundary v</span><input id="target" type="text" autocomplete="off" spellcheck="false" value="2" aria-describedby="formatHint"></label>
   <button class="primary build" type="submit"><b id="buildLabel">Build quiver</b> <span aria-hidden="true">↗</span></button>
-  <span id="formatHint" class="sr">Separate generators with spaces or commas. Letter n or 0 means s zero. Use e for the identity.</span>
+  <span id="formatHint" class="sr">Separate generators with spaces or commas. Use 0 or n for the affine letter and -0 or -n for its barred form. Use e for the identity.</span>
  </form>
+ <p id="archiveNote" class="fp-note" hidden>This saved Bao–Ye comparison uses the original GLSBS chart coordinates. Open Graph &amp; soap films for the left-to-right convention.</p>
  <p id="inputError" class="error" role="alert" hidden></p>
  <div class="modebar"><div class="seg modes" aria-label="Explorer mode"><button type="button" id="graphTab" aria-controls="soapFilms" aria-pressed="false">Graph &amp; soap films</button><button type="button" id="sweepTab" aria-controls="forwardProof" aria-pressed="false">Bao–Ye induction</button></div>
  <details id="otherViews"><summary>Other views</summary><div class="di-controls"><button type="button" id="seedTab">Seed calculations</button><button type="button" id="richardsonTab" aria-controls="richardsonPanel">Richardson reading</button><button type="button" id="wordTab">Word moves</button><button type="button" id="proofTab" aria-controls="forwardProof">Graph induction</button><button type="button" hidden id="recTab">Film mutation charts</button></div></details>
@@ -621,18 +628,23 @@ sitemap: false
 </main>
 <dialog id="guide"><div class="guide-head"><h2>Reading the explorer</h2><button id="guideClose" class="iconbtn" aria-label="Close reading guide">×</button></div>
 <div class="guide-body">
+<h3>Flags and the signed word</h3>
+<p>We use <i>B</i><sub>−</sub>\<i>G</i>. A flag is <i>B</i><sub>−</sub><i>g</i>, with <i>G</i> acting on the right. Products act from left to right, so (uv)(h) = v(u(h)).</p>
+<p>Enter a reduced word for v. Start at z₀ = v on the left and read β as written. Red i tests sᵢz by sorting rows. Blue −i tests zsᵢ by sorting columns. Take a step if it shortens z. These steps are hollow. The skipped steps are solid bridges. The last cut has zₘ = e.</p>
 <h3>Graph and soap films</h3>
-<p>Keep the signed word in the order entered. The time axis runs left to right. The rightmost scan begins at the target on the right and tests one crossing at a time from right to left. Select any crossing in the strip or the graph to see both cut windows. Red shows (t,y), and blue shows (t,x). Soap films propagate toward cut 0 on the left.</p>
-<p>Choose a solid bridge or its vertex in the film ice quiver to inspect its film. Each vertex is labeled by the bridge’s position in the entered word. A film that reaches the marked boundary at cut 0 gives a frozen vertex.</p>
-<h3>Bao–Ye induction</h3><p>Read the positive paper word w from left to right. The graph uses the reversed barred gallery D(w) and Bao–Ye’s original target v. The positive marker starts hollow at the chronological right end. After crossing the selected paper letter it is solid. At the left end, freeze its mutable neighbors and delete it. For a mixed signed input the induction uses its positive word Ω, displayed in the form.</p>
-<h3>Word moves</h3><p>Choose an adjacent relation to inspect the native graphs on either side. Both projections and the bridge coordinates follow the selected lift. In this tab the optional comparison labeled “reversed word” uses a different Bao–Ye input. The graph and induction tab compares the same word and target.</p>
-<p>Enter generators separated by spaces or commas, with negative integers for barred letters. For n ≤ 9, compact positive words such as 2112 also work. Both n and 0 denote the affine generator. Use e for the identity.</p>
+<p>At cut c, place a dot at (z<sub>c</sub>(h), h). Red projects to (t, y) and blue to (t, x). The filled squares are the marked ends at the right.</p>
+<p>Choose a bridge b<sub>p</sub> or its quiver vertex. Trace film sweeps one lift from t = p − ½ through cuts p to m. An arc may split or disappear. A film still open at cut m gives a frozen vertex. A positive entry in row p and column q means p → q.</p>
+<h3>Bao–Ye induction</h3>
+<p>Unfold β by reading the red letters in order, then the blue letters in reverse order without bars. On this positive word Ω the film quiver reverses the Bao–Ye arrows. The extra blue letter starts hollow on the left and moves to the right. At the right end, freeze its mutable neighbors and delete it.</p>
+<h3>Word moves</h3>
+<p>Choose an adjacent relation to compare both graphs. When the move mutates the quiver, the pivot is the first slot of the block. The comparison checks the frozen set and every weighted arrow incident to a mutable vertex.</p>
+<p>Enter generators separated by spaces or commas, with negative integers for barred letters. For n ≤ 9, compact positive words such as 2112 also work. Use 0 or n for the affine generator and −0 or −n for its barred form. Use e for the identity.</p>
 <a href="https://arxiv.org/html/2210.04778v3#S3.SS1">GLSBS, §3.1</a> · <a href="https://arxiv.org/html/2506.10382v2#S5.SS1">Bao–Ye, §5.1</a>
 <a id="chronologicalGuideLink" hidden></a></div></dialog>
 <noscript>This explorer needs JavaScript to compute the two quivers.</noscript>
-<script>/* Periodic type-A plabic quiver, using one lifted disk per solid bridge.
-   A browser port of affine_quiver_films.py. This calculation uses the graph
-   word in its original orientation, independently of the Bao–Ye recursion. */
+<script>/* One lifted film per solid crossing. In B₋\G the graph starts at z₀=v.
+   Products act left to right. The positive letter i sorts rows of z,
+   while the barred letter sorts rows of its inverse. */
 (() => {
   'use strict';
 
@@ -645,7 +657,7 @@ sitemap: false
     return window[mod(x - 1, n)] + n * Math.floor((x - 1) / n);
   }
 
-  function hasRightDescent(window, i) {
+  function rowDescent(window, i) {
     return at(window, i) > at(window, i + 1);
   }
 
@@ -657,7 +669,7 @@ sitemap: false
     return result;
   }
 
-  function rightReflection(window, i) {
+  function swapRows(window, i) {
     const n = window.length, next = window.slice();
     if (i === n) {
       next[0] = window[n - 1] - n;
@@ -684,31 +696,31 @@ sitemap: false
   }
 
   function distinguishedPath(n, beta, v) {
-    const m = beta.length, last = Array.from({length: n}, (_, i) => i + 1);
-    let target = last;
+    const m = beta.length, top = [], bottom = [], solid = [], hollow = [];
+    // Appending s_i swaps values of v, hence positions of v inverse.
+    let inv = Array.from({length: n}, (_, i) => i + 1);
     for (const i of v) {
-      if (hasRightDescent(target, i)) throw new Error('Enter a reduced expression for the boundary permutation.');
-      target = rightReflection(target, i);
+      if (rowDescent(inv, i)) throw new Error('Enter a reduced expression for v.');
+      inv = swapRows(inv, i);
     }
-    const top = Array(m + 1), bottom = Array(m + 1), solid = [], hollow = [];
-    top[m] = target;
-    bottom[m] = inverse(target);
-    for (let c = m - 1; c >= 0; c--) {
-      const i = Math.abs(beta[c]), positive = beta[c] > 0;
-      let window = (positive ? top : bottom)[c + 1];
-      if (hasRightDescent(window, i)) {
-        hollow.push(c + 1);
-        window = rightReflection(window, i);
+    top[0] = inverse(inv);
+    bottom[0] = inv;
+    for (let c = 1; c <= m; c++) {
+      const i = Math.abs(beta[c-1]), red = beta[c-1] > 0;
+      let window = (red ? top : bottom)[c-1];
+      if (rowDescent(window, i)) {
+        hollow.push(c);
+        window = swapRows(window, i);
       } else {
-        solid.push(c + 1);
+        solid.push(c);
       }
-      top[c] = positive ? window : inverse(window);
-      bottom[c] = positive ? inverse(window) : window;
+      top[c] = red ? window : inverse(window);
+      bottom[c] = red ? inverse(window) : window;
     }
-    if (top[0].some((value, i) => value !== i + 1)) {
-      throw new Error('The word β has no distinguished subexpression for this boundary permutation.');
+    if (top[m].some((value, i) => value !== i + 1)) {
+      throw new Error('The scan does not reach e. Choose v below the Demazure product of the unfolded word.');
     }
-    return {solid: solid.reverse(), hollow: hollow.reverse(), top, bottom};
+    return {solid, hollow, top, bottom};
   }
 
   // Only finitely many rows differ between the disturbed lift Q and P.
@@ -739,22 +751,22 @@ sitemap: false
     return heights;
   }
 
-  function precedingLayer(after, before, changes, i) {
-    const n = after.length, touched = new Set(), result = new Map(changes);
+  function nextLayer(before, after, changes, i) {
+    const n = before.length, touched = new Set(), result = new Map(changes);
     for (const h of changes.keys()) {
       const offset = mod(h - i, n);
       if (offset === 0) touched.add(h);
       if (offset === 1) touched.add(h - 1);
     }
     function put(row, value) {
-      if (value === at(before, row)) result.delete(row);
+      if (value === at(after, row)) result.delete(row);
       else result.set(row, value);
     }
     // All translated comparator pairs commute. Untouched pairs agree with
     // the known periodic baseline and require no update to its finite defect.
     for (const left of touched) {
-      const a = changes.get(left) ?? at(after, left);
-      const b = changes.get(left + 1) ?? at(after, left + 1);
+      const a = changes.get(left) ?? at(before, left);
+      const b = changes.get(left + 1) ?? at(before, left + 1);
       put(left, Math.min(a, b));
       put(left + 1, Math.max(a, b));
     }
@@ -762,32 +774,32 @@ sitemap: false
   }
 
   function traceFilm(n, beta, birth, path, topFaces, bottomFaces) {
-    const last = birth - 1, i = Math.abs(beta[last]);
-    const initial = (beta[last] > 0 ? path.top : path.bottom)[last];
+    const generator = beta[birth-1], i = Math.abs(generator);
+    const initial = (generator > 0 ? path.top : path.bottom)[birth];
     const a = at(initial, i), b = at(initial, i + 1);
     if (a >= b) throw new Error(`Solid bridge ${birth} is not an ascent.`);
     let changes = new Map([[i, b], [i + 1, a]]);
-    if (beta[last] < 0) changes = transpose(changes);
+    if (generator < 0) changes = transpose(changes);
     const cuts = Array.from({length: beta.length + 1}, () => ({top: [], bottom: [], changes: []}));
-    for (let c = last; c >= 0 && changes.size; c--) {
+    for (let c = birth; c <= beta.length && changes.size; c++) {
       const transposed = transpose(changes);
       const top = coveredHeights(path.top[c], changes);
       const bottom = coveredHeights(path.bottom[c], transposed);
       cuts[c] = {top, bottom, changes: [...changes].sort(([x], [y]) => x - y)};
       for (const h of top) topFaces[c][residue(h, n)].push(birth);
       for (const h of bottom) bottomFaces[c][residue(h, n)].push(birth);
-      if (c === 0) break;
-      const letter = beta[c - 1];
+      if (c === beta.length) break;
+      const letter = beta[c];
       changes = letter > 0
-        ? precedingLayer(path.top[c], path.top[c - 1], changes, letter)
-        : transpose(precedingLayer(path.bottom[c], path.bottom[c - 1], transposed, -letter));
+        ? nextLayer(path.top[c], path.top[c + 1], changes, letter)
+        : transpose(nextLayer(path.bottom[c], path.bottom[c + 1], transposed, -letter));
     }
-    return {birth, frozen: cuts[0].changes.length !== 0, cuts};
+    return {birth, frozen: cuts[beta.length].changes.length !== 0, cuts};
   }
 
   function countArrows(n, beta, solid, frozen, topFaces, bottomFaces) {
     const m = beta.length, half = Array.from({length: m + 1}, () => Array(m + 1).fill(0));
-    // GLSBS Proposition 3.19 sums local contributions over solid crossings.
+    // Red triangles L → R → T± → L. Reverse both triangles at a blue bridge.
     for (const slot of solid) {
       const c = slot-1;
       const letter = beta[c], i = Math.abs(letter), sign = Math.sign(letter);
@@ -800,7 +812,7 @@ sitemap: false
           throw new Error(`Inconsistent side face at crossing ${c + 1}.`);
         }
       }
-      for (const [sources, targets] of [[L,U],[U,R],[L,D],[D,R],[R,L],[R,L]]) {
+      for (const [sources, targets] of [[L,R],[R,U],[U,L],[L,R],[R,D],[D,L]]) {
         for (const x of sources) for (const y of targets) if (x !== y) {
           half[x][y] += sign;
           half[y][x] -= sign;
@@ -817,7 +829,7 @@ sitemap: false
     return arrows;
   }
 
-  function compute(n, beta, v = []) {
+  function forward(n, beta, v = []) {
     checkInputs(n, beta, v);
     const path = distinguishedPath(n, beta, v);
     // Height 0 is unused so a Dynkin letter indexes its face directly.
@@ -829,12 +841,30 @@ sitemap: false
       films[birth] = film;
       if (film.frozen) frozen.push(birth);
     }
-    return {n, beta: beta.slice(), v: v.slice(), solid: path.solid, hollow: path.hollow,
+    return {forward:true, n, beta: beta.slice(), v: v.slice(), solid: path.solid, hollow: path.hollow,
       frozen, arrows: countArrows(n, beta, path.solid, frozen, topFaces, bottomFaces),
       topWindows: path.top, bottomWindows: path.bottom, films, topFaces, bottomFaces};
   }
 
-  globalThis.QuiverFilm = Object.freeze({compute, hasRightDescent});
+  // Older GLSBS chart replays use the rightmost scan and ordinary composition.
+  // Reindex positions and cuts, preserving the bijection and arrow directions.
+  function glsbs(n, beta, v = []) {
+    const g = forward(n, [...beta].reverse(), [...v].reverse());
+    const slot = p => beta.length+1-p;
+    const slots = ps => ps.map(slot).reverse();
+    const faces = layers => layers.reverse().map(layer => layer.map(slots));
+    const films = {};
+    for (const p of g.solid) {
+      const f = g.films[p];
+      films[slot(p)] = {birth:slot(p), frozen:f.frozen, cuts:f.cuts.reverse()};
+    }
+    return {n, beta:beta.slice(), v:v.slice(), solid:slots(g.solid), hollow:slots(g.hollow),
+      frozen:slots(g.frozen), arrows:g.arrows.map(([a,b,w])=>[slot(a),slot(b),w]).reverse(),
+      topWindows:g.topWindows.reverse(), bottomWindows:g.bottomWindows.reverse(),
+      films, topFaces:faces(g.topFaces), bottomFaces:faces(g.bottomFaces)};
+  }
+
+  globalThis.QuiverFilm = Object.freeze({compute:forward, forward, glsbs, hasRightDescent:rowDescent});
 })();
 </script>
 <script>/* Bao–Ye, arXiv:2506.10382v2, §§2.7, 5.1, 5.3. Positive affine A words.
@@ -1242,7 +1272,7 @@ sitemap: false
   }
   function moveWord(g,o,word) {
     const a=o.leftmost?[...word].reverse():word;
-    return a.every(x=>x>0&&x<10)?a.join(""):a.join(" ");
+    return a.map(i=>(i<0?"−":"")+Math.abs(i)%g.n).join(a.every(x=>x>0&&x<10)?"":" ");
   }
   // Place overlapping brackets in separate tracks, including when the
   // reflected axis has reversed the chronological order of raw positions.
@@ -1378,7 +1408,7 @@ sitemap: false
     for(let c=0;c<m;c++) {
       const own=(g.beta[c]>0)===(projection==="top"), hollow=!solid.has(c+1);
       const xm=(x(c)+x(c+1))/2;
-      if(o.showFilm && (film||cycle) && (!o.trace || c>=cut)) {
+      if(o.showFilm && (film||cycle) && (!o.trace || (g.forward?c<cut:c>=cut))) {
         const A=faceCoverage(g,o,film,cycle,c,projection);
         const B=faceCoverage(g,o,film,cycle,c+1,projection);
         for(let h=lo;h<hi;h++) {
@@ -1412,6 +1442,9 @@ sitemap: false
       }
     }
 
+    if(g.forward)for(let h=lo;h<=hi;h++)for(const edge of [pad,end]){
+      el(draw,"rect",{x:edge-2.5,y:y(h)-2.5,width:5,height:5,fill:edge===end?P.teal:P.paper,stroke:P.wire,"stroke-width":1});
+    }
     const cutColor=P.teal, cx=x(cut);
     line(draw,cx,top-9,cx,bottom+8,{stroke:cutColor,"stroke-width":1.35,"stroke-dasharray":"3 3",opacity:.9});
     const shownCut=time(g,o,cut),cutLabel=`t = ${shownCut}`,capWidth=39+Math.max(0,String(shownCut).length-1)*6;
@@ -1430,7 +1463,7 @@ sitemap: false
       const p=c+1,display=position(g,o,p),center=(x(c)+x(c+1))/2, isSolid=solid.has(p);
       const term=cycle?.find(t=>t.birth===p),isBirth=p===(o.activeBirth??(cycle?null:o.birth)),isActive=p===active;
       const termColor=term?(term.coefficient<0n?P.rust:P.teal):null;
-      const label=`Position ${display}, generator ${g.beta[c]}${isSolid?", solid bridge":", hollow crossing"}${term?", cycle coefficient "+readableInt(term.coefficient):""}`;
+      const label=`Position ${display}, generator ${moveWord(g,o,[g.beta[c]])}${isSolid?", solid bridge":", hollow crossing"}${term?", cycle coefficient "+readableInt(term.coefficient):""}`;
       const z=el(draw,"g",{"data-position":p});
       el(z,"rect",{x:Math.min(x(c),x(c+1))+1,y:top-3,width:Math.max(1,Math.abs(x(c+1)-x(c))-2),height:bottom-top+28,fill:"transparent"});
       if(isSolid) {
@@ -1518,7 +1551,7 @@ sitemap: false
         // Each half-slab is a projected face. At a hollow crossing the two
         // participating levels share their midpoint in that projection.
         for(let c=0;c<m;c++) {
-          if(o.trace && c<cut) continue;
+          if(o.trace && (g.forward?c>=cut:c<cut)) continue;
           const own=(g.beta[c]>0)===(projection==="top"), hollow=!solid.has(c+1);
           const ym=h=>{const r=mod(h-Math.abs(g.beta[c]),n);return own&&hollow?h+(r===0?.5:r===1?-.5:0):h;};
           for(const [side, t] of [[c,c],[c+1,c+1]]) {
@@ -1542,7 +1575,7 @@ sitemap: false
       line(geom,x1,y1,x2,y2,{stroke:P.wire,"stroke-width":1.6,"stroke-dasharray":ghost?"4 3":null,opacity:ghost?.7:.91});
     }
     for(const p of boundary) {
-      const [x,y]=proj(p);el(geom,"circle",{cx:x,cy:y,r:2.1,fill:P.paper,stroke:P.wire,"stroke-width":.9});
+      const [x,y]=proj(p);el(geom,"circle",{cx:x,cy:y,r:2.1,fill:p[0]===(g.forward?m:0)?P.teal:P.paper,stroke:P.wire,"stroke-width":.9});
     }
     for(const bridge of bridges) {
       const {lo,hi,p,sign}=bridge, a=proj(lo),b=proj(hi),display=position(g,o,p);
@@ -1764,7 +1797,7 @@ sitemap: false
     return {solid:graph.solid.slice(), frozen:graph.frozen.slice(), arrows};
   }
 
-  // Identify a lifted film by its disturbed permutation at the left cut.
+  // Identify a lifted film by its disturbed permutation at the outgoing cut.
   // All ordinary permutations agree there by the braid relation. A different
   // choice of bridge lift translates both coordinates of every changed dot
   // by the same multiple of n; choose the representative with first row 1…n.
@@ -1776,13 +1809,13 @@ sitemap: false
   }
 
   function matchBridges(oldGraph, newGraph, start, end) {
-    const mapping = {};
-    if (oldGraph.topWindows[start - 1].join() !== newGraph.topWindows[start - 1].join()) {
-      return {mapping,error:'The ordinary permutations differ at the left cut.'};
+    const mapping = {}, cut = oldGraph.forward ? end : start-1;
+    if (oldGraph.topWindows[cut].join() !== newGraph.topWindows[cut].join()) {
+      return {mapping,error:'The ordinary permutations differ at the outgoing cut.'};
     }
     const candidates = new Map();
     for (const p of newGraph.solid.filter(p => p >= start && p <= end)) {
-      const signature = cutSignature(newGraph,p,start-1);
+      const signature = cutSignature(newGraph,p,cut);
       if (candidates.has(signature)) return {mapping,error:'The local film correspondence is ambiguous.'};
       candidates.set(signature,p);
     }
@@ -1790,8 +1823,8 @@ sitemap: false
       if (p < start || p > end) {
         mapping[p] = p;
       } else {
-        const signature = cutSignature(oldGraph,p,start-1);
-        if (!candidates.has(signature)) return {mapping,error:'A bridge has no matching film at the left cut.'};
+        const signature = cutSignature(oldGraph,p,cut);
+        if (!candidates.has(signature)) return {mapping,error:'A bridge has no matching film at the outgoing cut.'};
         mapping[p] = candidates.get(signature);
         candidates.delete(signature);
       }
@@ -1824,11 +1857,11 @@ sitemap: false
     const beta = [...graph.beta.slice(0,start-1),...after,...graph.beta.slice(end)];
     const fullySolid = before.every((_,i)=>graph.solid.includes(start+i));
     const special = kind==='mixed' && specialMixedSwap(graph,start,...before);
-    const mutation = fullySolid && (kind==='braid' || special) ? end : null;
+    const mutation = fullySolid && (kind==='braid' || special) ? (graph.forward ? start : end) : null;
     const data = {id:kind+'-'+start,kind,start,end,before,after,beta,mutation,fullySolid,special,
       mapping:{},verified:false,reason:'',graph:null};
     try {
-      data.graph = QuiverFilm.compute(graph.n,beta,v);
+      data.graph = (graph.forward ? QuiverFilm.forward : QuiverFilm.glsbs)(graph.n,beta,v);
       const {mapping,error} = matchBridges(graph,data.graph,start,end);
       data.mapping = mapping;
       data.reason = error || compareMappedIce(mutation===null ? graph : mutateIce(graph,mutation),data.graph,mapping);
@@ -1843,7 +1876,7 @@ sitemap: false
   // permutation. B2 same-sign non-neighbors commute; B3 same-sign adjacent
   // generators obey iji=jij. No inverse cancellations of a positive braid.
   function enumerate(n,beta,v=[],current=null) {
-    const graph=current || QuiverFilm.compute(n,beta,v), moves=[];
+    const graph=current || QuiverFilm.forward(n,beta,v), moves=[];
     for (let t=0; t+1<beta.length; t++) {
       const a=beta[t], b=beta[t+1], i=Math.abs(a), j=Math.abs(b);
       if (Math.sign(a)!==Math.sign(b)) {
@@ -2066,8 +2099,8 @@ sitemap: false
   function localGraphs(local,before,after) {
     let g0=null,g1=null;
     try {
-      g0=QuiverFilm.compute(local.n,local.beforeWord,[]);
-      g1=QuiverFilm.compute(local.n,local.afterWord,[]);
+      g0=QuiverFilm.glsbs(local.n,local.beforeWord,[]);
+      g1=QuiverFilm.glsbs(local.n,local.afterWord,[]);
       const d0=checkLocal(g0,local.labels,before),d1=checkLocal(g1,local.labels,after);
       const squareDifferences=[];
       if(globalThis.QuiverMoves) {
@@ -2270,10 +2303,10 @@ sitemap: false
     let before=null,after=null,move=null;
     const differences=[];
     try {
-      before=QuiverFilm.compute(t.n,t.beforeWord,[]);
+      before=QuiverFilm.glsbs(t.n,t.beforeWord,[]);
       if(t.kind==='freeze')after=freezeNeighbors(before);
       else {
-        after=QuiverFilm.compute(t.n,t.afterWord,[]);
+        after=QuiverFilm.glsbs(t.n,t.afterWord,[]);
         if(t.kind==='delete')before=freezeNeighbors(before);
         else {
           move=verifyMove(t,before,after);
@@ -2495,7 +2528,7 @@ sitemap: false
   function compare(n, word, snapshot) {
     if (!snapshot.boundary) throw new Error('The chronological comparison requires a completed Bao–Ye stage.');
     const target = [...snapshot.target].reverse();
-    const graph = QuiverFilm.compute(n,word,target);
+    const graph = QuiverFilm.glsbs(n,word,target);
     const film = iceCounts(graph.solid,graph.frozen,graph.arrows);
     const paper = iceCounts(snapshot.active,snapshot.frozen,snapshot.edges);
     const obstructed = Object.keys(film).some(key => film[key] !== paper[key]);
@@ -2663,7 +2696,7 @@ sitemap: false
         graph = stages.get(step.stage).graph;
       } else {
         const previous = step.kind === 'freeze' ? recent.get(index-1) : null;
-        graph = previous ? previous.graph : QuiverFilm.compute(n,wordSlots.map(x=>x.letter).reverse(),contexts[step.stage].boundary);
+        graph = previous ? previous.graph : QuiverFilm.glsbs(n,wordSlots.map(x=>x.letter).reverse(),contexts[step.stage].boundary);
         if (step.kind === 'freeze') graph = freezeNeighbors(graph,mapping[step.focus]);
       }
       const hollow = new Set(graph.hollow), frozen = new Set(graph.frozen);
@@ -2728,23 +2761,26 @@ sitemap: false
       Math.abs(shift)<=5+Math.ceil((3*(g.beta.length+1)+2)/g.n);
   }
 
-  function build(g, periods = 1, extraLift = null, forward = false) {
+  function build(g, periods = 1, extraLift = null, transposeAxes = false) {
     const {n,beta,topWindows,bottomWindows} = g;
     if (!Number.isInteger(periods) || periods < 1 || periods > 5) {
       throw new Error('Display one to five consecutive affine periods.');
     }
+    const markedRight = g.forward || transposeAxes;
     const m = beta.length;
+    // The empty graph consists of n intervals with their right ends marked.
+    const duration = m || (markedRight ? 1 : 0);
     const hollow = new Set(g.hollow), solid = new Set(g.solid);
     const primary = id => 1 <= id && id <= n * periods;
     const basis = Array.from({length:n},(_,index) => [[topWindows[0][index],index+1,0]]);
     const events = [];
 
-    // Follow each representative from the marked boundary. At a hollow
+    // Follow each representative from the left boundary. At a hollow
     // crossing only its active coordinate changes. Retain the integer lifts
     // even when a strand leaves the initial coordinate window.
     for (let c=0; c<m; c++) {
       const slot = c+1, letter = beta[c], color = Math.abs(letter);
-      const rowCrossing = forward ? letter < 0 : letter > 0;
+      const rowCrossing = transposeAxes ? letter < 0 : letter > 0;
       const axis = rowCrossing ? 1 : 0;
       const swappable = hollow.has(slot);
       if (swappable === solid.has(slot)) throw new Error('Missing or ambiguous crossing at slot '+slot+'.');
@@ -2789,17 +2825,18 @@ sitemap: false
 
     const strands = [], segments = [], leftBoundary = [], rightBoundary = [];
     const byId = new Map();
-    const bounds = {x:[Infinity,-Infinity],y:[Infinity,-Infinity],t:[0,m]};
+    const bounds = {x:[Infinity,-Infinity],y:[Infinity,-Infinity],t:[0,duration]};
     const ids = [...visible].sort((a,b) => a-b);
     for (const id of ids) {
       const ghost = !primary(id), base = mod(id-1,n), displacement = id-1-base;
       const points = basis[base].map(([x,y,t]) => [x+displacement,y+displacement,t]);
+      if (!m && duration) points.push([points[0][0], points[0][1], 1]);
       const strand = {id,ghost,points};
       strands.push(strand);
       byId.set(id,strand);
-      leftBoundary.push({point:points[0],strand:id,ghost,marked:!forward || m===0});
-      rightBoundary.push({point:points[m],strand:id,ghost,marked:forward});
-      for (let t=0; t<=m; t++) {
+      leftBoundary.push({point:points[0],strand:id,ghost,marked:!markedRight});
+      rightBoundary.push({point:points[duration],strand:id,ghost,marked:markedRight});
+      for (let t=0; t<=duration; t++) {
         const [x,y] = points[t];
         bounds.x[0]=Math.min(bounds.x[0],x); bounds.x[1]=Math.max(bounds.x[1],x);
         bounds.y[0]=Math.min(bounds.y[0],y); bounds.y[1]=Math.max(bounds.y[1],y);
@@ -2829,7 +2866,7 @@ sitemap: false
         if (shift===0) { event.participants=participants; event.bridge=bridge; }
       }
     }
-    return {n,m,periods,bounds,strands,segments,bridges,leftBoundary,rightBoundary,events};
+    return {n,m:duration,periods,bounds,strands,segments,bridges,leftBoundary,rightBoundary,events};
   }
 
   globalThis.QuiverPlabicGeometry = Object.freeze({build,onCoordinatePlane,bridgeEndpoints,inTrackingRange});
@@ -2886,7 +2923,7 @@ sitemap: false
     function state(index) {
       if(cache.has(index))return cache.get(index);
       const f=trace.frame(index), u=trace.pair(index).paperProduct;
-      const native=QuiverFilm.compute(model.n,f.graph.beta.map(letter=>-letter),u);
+      const native=QuiverFilm.glsbs(model.n,f.graph.beta.map(letter=>-letter),u);
       const labels={}, origins={}; let marker=null;
       for(const token of f.tokens){
         labels[token.rawPosition]=token.label;
@@ -2957,7 +2994,7 @@ sitemap: false
         lift.events[selection.slot-1]?.lifts.find(l=>l.shift===selection.shift)?.bridge : null;
       const labeledIce={vertices:g.solid.map(p=>bySlot[p]),frozen:g.frozen.map(p=>bySlot[p]),
         arrows:g.arrows.map(([a,b,w])=>[bySlot[a],bySlot[b],w])};
-      return {word:view.word,terminalTarget:view.target,cutWindows:g.topWindows,slots:view.tokens,
+      return {word:view.word,...(g.forward?{initialTarget:view.target,markedBoundary:'right'}:{terminalTarget:view.target,markedBoundary:'left'}),cutWindows:g.topWindows,slots:view.tokens,
         labeledIce,baoYeIce:view.paperSeed,
         ...(match?{trackingStatus:match.status}:{}),
         selectedBridge:picked?{slot:picked.slot,label:bySlot[picked.slot],shift:picked.shift,
@@ -3943,7 +3980,7 @@ sitemap: false
         const r=s.selected?3.7:2.6;
         element(world,'rect',{x:f(x-r),y:f(y-r),width:r*2,height:r*2,rx:.45,
           fill:s.marked?(s.selected?squareColor:active):paper,stroke:s.selected?squareColor:s.marked?active:thread,
-          'stroke-width':s.selected?1.8:1.2,opacity:s.ghost?.56:1,'data-boundary':s.side});
+          'stroke-width':s.selected?1.8:1.2,opacity:s.ghost?.56:1,'data-boundary':s.side,'data-marked':String(s.marked)});
       }
       const radius=s.r??2.6;
       for(const edge of items) {
@@ -4103,6 +4140,7 @@ sitemap: false
   function subscript(i) { return String(i).replace(/\d/g, c => '₀₁₂₃₄₅₆₇₈₉'[Number(c)]); }
   const product = letters => letters?.length ? letters.map(i=>'s'+subscript(i)).join('') : 'e';
   const signed = i => i<0 ? '−'+Math.abs(i) : String(i);
+  const generator = (i,n) => (i<0?'−':'')+Math.abs(i)%n;
   const label = id => id == null ? '' : String(id).includes(',') ? '('+id+')' : String(id);
   const point = v => '('+v.join(', ')+')';
   function origin(t) { return t?.marker ? 'marker' : t?.originalPosition!=null ? 'β['+t.originalPosition+']' : ''; }
@@ -4195,7 +4233,7 @@ sitemap: false
     followSelect.onchange=()=>{if(followSelect.value)selectLabel(followSelect.value,0,periods);else clearTracking();};
     const stages=node('div','pg-stage');
     const key=node('div','pg-legend');
-    for(const [symbol,text] of [['●','Black bridge endpoint'],['○','White bridge endpoint'],['▪','Marked left boundary'],['▫','Unmarked right boundary'],['┆','Periodic translate']]) {
+    for(const [symbol,text] of [['●','Black bridge endpoint'],['○','White bridge endpoint'],['▪','Marked end'],['▫','Unmarked end'],['┆','Periodic translate']]) {
       const item=node('span');item.append(arrowGlyph(symbol),text);key.append(item);
     }
     const freezeLegend=node('span','pg-freeze-legend');
@@ -4207,9 +4245,9 @@ sitemap: false
     const inspection=node('div','pg-inspections');inspector.append(inspection);
     const convention=details('Graph and affine lift conventions');
     const notes=node('div','pg-conventions');
-    notes.append(node('p','','Time increases from the left cut to the right cut. At each cut, the dots have coordinates (x,y,t) = (wₜ(y), y, t). Red projects to (t,y) and blue to (t,x). The affine deck translation is (x,y,t) ↦ (x+n,y+n,t).'));
+    notes.append(node('p','','Time increases from the left cut to the right cut. At each cut, the dots have coordinates (x,y,t) = (zₜ(y), y, t). Red projects to (t,y) and blue to (t,x). The affine deck translation is (x,y,t) ↦ (x+n,y+n,t).'));
     notes.append(node('p','','In 3D the red projection lies on x = 0 and the blue projection on y = 0. Select a solid bridge to trace each endpoint perpendicularly to both planes. For lift k, add k·n to the original x and y coordinates before projecting.'));
-    notes.append(node('p','','A hollow step exchanges two strands in its active projection. A solid step adds a bridge at the midtime between the two cuts. In increasing active coordinate, its ends are black then white for a positive letter, white then black for a negative letter. Left boundary vertices are marked. Right boundary vertices give the target permutation.'));
+    notes.append(node('p','','A hollow step exchanges two strands in its active projection. A solid step adds a bridge at the midtime between the two cuts. In increasing active coordinate, its ends are black then white for a positive letter, white then black for a negative letter. Filled squares mark the boundary where the residual is e. Open squares lie at the target v.'));
     const reference=node('a','','GLSBS, §3.2, Definition 3.4');reference.href='https://arxiv.org/html/2210.04778v3#S3.SS2';
     notes.append(node('p','','The view shows complete strand lifts starting in the chosen period(s), with translated neighbors added wherever needed to include every bridge orbit and seam connection.'));
     const articles=node('p','pg-sources');articles.append(reference);
@@ -4346,7 +4384,7 @@ sitemap: false
       return true;
     }
     function commonRange(side,slots,name) {
-      const m=side.word.length;if(crop==='full'||!m)return [0,m];
+      const m=side.word.length;if(crop==='full'||!m)return [0,m||Number(!!side.graph.forward)];
       const explicit=ctx[name+'Slots'];
       let affected=Array.isArray(explicit)?slots:slots.filter(p=>{
         const t=findSlot(side,p);return t.marker || t.originalPosition===ctx.crossedPosition || t.originalPosition===ctx.scanPosition;
@@ -4363,7 +4401,7 @@ sitemap: false
     function card(side,name,caption) {
       const box=node('section','pg-card'), top=node('div','pg-cardhead');
       box.dataset.side=name;box.setAttribute('aria-label',caption+' plabic graph');
-      const topName=node('strong','pg-card-name',caption), target=node('span','pg-target','Target '+product(side.target));
+      const topName=node('strong','pg-card-name',caption), target=node('span','pg-target','Target '+product(side.target.map(i=>i%side.graph.n)));
       top.append(topName,target);
       const bounds=node('span','pg-bounds');top.append(bounds);
       const endpoints=node('div','pg-bridge-readout');
@@ -4378,8 +4416,8 @@ sitemap: false
       const wordStrip=node('div','pg-word');
       wordStrip.setAttribute('role','group');wordStrip.setAttribute('aria-label',caption+' chronological word');
       const foot=node('div','pg-cardfoot');
-      const readingLink=node('a','figure-link','Read this chronological gallery in Bao–Ye order');
-      readingLink.href=QuiverRichardsonReading.url(location.href,{n:side.graph.n,beta:side.word,v:side.target},'richardson');
+      const readingLink=node('a','figure-link','View the signed Richardson scan');
+      readingLink.href=QuiverRichardsonReading.url(location.href,{n:side.graph.n,beta:side.graph.forward?side.word:[...side.word].reverse(),v:side.graph.forward?side.target:[...side.target].reverse()},'richardson');
       box.append(top,wordStrip,foot,figures,readingLink);stages.append(box);
       return {side,name,box,bounds,figures,panes,wordStrip,foot,endpoints,geometry:geometry(side),slots:stageSlots(side,name)};
     }
@@ -4429,12 +4467,12 @@ sitemap: false
     function fillCard(c) {
       const chosen=selected(c.side),items=[...c.side.tokens].sort((a,b)=>a.rawPosition-b.rawPosition);
       const taps=items.map(t=>{
-        const letter=c.side.word[t.rawPosition-1],b=action(signed(letter),()=>choose(t,!!ctx.trackingScope || (ctx.kind==='word' && !before)),'pg-letter');
+        const letter=c.side.word[t.rawPosition-1],b=action(generator(letter,c.side.graph.n),()=>choose(t,!!ctx.trackingScope || (ctx.kind==='word' && !before)),'pg-letter');
         b.dataset.rawSlot=t.rawPosition;
         const source=origin(t), role=t.hollow?'hollow':('solid '+label(t.label));
         const marked=c.slots.includes(t.rawPosition);b.classList.toggle('pg-marked',marked);b.classList.toggle('pg-marker',!!t.marker);
         b.setAttribute('aria-pressed',String(t.rawPosition===chosen?.rawPosition));
-        const accessible=(c.name==='before'?'Before':'After')+' slot '+t.rawPosition+', '+source+', '+signed(letter)+', '+role;
+        const accessible=(c.name==='before'?'Before':'After')+' slot '+t.rawPosition+', '+source+', '+generator(letter,c.side.graph.n)+', '+role;
         b.setAttribute('aria-label',accessible);b.title=accessible;return b;
       });
       if(!taps.length)taps.push(node('span','pg-empty-word','Empty word'));
@@ -4488,14 +4526,14 @@ sitemap: false
         const slot=t.rawPosition,e=c.geometry.events.find(x=>x.slot===slot);
         if(!e){inspection.append(d);continue;}
         const dl=node('dl');
-        detailRow(dl,'Crossing',signed(c.side.word[slot-1])+' · chronological slot '+slot+' · '+origin(t));
+        detailRow(dl,'Crossing',generator(c.side.word[slot-1],c.side.graph.n)+' · chronological slot '+slot+' · '+origin(t));
         detailRow(dl,'Vertex',t.hollow?'Hollow (no bridge)':label(t.label)+' · '+(t.frozen?'frozen':'mutable'));
         const lift=bridgeLift(c,slot);
         if(lift?.bridge){const b=lift.bridge;detailRow(dl,'Bridge at t = '+(slot-.5),b.colors.map((color,i)=>color+' '+point(i===0?b.a:b.b)).join(' ↔ '));}
         else if(e.hollow){detailRow(dl,'Hollow crossing','Two distinct strands; no graph vertex at their projected intersection.');}
         const beforeWindow=c.side.graph.topWindows[slot-1], afterWindow=c.side.graph.topWindows[slot];
-        detailRow(dl,'w at t = '+(slot-1),'['+beforeWindow.join(', ')+']');
-        detailRow(dl,'w at t = '+slot,'['+afterWindow.join(', ')+']');
+        detailRow(dl,'z at t = '+(slot-1),'['+beforeWindow.join(', ')+']');
+        detailRow(dl,'z at t = '+slot,'['+afterWindow.join(', ')+']');
         for(const p of lift?.participants||e.participants||[])detailRow(dl,'Strand '+p.strand,point(p.a)+' → '+point(p.b));
         d.append(dl);inspection.append(d);
       }
@@ -4592,6 +4630,8 @@ sitemap: false
         if(matched?.rawPosition!==ctx.selectedSlot){byBridge=false;bridgePick=null;}
         selection=findSlot(inAfter,ctx.selectedSlot);
       }
+      key.children[2].lastChild.textContent=after.graph.forward?'Marked right boundary':'Marked left boundary';
+      key.children[3].lastChild.textContent=after.graph.forward?'Unmarked left boundary':'Unmarked right boundary';
       const prefix=ctx.presentation || 'Chronological proof gallery · all-barred reversed word with a positive marker during the sweep';
       description.textContent=prefix;
       freezeLegend.hidden=ctx.kind!=='freeze'||!ctx.newlyFrozen?.length;
@@ -4991,21 +5031,19 @@ sitemap: false
   globalThis.QuiverSweepView=Object.freeze({create});
 })();
 </script>
-<script>/* The based gallery is entered in chronological order. Each occurrence keeps
-   its original slot when the two tracks are placed in the positive presentation. */
+<script>/* Section 4 uses the signed PDS on β. The scan and paper fields belong
+   to the independent Bao–Ye calculation on its positive unfolding Ω. */
 (() => {
   'use strict';
   const reverse = letters => [...letters].reverse();
-  const product = letters => letters.length ? letters.map(i => 's' + String(i).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d])).join('') : 'e';
   const list = positions => positions.length ? positions.join(', ') : 'none';
-  const signed = letter => (letter < 0 ? '−' : '+') + Math.abs(letter);
   const tuple = word => '(' + word.join(', ') + ')';
 
   function compute(n, beta, v) {
     const occurrences = beta.map((value, index) => ({value, slot: index + 1}));
     const negative = occurrences.filter(entry => entry.value < 0);
     const positive = occurrences.filter(entry => entry.value > 0);
-    const rows = [...reverse(negative), ...positive];
+    const rows = [...positive, ...reverse(negative)];
     const omega = rows.map(row => Math.abs(row.value));
     const paper = QuiverPaper.computeInPaperOrder(n, omega, v);
     const byPosition = new Map(paper.stages.map(stage => [stage.selectedPaperPosition, stage]));
@@ -5024,17 +5062,13 @@ sitemap: false
   function url(base, reading, view) {
     const link = new URL(base);
     link.search = '';
-    const raw = view === 'words';
-    const original = raw || view === 'richardson' || view === 'proof';
+    const original = ['words','graph','richardson','proof'].includes(view);
     link.searchParams.set('n', reading.n);
     link.searchParams.set('beta',(original ? reading.beta : reading.omega).join(',') || 'e');
-    link.searchParams.set(raw ? 'c' : 'v', reading.v.join(',') || 'e');
+    link.searchParams.set('v', reading.v.join(',') || 'e');
     if (!original && reading.beta.some(i => i < 0)) link.searchParams.set('gallery',reading.beta.join(','));
-    if (raw) {
-      link.searchParams.set('reading','right');
-      link.searchParams.set('relation','none');
-    }
-    link.hash = {words:'word-moves', sweep:'induction', recursion:'bao-ye', proof:'film-proof', chronological:'chronological-proof', richardson:'richardson'}[view];
+    if (view === 'words') link.searchParams.set('relation','none');
+    link.hash = {graph:'graph-and-films', words:'word-moves', sweep:'induction', recursion:'bao-ye', proof:'film-proof', chronological:'chronological-proof', richardson:'richardson'}[view];
     return link.href;
   }
 
@@ -5052,58 +5086,68 @@ sitemap: false
     return {nodes,edges};
   }
 
+  function scanTable(caption, headings, rows) {
+    const scroller = element('div',undefined,'rr-table');
+    const table = element('table');
+    table.append(element('caption',caption,'sr'));
+    const head = table.createTHead().insertRow();
+    for (const title of headings) {
+      const th = element('th',title);
+      th.scope = 'col';
+      head.append(th);
+    }
+    const body = table.createTBody();
+    for (const {selected,cells} of rows) {
+      const tr = body.insertRow();
+      if (selected) tr.classList.add('rr-selected');
+      for (const value of cells) tr.insertCell().textContent = value;
+    }
+    if (!rows.length) {
+      const cell = body.insertRow().insertCell();
+      cell.colSpan = headings.length;
+      cell.textContent = 'The empty word has product e.';
+    }
+    scroller.append(table);
+    return scroller;
+  }
+
   function render(host, reading) {
     const {n,beta,v,omega,scan,paper} = reading;
-    const selected = scan.filter(row => row.stage);
-    const intro = element('div', undefined, 'rr-intro');
-    intro.append(element('h2','Richardson / Bao–Ye reading'),
-      element('p','Read the signed gallery in chronological order. Let N and P be the lists of absolute generator indices on the negative and positive tracks. The terminal codistance is read from y⁻¹x, so the negative steps appear in reverse order. Append P and keep the target v fixed.'));
+    const film = QuiverFilm.forward(n,beta,v);
+    const color = letter => Math.abs(letter) % n;
+    const signed = letter => (letter < 0 ? '−' : '') + color(letter);
+    const product = letters => letters.map(i => 's' + String(color(i)).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d])).join('') || 'e';
+    const intro = element('div',undefined,'rr-intro');
+    intro.append(element('h2','Richardson reading on B₋\\G'),
+      element('p','A flag is a coset B₋g, with G acting on the right. Read products from left to right, so (uv)(h) = v(u(h)).'));
     const words = element('div',undefined,'rr-words');
     function wordRow(label, value) {
       const row = element('div');
       row.append(element('span',label),element('strong',value));
       return row;
     }
-    words.append(wordRow('Chronological β',tuple(beta.map(signed))),
-      wordRow('Ω = rev(N) P',tuple(omega)),wordRow('Terminal v',product(v)));
+    words.append(wordRow('Signed word β',tuple(beta.map(signed))),
+      wordRow('Left boundary v',product(v)),wordRow('Right boundary', 'e'),
+      wordRow('Unfolding Ω = P rev(N)',tuple(omega.map(color))));
     intro.append(words);
 
     const content = element('div',undefined,'rr-content');
     const left = element('section',undefined,'rr-scan');
-    left.append(element('h3','Leftmost subexpression of Ω'),
-      element('p','Read Ω from left to right. Select i when sᵢ shortens the residual by left multiplication. At each selection the product grows from u to u sᵢ.'));
-    const table = element('table');
-    const caption = element('caption','Occurrence map and selected products','sr');
-    const head = table.createTHead().insertRow();
-    for (const title of ['Ω slot','Generator','Source in β','Decision','Product u','Residual u⁻¹v']) {
-      const th = element('th',title);
-      th.scope = 'col';
-      head.append(th);
-    }
-    table.prepend(caption);
-    const body = table.createTBody();
-    for (const row of scan) {
-      const tr = body.insertRow();
-      if (row.stage) tr.classList.add('rr-selected');
-      for (const value of [row.position, product([row.letter]), row.slot+' ('+signed(row.value)+')',
-        row.stage ? 'Select '+row.stage.stage : 'Skip', row.stage ? product(row.previous)+' → '+product(row.prefix) : product(row.prefix), product(row.residual)]) {
-        tr.insertCell().textContent = value;
-      }
-    }
-    if (!scan.length) {
-      const cell = body.insertRow().insertCell();
-      cell.colSpan = 6;
-      cell.textContent = 'The empty word has selected product e.';
-    }
-    const scroller = element('div',undefined,'rr-table');
-    scroller.append(table);
-    left.append(scroller,
-      element('p','Selected Ω slots: '+list(selected.map(row=>row.position))+'. Signed β slots in that order: '+list(selected.map(row=>row.slot))+'.','rr-result'));
+    const hollow = new Set(film.hollow);
+    const rows = film.topWindows.map((window,c) => {
+      const letter = beta[c-1];
+      return {selected:hollow.has(c),cells:[c, c ? signed(letter) : '—',
+        c ? (letter > 0 ? 'Red · rows' : 'Blue · columns') : 'Start',
+        c ? (hollow.has(c) ? 'Hollow' : 'Solid') : '—', '['+window.join(', ')+']']};
+    });
+    left.append(element('h3','Positive distinguished subexpression of β'),
+      element('p','Start at z₀ = v. Red i sorts adjacent rows by sᵢz. Blue −i sorts adjacent columns by zsᵢ. A descent gives a hollow crossing. Otherwise the crossing is solid.'),
+      scanTable('Signed scan from v to e',['Cut c','Letter','Sort','Crossing','Residual window'],rows),
+      element('p','Hollow positions in β · '+list(film.hollow)+'. Solid positions · '+list(film.solid)+'.','rr-result'));
     const right = element('section',undefined,'rr-quiver');
-    right.append(element('h3','Bao–Ye quiver on Ω'));
     const graph = element('div',undefined,'rr-graph');
-    const {nodes,edges} = seedGraph(paper.final);
-    right.append(graph,element('p','Circle = mutable. Square = frozen. Labels (i,k) count the surviving occurrences on Ω.'));
+    right.append(element('h3','Film quiver on β'),graph,
+      element('p','Each solid crossing starts a soap film moving right. Circles mark films that close. Squares mark films still open at cut '+beta.length+'.'));
     content.append(left,right);
 
     const links = element('div',undefined,'rr-links');
@@ -5112,24 +5156,43 @@ sitemap: false
       a.href = url(location.href,reading,view);
       return a;
     }
-    const operations = link('See Bao–Ye operations on Ω','sweep');
-    const firstOp = new URL(operations.href);
-    if (paper.stages.length) firstOp.searchParams.set('op','1');
-    operations.href = firstOp.href;
-    links.append(link('Walk through Ω','sweep'),operations);
+    links.append(link('Follow the films on β','graph'),link('Explore word moves on β','words'),
+      link('Walk through Ω','sweep'));
+    if (paper.stages.length) {
+      const operations = link('See Bao–Ye operations on Ω','sweep');
+      const firstOp = new URL(operations.href);
+      firstOp.searchParams.set('op','1');
+      operations.href = firstOp.href;
+      links.append(operations);
+    }
+
     const details = element('details',undefined,'rr-details');
-    details.append(element('summary','Compare the raw chronological film'));
-    const rawText = element('p');
-    details.append(rawText,link('Open raw film on β','words'));
+    details.append(element('summary','Compare the Bao–Ye seed on Ω = P rev(N)'),
+      element('p','Read the red letters P in order, then the blue letters N in reverse without signs. The leftmost selection for v in Ω can use different positions in β from the signed scan.'));
+    const comparison = element('div',undefined,'rr-content');
+    const unfolded = element('section',undefined,'rr-scan');
+    const selected = scan.filter(row => row.stage);
+    unfolded.append(element('h3','Leftmost subexpression of Ω'),
+      scanTable('Bao–Ye selection and source positions',['Ω slot','Generator','Source in β','Decision','Product u','Residual u⁻¹v'],
+        scan.map(row => ({selected:!!row.stage,cells:[row.position,product([row.letter]),row.slot+' ('+signed(row.value)+')',
+          row.stage ? 'Select '+row.stage.stage : 'Skip',product(row.prefix),product(row.residual)]}))),
+      element('p','Selected slots in Ω · '+list(selected.map(row=>row.position))+'. Source positions in β · '+list(selected.map(row=>row.slot))+'.','rr-result'));
+    const seed = element('section',undefined,'rr-quiver');
+    const seedHost = element('div',undefined,'rr-graph');
+    seed.append(element('h3','Bao–Ye quiver on Ω'),seedHost,
+      element('p','Labels (i,k) count surviving occurrences of i in Ω. The film quiver on the positive word Ω reverses these arrows.'));
+    comparison.append(unfolded,seed);
+    details.append(comparison);
     details.addEventListener('toggle',() => {
-      if (!details.open || rawText.textContent) return;
-      try {
-        const raw = QuiverFilm.compute(n,beta,v);
-        rawText.textContent='The raw film starts at the right boundary v and scans β from its last slot. Its hollow slots in scan order are '+list(reverse(raw.hollow))+'. The normalized Bao–Ye selection uses signed slots '+list(selected.map(row=>row.slot))+'. These are separate seed computations.';
-      } catch (err) { rawText.textContent='Raw film: '+err.message; }
+      if (!details.open || seedHost.firstChild) return;
+      const {nodes,edges} = seedGraph(paper.final);
+      for (const node of nodes) node.label = node.label.replace('('+n+',','(0,');
+      QuiverDraw.quiver(seedHost,{nodes,edges,ariaLabel:'Bao–Ye ice quiver for Ω'});
     });
     host.replaceChildren(intro,content,links,details);
-    QuiverDraw.quiver(graph,{nodes,edges,ariaLabel:'Bao–Ye ice quiver for the normalized word Ω'});
+    const frozen = new Set(film.frozen);
+    const nodes = film.solid.map(id => ({id,label:String(id),frozen:frozen.has(id)}));
+    QuiverDraw.quiver(graph,{nodes,edges:film.arrows,ariaLabel:'Film ice quiver for the signed word β'});
   }
 
   globalThis.QuiverRichardsonReading = Object.freeze({compute, seedGraph, url, render});
@@ -5140,10 +5203,10 @@ sitemap: false
 (() => {
   'use strict';
 
-  const product = word => word.length ? word.map(i => 's'+String(i).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])).join('') : 'e';
-  const label = id => '('+id+')';
-  const labels = ids => ids.map(label).join(', ') || 'none';
-  const signed = i => (i>0?'+':'−')+Math.abs(i);
+  const product = (word,n) => word.length ? word.map(i => 's'+String(i%n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])).join('') : 'e';
+  const label = (id,n) => ('('+id+')').replace('('+n+',','(0,');
+  const labels = (ids,n) => ids.map(id=>label(id,n)).join(', ') || 'none';
+  const signed = (i,n) => (i>0?'+':'−')+Math.abs(i)%n;
 
   function frames(reading) {
     const snapshots=reading.paper.snapshots;
@@ -5161,12 +5224,12 @@ sitemap: false
     return result;
   }
 
-  function title(frame){
+  function title(frame,n){
     const {kind,row,snapshot}=frame;
     if(kind==='initial')return 'Initial seed';
     const slot='Ω['+row.position+']';
-    if(kind==='scan')return (row.stage?'Select ':'Skip ')+product([row.letter])+' at '+slot;
-    return 'Stage '+snapshot.stage+' · '+({mutate:'Mutate '+label(snapshot.focus),freeze:'Freeze neighbors of '+label(snapshot.focus),delete:'Delete '+label(snapshot.focus)})[kind];
+    if(kind==='scan')return (row.stage?'Select ':'Skip ')+product([row.letter],n)+' at '+slot;
+    return 'Stage '+snapshot.stage+' · '+({mutate:'Mutate '+label(snapshot.focus,n),freeze:'Freeze neighbors of '+label(snapshot.focus,n),delete:'Delete '+label(snapshot.focus,n)})[kind];
   }
 
   function node(tag, text, cls){
@@ -5199,11 +5262,12 @@ sitemap: false
     picker.onchange=()=>go(Number(picker.value));
 
     function show(){
+      const n=reading.n;
       const frame=steps[cursor],{kind,row,snapshot}=frame;
       host.dataset.kind=kind;host.dataset.frame=String(cursor);
       if(row){host.dataset.position=row.position;host.dataset.source=row.slot;}
       else{delete host.dataset.position;delete host.dataset.source;}
-      stepTitle.textContent=title(frame);
+      stepTitle.textContent=title(frame,n);
       picker.value=String(cursor);
       prev.disabled=cursor===0;next.disabled=cursor===steps.length-1;
       const scanned=row?.position||0;
@@ -5214,31 +5278,31 @@ sitemap: false
         if(here)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');
       }
       if(!row){
-        position.textContent='Fixed target v = '+product(reading.v)+'.';
+        position.textContent='Fixed target v = '+product(reading.v,n)+'.';
         rule.textContent=reading.scan.length?'Read Ω from its first slot. Each selection is followed by its mutations, freezing and deletion.':'Ω is empty. The initial seed is the final seed.';
-        eq.textContent='Selected u = e · residual u⁻¹v = '+product(reading.v);
+        eq.textContent='Selected u = e · residual u⁻¹v = '+product(reading.v,n);
       }else{
-        position.textContent='Ω['+row.position+'] = '+row.letter+' comes from β['+row.slot+'] = '+signed(row.value)+'. Fixed target v = '+product(reading.v)+'.';
-        eq.textContent='Selected u = '+(kind==='scan'&&row.stage?product(row.previous)+' → ':'')+product(row.prefix)+' · residual u⁻¹v = '+product(row.residual);
+        position.textContent='Ω['+row.position+'] = '+(row.letter%n)+' comes from β['+row.slot+'] = '+signed(row.value,reading.n)+'. Fixed target v = '+product(reading.v,n)+'.';
+        eq.textContent='Selected u = '+(kind==='scan'&&row.stage?product(row.previous,n)+' → ':'')+product(row.prefix,n)+' · residual u⁻¹v = '+product(row.residual,n);
         if(kind==='scan'){
           const length=row.residual.length+(row.stage?1:0);
-          rule.textContent='Testing '+product([row.letter])+' on the left of the residual '+(row.stage?'shortens':'increases')+' its length from '+length+' to '+(length+(row.stage?-1:1))+'. '+(row.stage?'Append '+product([row.letter])+' on the right of u.':'Keep u and the current seed.');
+          rule.textContent='Testing '+product([row.letter],n)+' on the left of the residual '+(row.stage?'shortens':'increases')+' its length from '+length+' to '+(length+(row.stage?-1:1))+'. '+(row.stage?'Append '+product([row.letter],n)+' on the right of u.':'Keep u and the current seed.');
         }else if(kind==='mutate'){
-          rule.textContent='Mutate at pivot '+label(snapshot.focus)+'. The ordered pivots for this stage are '+snapshot.mutations.map(label).join(' → ')+'.';
+          rule.textContent='Mutate at pivot '+label(snapshot.focus,n)+'. The ordered pivots for this stage are '+snapshot.mutations.map(id=>label(id,n)).join(' → ')+'.';
         }else if(kind==='freeze'){
-          rule.textContent='Freeze every mutable neighbor of '+label(snapshot.focus)+' in the current quiver. Newly frozen: '+labels(snapshot.newlyFrozen)+'.';
+          rule.textContent='Freeze every mutable neighbor of '+label(snapshot.focus,n)+' in the current quiver. Newly frozen: '+labels(snapshot.newlyFrozen,n)+'.';
         }else{
-          rule.textContent='Delete '+label(snapshot.focus)+' after freezing its mutable neighbors. This completes stage '+snapshot.stage+'.';
+          rule.textContent='Delete '+label(snapshot.focus,n)+' after freezing its mutable neighbors. This completes stage '+snapshot.stage+'.';
         }
       }
       const rendered=QuiverRichardsonReading.seedGraph(snapshot);
-      const nodes=rendered.nodes.map(n=>({...n,highlight:n.id===snapshot.focus||snapshot.newlyFrozen.includes(n.id)}));
-      QuiverDraw.quiver(graph,{...rendered,nodes,ariaLabel:'Bao–Ye ice quiver, '+title(frame)});
-      const post=kind==='scan'&&row.stage?'Seed before stage '+row.stage.stage:kind==='scan'?'Seed after '+frame.completedStages+' completed stages':title(frame);
-      caption.textContent=post+'. Circles are mutable. Squares are frozen.';
+      const nodes=rendered.nodes.map(item=>({...item,label:label(item.id,n),highlight:item.id===snapshot.focus||snapshot.newlyFrozen.includes(item.id)}));
+      QuiverDraw.quiver(graph,{...rendered,nodes,ariaLabel:'Bao–Ye ice quiver, '+title(frame,n)});
+      const post=kind==='scan'&&row.stage?'Seed before stage '+row.stage.stage:kind==='scan'?'Seed after '+frame.completedStages+' completed stages':title(frame,n);
+      caption.textContent=post+'. Circles are mutable. Squares are frozen. The red film quiver on Ω reverses the Bao–Ye arrows.';
       const mutable=nodes.filter(n=>!n.frozen).map(n=>n.id);
-      const arrows=rendered.edges.map(([a,b,w])=>label(a)+' → '+label(b)+(String(w)==='1'?'':' × '+w));
-      data.replaceChildren(node('p','Mutable: '+labels(mutable)),node('p','Frozen: '+labels(snapshot.frozen)),node('p','Ice arrows: '+(arrows.join(', ')||'none')));
+      const arrows=rendered.edges.map(([a,b,w])=>label(a,n)+' → '+label(b,n)+(String(w)==='1'?'':' × '+w));
+      data.replaceChildren(node('p','Mutable: '+labels(mutable,n)),node('p','Frozen: '+labels(snapshot.frozen,n)),node('p','Ice arrows: '+(arrows.join(', ')||'none')));
       if(renderPositiveGraph)renderPositiveGraph(positiveGraph,reading,frame);
     }
 
@@ -5253,11 +5317,11 @@ sitemap: false
       reading=model;steps=frames(model);scanIndices.clear();
       steps.forEach((f,i)=>{if(f.kind==='scan')scanIndices.set(f.row.position,i);});
       cursor=Math.max(0,Math.min(steps.length-1,Number.isSafeInteger(start)?start:0));
-      picker.replaceChildren(...steps.map((f,i)=>new Option((i+1)+' / '+steps.length+' · '+title(f),String(i))));
+      picker.replaceChildren(...steps.map((f,i)=>new Option((i+1)+' / '+steps.length+' · '+title(f,reading.n),String(i))));
       strip.replaceChildren(...reading.scan.map(row=>{
-        const button=node('button',String(row.letter));
+        const button=node('button',String(row.letter%reading.n));
         button.type='button';
-        button.title='Ω['+row.position+'] from β['+row.slot+'] = '+signed(row.value);
+        button.title='Ω['+row.position+'] from β['+row.slot+'] = '+signed(row.value,reading.n);
         button.setAttribute('aria-label','Read '+button.title);
         button.onclick=()=>go(scanIndices.get(row.position));
         return button;
@@ -6398,7 +6462,7 @@ sitemap: false
 
   function actual(n, beta, target) {
     try {
-      const {solid, hollow, frozen, arrows} = QuiverFilm.compute(n, beta, target);
+      const {solid, hollow, frozen, arrows} = QuiverFilm.glsbs(n, beta, target);
       return {beta, target, solid, hollow, frozen, arrows};
     } catch (e) {
       if (e.message === 'The word β has no distinguished subexpression for this boundary permutation.') return null;
@@ -6899,7 +6963,7 @@ sitemap: false
   const mod=(i,n)=>((i%n)+n)%n;
   const at=(w,h)=>w[mod(h-1,w.length)]+w.length*Math.floor((h-1)/w.length);
   const near=(a,b)=>Math.abs(a-b)<1e-7;
-  const signed=i=>i<0?'−'+(-i):String(i);
+  const signed=(i,n)=>(i<0?'−':'')+String(Math.abs(i)%n);
   function runs(heights) {
     const parts=[];
     for(const h of heights){
@@ -6982,15 +7046,15 @@ sitemap: false
     if(!film)return {sections:[],faces:[]};
     const sections=film.cuts.map((record,c)=>section(graph.topWindows[c],record,c));
     const faces=[],solid=new Set(graph.solid);
-    for(let slot=1;slot<=birth;slot++){
+    for(let slot=birth;slot<=graph.beta.length;slot++){
       const c=slot-1,mid=c+.5,left=sections[c],right=sections[slot],letter=graph.beta[c];
       const movingAxis=letter>0?1:0;
       const window=letter>0?graph.topWindows[c]:graph.bottomWindows[c];
       const point=(h,time)=>movingAxis===1?[at(window,h),h,time]:[h,at(window,h),time];
       if(slot===birth){
-        assertGeometry(left.length===1,'the birth has several components');
+        assertGeometry(right.length===1,'the birth must have one component');
         const i=Math.abs(letter);
-        connect(faces,left[0],[point(i,mid),point(i+1,mid)],movingAxis,c,mid);
+        connect(faces,[point(i,mid),point(i+1,mid)],right[0],movingAxis,mid,slot);
         continue;
       }
       if(!solid.has(slot)){
@@ -7003,10 +7067,10 @@ sitemap: false
       }
       const activeKey=letter>0?'top':'bottom';
       const leftSet=new Set(film.cuts[c][activeKey]),rightSet=new Set(film.cuts[slot][activeKey]);
-      for(const h of leftSet)assertGeometry(rightSet.has(h),'a solid crossing creates an interval');
-      const pieces=left.map(arc=>inTime(arc,mid));
-      for(const arc of left)connect(faces,arc,arc,movingAxis,c,mid);
-      for(const h of rightSet)if(!leftSet.has(h)){
+      for(const h of rightSet)assertGeometry(leftSet.has(h),'a solid crossing creates an interval');
+      const pieces=right.map(arc=>inTime(arc,mid));
+      for(const arc of right)connect(faces,arc,arc,movingAxis,mid,slot);
+      for(const h of leftSet)if(!rightSet.has(h)){
         assertGeometry(mod(h-Math.abs(letter),graph.n)===0,'film cut outside the bridge');
         pieces.push([point(h,mid),point(h+1,mid)]);
       }
@@ -7014,7 +7078,7 @@ sitemap: false
       // At the middle of a solid slab stitch in precisely those segments
       // of the bridge along which a component splits, shrinks or closes.
       let used=0;
-      for(const arc of right){
+      for(const arc of left){
         const end=arc.at(-1)[movingAxis],joined=[];
         while(used<pieces.length&&pieces[used][0][movingAxis]<end-1e-9){
           const part=pieces[used++];
@@ -7025,7 +7089,7 @@ sitemap: false
           }else joined.push(...part);
         }
         assertGeometry(joined.length>=2,'empty central section');
-        connect(faces,joined,arc,movingAxis,mid,slot);
+        connect(faces,arc,joined,movingAxis,c,mid);
       }
       assertGeometry(used===pieces.length,'extra central section');
     }
@@ -7034,10 +7098,10 @@ sitemap: false
     return {sections:sections.map(parts=>parts.map(arc=>arc.map(translate))),faces:faces.map(f=>f.map(translate))};
   }
 
-  function wallGeometry(graph,birth,shift) {
+  function wallGeometry(graph,birth,shift=0) {
     const result={red:[],blue:[]}, solid=new Set(graph.solid),delta=shift*graph.n;
     const cuts=graph.films[birth].cuts;
-    for(const plane of ['red','blue'])for(let c=0;c<birth;c++){
+    for(const plane of ['red','blue'])for(let c=birth-1;c<graph.beta.length;c++){
       const letter=graph.beta[c], active=plane==='red'?letter>0:letter<0;
       const collapse=h=>{
         if(!active||solid.has(c+1))return h;
@@ -7055,8 +7119,9 @@ sitemap: false
     const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el;
   }
   function control(name,input){const label=html('label',name+' ');label.append(input);return label;}
-  function renderLayer(data,walls,record,delta,cut,birth){
+  function renderLayer(data,walls,record,delta,cut,birth,trace){
     const colors={red:'#c44655',blue:'#2179af',film:'#956017'};
+    const visible=path=>!trace||path.every(point=>point[2]<=cut);
     return (world,project,view)=>{
       const layer=document.createElementNS(ns,'g');layer.setAttribute('pointer-events','none');world.appendChild(layer);
       function drawPath(paths,attributes,closed=true) {
@@ -7067,7 +7132,7 @@ sitemap: false
         path.setAttribute('d',paths.map(line=>'M'+line.map(trace).join(' L')+(closed?' Z':'')).join(' '));layer.appendChild(path);
       }
       for(const which of (view==='space'?['red','blue']:[view])){
-        drawPath(walls[which],{'data-film-plane':which,fill:colors[which],'fill-opacity':view==='space'?.29:.37});
+        drawPath(walls[which].filter(visible),{'data-film-plane':which,fill:colors[which],'fill-opacity':view==='space'?.29:.37});
         const intervals=runs(which==='red'?record.top:record.bottom);
         const pos=h=>which==='red'?[0,h+delta,cut]:[h+delta,0,cut];
         drawPath(intervals.map(([a,b])=>[pos(a),pos(b)]),{'data-film-section':which,fill:'none',stroke:colors[which],'stroke-width':3.3},false);
@@ -7077,12 +7142,13 @@ sitemap: false
         // Separate the windings so a valid overlapped sheet is never punched out.
         const bySide=[[],[]];
         for(const triangle of data.faces){
+          if(!visible(triangle))continue;
           const [a,b,c]=triangle.map(project);
           const area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
           if(Math.abs(area)>1e-8)bySide[area>0?1:0].push(triangle);
         }
         for(const faces of bySide)drawPath(faces,{'data-film-surface':birth,fill:'#e8a644','fill-opacity':.43});
-        drawPath(data.sections.flat(),{'data-film-ribs':birth,fill:'none',stroke:colors.film,'stroke-opacity':.31,'stroke-width':.9},false);
+        drawPath(data.sections.flat().filter(visible),{'data-film-ribs':birth,fill:'none',stroke:colors.film,'stroke-opacity':.31,'stroke-width':.9},false);
         drawPath(data.sections[cut],{'data-film-section':'space',fill:'none',stroke:colors.film,'stroke-width':3.2},false);
       }
     };
@@ -7094,7 +7160,9 @@ sitemap: false
     select.dataset.filmBridge='';select.setAttribute('aria-label','Soap film bridge');
     slider.type='range';slider.min='0';slider.step='1';slider.dataset.filmCut='';slider.setAttribute('aria-label','Film cut');
     lift.type='number';lift.step='1';lift.value='0';lift.style.width='4.3rem';lift.dataset.filmLift='';lift.setAttribute('aria-label','Affine lift');
-    controls.append(control('Bridge',select),control('Cut',slider),cutText,control('Affine lift',lift));
+    const play=html('button','▶ Trace film','nextbtn'),full=html('button','Show full film','replaybtn');
+    play.type=full.type='button';
+    controls.append(control('Bridge',select),play,control('Cut',slider),cutText,full,control('Affine lift',lift));
     const status=html('p',null,'di-graph-caption');status.dataset.filmStatus='';
     const scan=html('details'),strip=html('div',null,'fp-strip'),windows=html('p',null,'di-graph-caption');
     scan.dataset.filmScan='';strip.setAttribute('role','group');strip.setAttribute('aria-label','Chronological crossings');
@@ -7112,7 +7180,7 @@ sitemap: false
     const slice=html('p',null,'di-graph-caption');slice.dataset.filmIntervals='';
     host.replaceChildren(title,controls,status,views,slice,scan,note);
     let graph,birth=null,cut=0,shift=0,model,viewport,data,walls,reason,slot,cam={yaw:-.6,pitch:.28};
-    let paintedGraph,paintedBirth,paintedWidth;
+    let paintedGraph,paintedBirth,paintedWidth,timer=null,trace=false;
     function drawQuiver(){
       const width=quiverBox.clientWidth;
       if(graph===paintedGraph&&birth===paintedBirth&&width===paintedWidth)return;
@@ -7128,23 +7196,26 @@ sitemap: false
       if(!graph)return;
       drawQuiver();
       const film=graph.films[birth],rec=film?.cuts[cut],delta=shift*graph.n;
-      const callback=film?renderLayer(data,walls,rec,delta,cut,birth):undefined;
+      const callback=film?renderLayer(data,walls,rec,delta,cut,birth,trace):undefined;
       for(const k of Object.keys(holders)){
         QuiverPlabicDrawing.draw(holders[k],model,{camera:{...cam,view:k},viewport,showPlanes:true,tracking:true,compact:true,
           filmLayer:callback,selectedSlot:slot,selectedShift:shift,frozenSlots:graph.frozen,onPick:chooseFromGraph,
           onOrbit:k==='space'?(yaw,pitch)=>{cam={yaw,pitch};draw();}:null});
       }
-      cutText.textContent=String(cut);lift.value=String(shift);slider.value=String(cut);
+      cutText.textContent=cut+' / '+graph.beta.length;lift.value=String(shift);slider.value=String(cut);
+      full.hidden=!trace;play.disabled=!film;
+      play.textContent=timer!==null?'Ⅱ Pause':trace&&canAdvance()?'▶ Continue':'▶ Trace film';
+      host.dataset.trace=String(trace);
       host.dataset.birth=birth??'';host.dataset.cut=cut;host.dataset.shift=shift;host.dataset.slot=slot??'';
       host.dataset.filmStatus=!film?'empty':film.frozen?'frozen':'mutable';
       for(const b of strip.children)b.setAttribute('aria-pressed',String(Number(b.dataset.chronologicalSlot)===slot));
       const fmt=w=>'['+w.join(', ')+']';
       const windowHere='Cut '+cut+' · '+fmt(graph.topWindows[cut])+'.';
       if(slot){
-        const letter=graph.beta[slot-1],i=Math.abs(letter),test=letter>0?'r s'+i:'s'+i+' r';
-        windows.textContent='Slot '+slot+' · '+signed(letter)+' · '+(graph.films[slot]?'solid':'hollow')+
-          '. Test '+test+' from the right. Cut '+slot+' '+fmt(graph.topWindows[slot])+
-          ' → cut '+(slot-1)+' '+fmt(graph.topWindows[slot-1])+'. '+windowHere;
+        const letter=graph.beta[slot-1],i=Math.abs(letter)%graph.n,test=letter>0?'s'+i+' z (rows)':'z s'+i+' (columns)';
+        windows.textContent='Slot '+slot+' · '+signed(letter,graph.n)+' · '+(graph.films[slot]?'solid':'hollow')+
+          '. Test '+test+'. Cut '+(slot-1)+' '+fmt(graph.topWindows[slot-1])+
+          ' → cut '+slot+' '+fmt(graph.topWindows[slot])+'. '+windowHere;
       }else windows.textContent=windowHere;
       if(!film)scan.open=true;
       if(!film){
@@ -7153,8 +7224,9 @@ sitemap: false
       }
       note.hidden=false;slice.hidden=false;
       const selectedStatus=slot!==birth?'Selected hollow crossing '+slot+'. ':'';
-      const state=cut>=birth?'The cut is beyond the birth bridge.':rec.changes.length?'The film meets this cut.':'The film has closed by this cut.';
-      status.textContent=selectedStatus+'Film of bridge b'+birth+' · born at t = '+(birth-.5)+' · '+(film.frozen?'frozen, reaches the marked boundary t = 0.':'mutable, closes before the marked boundary.')+' '+state;
+      const parts=runs(rec.top).length;
+      const state=cut<birth?'This cut precedes the bridge.':!parts?'The film has closed.':parts===1?'One arc at this cut.':parts+' arcs at this cut.';
+      status.textContent=selectedStatus+'Film of b'+birth+' · born at t = '+(birth-.5)+' · '+(film.frozen?'frozen, reaches the marked right boundary at t = '+graph.beta.length+'.':'mutable, closes before the marked right boundary.')+' '+state;
       const intervals=hs=>runs(hs).map(([a,b])=>'['+(a+delta)+', '+(b+delta)+']').join(' ∪ ')||'∅';
       slice.textContent='Cut '+cut+' · red y '+intervals(rec.top)+' · blue x '+intervals(rec.bottom)+'.';
       note.textContent=reason?'The red and blue walls show the computed film projections; a 3D filling could not be certified for this bridge.':'Gold shows a piecewise-linear representative of the selected film. Red and blue show its projections. Drag the 3D graph to rotate.';
@@ -7175,43 +7247,59 @@ sitemap: false
       draw();
     }
     function change(){onChange?.({birth,cut,shift,slot});}
+    function stop(){clearInterval(timer);timer=null;}
+    function canAdvance(){return cut<graph.beta.length&&(cut<birth||graph.films[birth]?.cuts[cut].changes.length);}
+    play.onclick=()=>{
+      if(timer!==null){stop();draw();return;}
+      if(!trace||!canAdvance())cut=birth;
+      trace=true;
+      if(canAdvance())timer=setInterval(()=>{
+        cut++;
+        if(!canAdvance())stop();
+        draw();change();
+      },900);
+      draw();change();
+    };
+    full.onclick=()=>{stop();trace=false;draw();};
     function chooseFromGraph(p,k){
       if(!Number.isInteger(p)||p<1||p>graph.beta.length)return;
-      slot=p;
+      stop();trace=false;slot=p;cut=p;
       if(graph.films[p]){
-        birth=p;select.value=String(p);cut=p-1;shift=k;
-      }else cut=p-1;
+        birth=p;select.value=String(p);shift=k;
+      }
       prepare();change();
     }
     select.onchange=()=>chooseFromGraph(Number(select.value),shift);
-    slider.oninput=()=>{cut=Number(slider.value);draw();change();};
+    slider.oninput=()=>{stop();cut=Number(slider.value);draw();change();};
     lift.onchange=()=>{
       const k=Number(lift.value);
       if(Number.isSafeInteger(k)&&QuiverPlabicGeometry.inTrackingRange(graph,k)){shift=k;prepare();change();}
       else lift.value=String(shift);
     };
     function set(reading,q=new URLSearchParams()){
-      graph=QuiverFilm.compute(reading.n,reading.beta,reading.v);
+      graph=QuiverFilm.forward(reading.n,reading.beta,reading.v);
+      stop();trace=false;
       host.dataset.word=graph.beta.join(',');host.dataset.target=graph.v.join(',');
       const param=k=>typeof q?.get==='function'?q.get(k):q?.[k];
-      select.replaceChildren(...graph.solid.map(p=>new Option('b'+p+' · '+signed(graph.beta[p-1])+' · '+(graph.films[p].frozen?'frozen':'mutable'),String(p))));
+      select.replaceChildren(...graph.solid.map(p=>new Option('b'+p+' · '+signed(graph.beta[p-1],graph.n)+' · '+(graph.films[p].frozen?'frozen':'mutable'),String(p))));
+      if(!graph.solid.length)select.add(new Option('No bridges',''));
       const requested=Number(param('film')??param('bridge')),initial=Number(param('cut')??NaN),k=Number(param('lift')??0);
       const candidates=graph.solid.filter(p=>!graph.films[p].frozen);
       const score=p=>graph.films[p].cuts.reduce((v,c)=>v+c.top.length+c.bottom.length,0);
       birth=graph.films[requested]?requested:[...(candidates.length?candidates:graph.solid)].sort((a,b)=>score(b)-score(a)||a-b)[0]??null;
       const picked=Number(param('slot'));
-      slot=Number.isSafeInteger(picked)&&picked>=1&&picked<=graph.beta.length?picked:(birth??(graph.beta.length||null));
+      slot=Number.isSafeInteger(picked)&&picked>=1&&picked<=graph.beta.length?picked:(birth??(graph.beta.length?1:null));
       if(graph.films[slot])birth=slot;
       if(birth)select.value=String(birth);
       strip.replaceChildren(...graph.beta.map((letter,j)=>{
-        const p=j+1,isSolid=!!graph.films[p],b=html('button',signed(letter));
+        const p=j+1,isSolid=!!graph.films[p],b=html('button',signed(letter,graph.n));
         b.type='button';b.className=isSolid?'':'fp-taken';b.dataset.chronologicalSlot=String(p);
-        b.setAttribute('aria-label','Chronological slot '+p+', generator '+signed(letter)+', '+(isSolid?'solid':'hollow'));
+        b.setAttribute('aria-label','Chronological slot '+p+', generator '+signed(letter,graph.n)+', '+(isSolid?'solid':'hollow'));
         b.onclick=()=>chooseFromGraph(p,shift);
         return b;
       }));
       shift=Number.isSafeInteger(k)&&QuiverPlabicGeometry.inTrackingRange(graph,k)?k:0;
-      cut=Number.isInteger(initial)&&initial>=0&&initial<=graph.beta.length?initial:(birth?birth-1:graph.beta.length);
+      cut=Number.isInteger(initial)&&initial>=0&&initial<=graph.beta.length?initial:(slot??0);
       slider.max=String(graph.beta.length);
       select.disabled=lift.disabled=!birth;slider.disabled=!graph.beta.length;
       prepare();
@@ -7222,10 +7310,13 @@ sitemap: false
 })();
 
 </script>
-<script>// Literal GLSBS graph on the entered word, independently of the Bao–Ye seed.
+<script>// Left-to-right induction on the entered word.
 (() => {
   'use strict';
-  const product = letters => letters.map(i=>'s'+String(i).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])).join('') || 'e';
+  const color=(i,n)=>Math.abs(i)===n?0:Math.abs(i);
+  const token=(i,n)=>(i<0?'−':'')+color(i,n);
+  const displayId=(id,n)=>id.replace('('+n+',','(0,');
+  const product = (letters,n) => letters.map(i=>'s'+String(color(i,n)).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d])).join('') || 'e';
   const positions = a => a.join(', ') || '∅';
   function node(tag,text,cls) {
     const element=document.createElement(tag);
@@ -7267,101 +7358,127 @@ sitemap: false
     const ice=new Set(frozen);
     return [vertices.length-ice.size,ice.size,arrows.reduce((sum,[a,b,w])=>sum+(!ice.has(a)&&!ice.has(b)?Number(w):0),0)];
   }
+  // Adding the next red hollow letter appends a factor to the target.
+  // A blue hollow letter prepends one, so the all-blue comparison on |β|
+  // uses the inverse target in Bao–Ye's convention.
   function nativeStages(n,beta,v) {
-    const path=QuiverFilm.compute(n,beta,v);
+    const path=QuiverFilm.forward(n,beta,v);
     const stages=[{stage:0,target:[],position:null}];
-    for(const p of [...path.hollow].reverse()){
+    for(const p of path.hollow){
       const previous=stages[stages.length-1];
       const letter=beta[p-1];
-      const target=letter>0?[letter,...previous.target]:[...previous.target,-letter];
+      const target=letter>0?[...previous.target,letter]:[-letter,...previous.target];
       stages.push({stage:stages.length,position:p,target});
     }
     return stages;
   }
   function occurrences(graph) {
     const labels={},count={};
-    for(const p of [...graph.solid].reverse()){
+    for(const p of graph.solid){
       const i=Math.abs(graph.beta[p-1]);
       count[i]=(count[i]??0)+1;labels[p]='('+i+','+count[i]+')';
     }
     return labels;
   }
+  function markerNeighbors(g) {
+    const end=g.beta.length, fixed=new Set(g.frozen);
+    return [...new Set(g.arrows.flatMap(([p,q])=>p===end?[q]:q===end?[p]:[]).filter(p=>!fixed.has(p)))];
+  }
   function scanFrames(reading,old,now) {
-    const {n,beta}=reading,letter=beta[now.position-1],i=Math.abs(letter),target=now.target;
-    let g=QuiverFilm.compute(n,beta,old.target),names=occurrences(g);
-    let frames=[{kind:'start',graph:g,labels:names,title:'Start with the previous stage’s quiver',text:'The signed word has no marker yet.'}];
+    const {n,beta}=reading,letter=beta[now.position-1],target=now.target;
+    let g=QuiverFilm.forward(n,beta,old.target),names=occurrences(g);
+    const frames=[{kind:'start',graph:g,labels:names,title:'Start with the previous stage’s quiver',text:'The signed word has no marker yet.'}];
     function push(frame){frames.push({graph:g,labels:names,...frame});}
     const parent=g;
-    g=QuiverFilm.compute(n,[...beta,-letter],target);
-    const identity=Object.fromEntries(parent.solid.map(p=>[p,p]));
-    if(!g.hollow.includes(g.beta.length)||QuiverMoves.compareMappedIce(parent,g,identity))throw new Error('Hollow insertion failed its full ice-quiver check.');
-    push({kind:'append',title:'Append '+(letter>0?'−':'+')+i+' at the right boundary',focus:g.beta.length,text:'The marker is hollow. The target changes from '+product(old.target)+' to '+product(target)+' and the quiver stays the same.'});
-    for(let p=beta.length;p>0;p--){
+    g=QuiverFilm.forward(n,[-letter,...beta],target);
+    const shift=Object.fromEntries(parent.solid.map(p=>[p,p+1]));
+    if(!g.hollow.includes(1)||QuiverMoves.compareMappedIce(parent,g,shift))throw new Error('Hollow insertion failed its full ice-quiver check.');
+    names=Object.fromEntries(parent.solid.map(p=>[p+1,names[p]]));
+    push({kind:'prepend',title:'Insert '+token(-letter,n)+' at the left boundary',focus:1,
+      text:'The marker is hollow. The target changes from '+product(old.target,n)+' to '+product(target,n)+' and the quiver stays the same.'});
+    for(let p=1;p<=beta.length;p++){
       const move=QuiverMoves.mixedAt(g,p);
-      if(!move.verified)throw new Error('Full-quiver check failed at β['+p+']: '+move.reason);
+      if(!move.verified)throw new Error('Full-quiver check failed at β['+p+']. '+move.reason);
       const pivot=move.mutation==null?null:names[move.mutation];
       names=Object.fromEntries(Object.entries(move.mapping).map(([from,to])=>[to,names[from]]));
       g=move.graph;
-      const paperPosition=beta.length+1-p;
-      const crossing=letter<0?'paper letter '+Math.abs(beta[p-1])+' at position '+paperPosition:'letter '+beta[p-1]+' at slot '+p;
-      const marker=g.hollow.includes(p)?'The marker stays hollow.':'The solid marker carries '+names[p]+'.';
+      const focus=p+1,carried=names[focus]&&displayId(names[focus],n);
+      const crossing='β['+p+'] = '+token(beta[p-1],n);
       let effect;
-      if(p===now.position)effect='The selected letter becomes hollow. Its bridge '+names[p]+' moves onto the solid marker. The quiver stays the same.';
-      else if(pivot)effect='After the square move, the solid marker carries '+names[p]+'.';
-      else effect=marker+' The quiver stays the same.';
-      push({kind:pivot?'mutate':'slide',pivot,paperPosition,title:'Pass '+crossing+(pivot?' · mutate '+pivot:''),focus:p,text:effect});
+      if(p===now.position)effect='The selected letter becomes hollow. Its bridge '+carried+' moves onto the solid marker. The quiver stays the same.';
+      else if(pivot)effect='After the square move, the solid marker carries '+carried+'.';
+      else effect=(carried?'The solid marker carries '+carried+'.':'The marker stays hollow.')+' The quiver stays the same.';
+      push({kind:pivot?'mutate':'slide',pivot,paperPosition:p,title:'Pass '+crossing+(pivot?' · mutate '+displayId(pivot,n):''),focus,text:effect});
     }
-    const d=names[1],oldFrozen=new Set(g.frozen);
-    if(!oldFrozen.has(1))throw new Error('The leftmost marker must carry a frozen bridge.');
-    const neighbors=[...new Set(g.arrows.flatMap(([p,q])=>p===1?[q]:q===1?[p]:[]).filter(p=>!oldFrozen.has(p)))];
-    const frozen=[...new Set([...g.frozen,...neighbors])];
-    push({kind:'freeze',title:'Freeze the mutable neighbors of '+d,focus:1,frozen,
-      text:'The solid marker carries the frozen vertex '+d+'. Newly frozen: '+(neighbors.map(p=>names[p]).join(', ')||'none')+'.'});
-    const cut={solid:g.solid.filter(p=>p!==1),frozen:frozen.filter(p=>p!==1),
-      arrows:g.arrows.filter(([p,q])=>p!==1&&q!==1&&!(frozen.includes(p)&&frozen.includes(q)))};
-    const map=Object.fromEntries(cut.solid.map(p=>[p,p-1]));
-    g=QuiverFilm.compute(n,beta,target);
-    const error=QuiverMoves.compareMappedIce(cut,g,map);
-    if(error)throw new Error('Boundary deletion failed its full ice-quiver check: '+error);
-    const canonical=occurrences(g),transport=Object.fromEntries(cut.solid.map(p=>[p-1,names[p]]));
-    if(g.solid.some(p=>canonical[p]!==transport[p]))throw new Error('Endpoint occurrence labels disagree after deletion.');
+    const end=g.beta.length;
+    if(!g.frozen.includes(end))throw new Error('The rightmost marker must carry a frozen bridge.');
+    const d=displayId(names[end],n),neighbors=markerNeighbors(g);
+    const frozen=[...g.frozen,...neighbors].sort((a,b)=>a-b);
+    push({kind:'freeze',title:'Freeze the mutable neighbors of '+d,focus:end,frozen,
+      text:'The marker carries the frozen vertex '+d+'. '+(neighbors.length?'Removing the last step leaves the films of '+neighbors.map(p=>displayId(names[p],n)).join(', ')+' open at the new boundary.':'No additional vertices freeze.')});
+    const cut={solid:g.solid.filter(p=>p!==end),frozen:frozen.filter(p=>p!==end),
+      arrows:g.arrows.filter(([p,q])=>p!==end&&q!==end&&!(frozen.includes(p)&&frozen.includes(q)))};
+    const identity=Object.fromEntries(cut.solid.map(p=>[p,p]));
+    g=QuiverFilm.forward(n,beta,target);
+    const error=QuiverMoves.compareMappedIce(cut,g,identity);
+    if(error)throw new Error('Boundary deletion failed its full ice-quiver check. '+error);
+    const canonical=occurrences(g);
+    if(g.solid.some(p=>canonical[p]!==names[p]))throw new Error('Endpoint occurrence labels disagree after deletion.');
     names=canonical;
-    push({kind:'delete',title:'Delete '+d+' at the left boundary',text:'Remove the solid marker and its vertex. The remaining quiver is the film quiver for the original signed word at '+product(target)+'.'});
+    push({kind:'delete',title:'Delete '+d+' at the right boundary',text:'Remove the solid marker and its vertex. The remaining quiver is the film quiver for the original signed word at '+product(target,n)+'.'});
     return frames;
   }
 
+  // The §4 half-arrow triangles on a red word have opposite orientation
+  // to the Bao–Ye matrix. The displayed quiver always comes from the films.
+  function compareStep(snapshot,graph,frozen,labels,red,endpoint) {
+    const fixed=new Set(frozen);
+    const current={solid:graph.solid,frozen,arrows:graph.arrows.filter(([a,b])=>!fixed.has(a)||!fixed.has(b))};
+    const map=Object.fromEntries(Object.entries(labels).map(([p,id])=>[id.slice(1,-1),Number(p)]));
+    // During a slide, the inserted crossing shifts the later slots.
+    // Compare absolute positions only on the original word.
+    if(endpoint&&snapshot.mapping&&snapshot.active.some(id=>snapshot.mapping[id]!==map[id]))return 'The occurrence labels differ.';
+    const aligned=red?{...snapshot,edges:snapshot.edges.map(([a,b,w])=>[b,a,w])}:snapshot;
+    return QuiverMoves.checkPaperSnapshot(aligned,current,map);
+  }
+
   function create(host) {
-    let inputReading,reading,graph,stage,slot,shift,stages,model,series,frames=[],frameIndex,paperOrigin=null,paper=null;
+    let reading,graph,stage,slot,shift,stages,model,series,frames=[],frameIndex,paper=null,red=false;
+    let seedReading,seedFrames;
+    const expression=w=>product(w,reading.n);
+    const shown=id=>displayId(id,reading.n);
+    const written=i=>token(i,reading.n);
+    const currentLabels=()=>frames[frameIndex]?.labels??(stages?occurrences(graph):Object.fromEntries(graph.solid.map(p=>[p,'b'+p])));
     let camera={yaw:-.6,pitch:.28};
-    const header=node('header'),h=node('h2','GLSBS rightmost graph'),chooser=node('select');
+    const header=node('header'),h=node('h2','Leftmost graph induction'),chooser=node('select');
     chooser.setAttribute('aria-label','Boundary target for the graph');
     const choose=node('label','Boundary target ');choose.append(chooser);header.append(h,choose);
     const seriesChoice=node('select');seriesChoice.setAttribute('aria-label','Target sequence');
-    seriesChoice.append(new Option('Bao–Ye proof on D(w)','bao-ye'),new Option('Graph of the entered word','native'),new Option('Positive graph at Bao–Ye targets','paper'));
+    seriesChoice.append(new Option('Bao–Ye induction on w','bao-ye'),new Option('Graph of the entered word','native'),new Option('Positive graph at stage endpoints','paper'));
     const seriesLabel=node('label','Target sequence ');seriesLabel.append(seriesChoice);
-    const steps=node('div',undefined,'di-controls'),stepChoice=node('select');stepChoice.setAttribute('aria-label','Rightmost induction operation');
+    const steps=node('div',undefined,'di-controls'),stepChoice=node('select');stepChoice.setAttribute('aria-label','Left-to-right induction operation');
     const back=control('Previous',()=>advance(-1)),ahead=control('Next',()=>advance(1));
     back.setAttribute('aria-label','Previous operation');ahead.setAttribute('aria-label','Next operation');
     const finished=node('span','Induction complete.','di-product');finished.setAttribute('role','status');
     steps.dataset.walkControls='';
     steps.append(back,ahead,stepChoice,finished);
     const operation=node('section');operation.setAttribute('aria-live','polite');
-    const convention=node('p','The signed word is drawn in its entered order. Put the target at the right cut and scan toward cut 0. A positive i tests r sᵢ. A barred i tests sᵢ r. A shorter candidate gives a hollow crossing. Each solid crossing carries a bridge.','fp-note');
+    const convention=node('p',undefined,'fp-note'),orientation=node('p',undefined,'di-graph-caption');
     const summary=node('p',undefined,'proof-pair'),scanOrder=node('p',undefined,'fp-note'),strip=node('div',undefined,'fp-strip');strip.setAttribute('role','group');strip.setAttribute('aria-label','Crossings in written order');
     const readout=node('section');readout.setAttribute('aria-live','polite');
-    const previous=control('Previous scan step',()=>pick(slot+1,0));
-    const next=control('Next scan step',()=>pick(slot-1,0));
+    const previous=control('Previous scan step',()=>pick(slot-1,0));
+    const next=control('Next scan step',()=>pick(slot+1,0));
     const nav=node('div',undefined,'di-controls');nav.append(previous,next);
     const views=node('div',undefined,'proof-diagrams'),holders={};
     for(const [key,title] of [['space','3D plabic graph'],['red','Red projection · (t, y)'],['blue','Blue projection · (t, x)']]){
       const figure=node('figure'),box=node('div');figure.className='proof-'+key;
       figure.append(node('figcaption',title),box);views.append(figure);holders[key]=box;
     }
-    const coords=node('p',undefined,'di-graph-caption'),boundary=node('p','The marked disk boundary is cut 0, on the left. A bridge at slot c is born at time c−½. Its first integer cut is c−1. It is frozen exactly when the film is still open at cut 0.','di-graph-caption');
+    const coords=node('p',undefined,'di-graph-caption'),boundary=node('p','A film starts at its bridge at time c−½ and first meets cut c. It propagates to the right. Its vertex is frozen exactly when the film is still open at the marked right boundary.','di-graph-caption');
     const graphHost=node('div',undefined,'ep-quiver'),qData=node('details'),qBody=node('p');
     qData.append(node('summary','Frozen slots and weighted ice arrows'),qBody);
     const comparison=node('section',undefined,'chronological-audit'),actions=node('div',undefined,'rr-links');
-    const quiverFigure=node('figure',undefined,'proof-ice');quiverFigure.append(node('figcaption','Film ice quiver'),graphHost);views.insertBefore(quiverFigure,views.children[1]);
+    const quiverFigure=node('figure',undefined,'proof-ice');quiverFigure.append(node('figcaption','Film ice quiver'),graphHost,orientation);views.insertBefore(quiverFigure,views.children[1]);
     const scan=node('details'),conventions=node('details'),checks=node('details');
     scan.dataset.proofScan='';scan.append(node('summary','Crossings and cut permutations'),scanOrder,strip,nav,readout,coords);
     conventions.dataset.proofConventions='';conventions.append(node('summary','Conventions and other target sequences'),convention,boundary,seriesLabel);
@@ -7370,26 +7487,26 @@ sitemap: false
     const discrepancy=node('p',undefined,'proof-discrepancy');discrepancy.setAttribute('role','alert');discrepancy.hidden=true;
     host.classList.add('fp-panel','proof-walkthrough');host.replaceChildren(header,steps,operation,summary,discrepancy,views,actions,scan,qData,checks,conventions);
     function syncAddress() {
-      const url=nativeLink(inputReading,stages?stage:null);
+      const url=nativeLink(reading,stages?stage:null);
       if(series!=='native')url.searchParams.set('series',series);
-      if(series==='bao-ye'&&inputReading.gallery)url.searchParams.set('gallery',inputReading.gallery.join(','));
-      if(frames.length||paperOrigin)url.searchParams.set('move',frameIndex);
+      if(series==='bao-ye'&&reading.gallery)url.searchParams.set('gallery',reading.gallery.join(','));
+      if(frames.length||paper)url.searchParams.set('move',frameIndex);
       if(slot)url.searchParams.set('slot',slot);
       if(shift)url.searchParams.set('lift',shift);
       window.history.replaceState(null,'',url.href);
     }
     function paint() {
       if(!graph)return;
-      const labels=frames[frameIndex]?.labels??(stages?occurrences(graph):null)??Object.fromEntries(graph.solid.map(p=>[p,'b'+p]));
+      const labels=Object.fromEntries(Object.entries(currentLabels()).map(([p,id])=>[p,shown(id)]));
       const extra=slot?{slot,shift}:null;
       model=QuiverPlabicGeometry.build(graph,1,extra);
       const viewport=QuiverPlabicDrawing.extent([model],[],[],[extra]);
       for(const view of Object.keys(holders))QuiverPlabicDrawing.draw(holders[view],model,{
-        camera:{...camera,view},viewport,showPlanes:true,tracking:true,compact:true,selectedSlot:slot,selectedShift:shift,
+        camera:{...camera,view},viewport,orderName:'left-to-right',showPlanes:true,tracking:true,compact:true,selectedSlot:slot,selectedShift:shift,
         labels,frozenSlots:frames[frameIndex]?.frozen??graph.frozen,onPick:pick,onOrbit:view==='space'?(yaw,pitch)=>{camera={yaw,pitch};paint();}:null});
       const frozen=new Set(frames[frameIndex]?.frozen??graph.frozen);
       const vertices=graph.solid.map(p=>({id:String(p),label:labels[p],frozen:frozen.has(p),highlight:p===slot}));
-      QuiverDraw.quiver(graphHost,{nodes:vertices,edges:graph.arrows.filter(([a,b])=>!frozen.has(a)||!frozen.has(b)).map(([a,b,w])=>[String(a),String(b),w]),onSelect:p=>pick(Number(p),0),ariaLabel:'GLSBS rightmost film ice quiver'});
+      QuiverDraw.quiver(graphHost,{nodes:vertices,edges:graph.arrows.filter(([a,b])=>!frozen.has(a)||!frozen.has(b)).map(([a,b,w])=>[String(a),String(b),w]),onSelect:p=>pick(Number(p),0),ariaLabel:'Left-to-right film ice quiver'});
       const event=model.events[slot-1],bridge=event?.lifts.find(l=>l.shift===shift)?.bridge;
       if(bridge){
         coords.textContent='Bridge '+labels[slot]+' at slot '+slot+' · '+QuiverPlabicGeometry.bridgeEndpoints(bridge).map(e=>e.color+' ('+e.point.join(', ')+'), red ('+e.red.join(', ')+'), blue ('+e.blue.join(', ')+')').join(' · ');
@@ -7397,6 +7514,7 @@ sitemap: false
       const filmLink=actions.querySelector('[data-open-films]');
       if(filmLink){
         const url=nativeLink({n:reading.n,beta:graph.beta,v:graph.v},null,'graph-and-films');
+        if(slot)url.searchParams.set('slot',slot);
         if(graph.solid.includes(slot)){
           url.searchParams.set('film',slot);
           if(shift)url.searchParams.set('lift',shift);
@@ -7407,18 +7525,17 @@ sitemap: false
     function pick(at,lift,save=true) {
       slot=Number.isInteger(at)&&at>=1&&at<=graph.beta.length?at:null;shift=Number.isInteger(lift)?lift:0;
       for(const btn of strip.children)btn.setAttribute('aria-pressed',String(+btn.dataset.slot===slot));
-      previous.disabled=slot==null||slot===graph.beta.length;next.disabled=slot==null||slot===1;
+      previous.disabled=slot==null||slot===1;next.disabled=slot==null||slot===graph.beta.length;
       const windowText=values=>'['+values.join(', ')+']';
       if(slot){
-        const hollow=graph.hollow.includes(slot), letter=graph.beta[slot-1],gen=product([Math.abs(letter)]);
-        const bridge=frames[frameIndex]?.labels?.[slot]??(stages?occurrences(graph)[slot]:null)??('b'+slot);
-        const before=graph.topWindows[slot],after=graph.topWindows[slot-1];
-        const marker=paperOrigin&&graph.beta.length>reading.beta.length?graph.beta.findIndex(i=>i>0)+1:0;
-        const originalSlot=reading.beta.length+1-slot+(marker&&slot>marker?1:0);
-        const origin=paperOrigin?(slot===marker?' (positive marker)':' (original positive slot '+originalSlot+')'):'';
-        readout.replaceChildren(node('h3','Slot '+slot+origin+' · '+(letter<0?'barred ':'positive ')+Math.abs(letter)+' · '+(hollow?'hollow':'solid bridge '+bridge)),
-          node('p','From cut '+slot+' test '+(letter<0?gen+' r':'r '+gen)+'. The length '+(hollow?'decreases. Take the candidate.':'increases. Keep r.')+
-            '  Affine windows  '+windowText(before)+' → '+windowText(after)+'.','di-graph-word'));
+        const hollow=graph.hollow.includes(slot), letter=graph.beta[slot-1],gen=expression([Math.abs(letter)]);
+        const before=graph.topWindows[slot-1],after=graph.topWindows[slot];
+        const marker=graph.beta.length>reading.beta.length?frames[frameIndex].focus:null;
+        const originalSlot=slot-(marker&&slot>marker?1:0);
+        const origin=!marker?'':slot===marker?' (marker)':' (original slot '+originalSlot+')';
+        readout.replaceChildren(node('h3','Slot '+slot+origin+' · '+(letter<0?'blue ':'red ')+color(letter,reading.n)+' · '+(hollow?'hollow':'solid bridge '+shown(currentLabels()[slot]))),
+          node('p','From cut '+(slot-1)+' test '+(letter<0?'z '+gen:gen+' z')+'. The length '+(hollow?'decreases. Take the candidate.':'increases. Keep z.')+
+            '  Affine windows  '+windowText(before)+' → '+windowText(after)+' at cut '+slot+'.','di-graph-word'));
       }else readout.replaceChildren();
       host.dataset.slot=slot??'';paint();if(save)syncAddress();
     }
@@ -7426,49 +7543,49 @@ sitemap: false
       const index=frameIndex+direction;
       if(index>=0&&index<frames.length){showFrame(index,true);return;}
       const adjacent=stage+direction;
-      if(!paperOrigin||!stages||adjacent<0||adjacent>=stages.length)return;
+      if(!stages||adjacent<0||adjacent>=stages.length)return;
       stage=adjacent;selectStage(null,0,true,direction>0?0:'end');
     }
-    function selectStage(at,lift,save,move) {
+    function selectStage(at,lift,save,move,mixedGraph=null) {
       const nativeStep=series!=='paper'&&stages&&stage>0;
       frames=nativeStep?scanFrames(reading,stages[stage-1],stages[stage]):[];
       const target=stages?stages[stage].target:reading.v;
-      if(!frames.length)graph=QuiverFilm.compute(reading.n,reading.beta,target);
-      stepChoice.replaceChildren(...frames.map((f,j)=>new Option((j+1)+' / '+frames.length+' · '+(f.kind==='mutate'?'Mutate '+f.pivot:f.title),j)));
-      if(!frames.length&&paperOrigin)stepChoice.add(new Option('Initial quiver at e','0'));
+      if(!frames.length)graph=mixedGraph??QuiverFilm.forward(reading.n,reading.beta,target);
+      stepChoice.replaceChildren(...frames.map((f,j)=>new Option((j+1)+' / '+frames.length+' · '+(f.kind==='mutate'?'Mutate '+shown(f.pivot):f.title),j)));
+      if(!frames.length&&paper)stepChoice.add(new Option(stage?'Stage '+stage+' endpoint':'Initial quiver at e','0'));
       stepChoice.disabled=!frames.length;
-      steps.hidden=!frames.length&&!paperOrigin;operation.hidden=!frames.length;
+      steps.hidden=!paper;operation.hidden=!frames.length;
       chooser.value=String(stages?stage:0);
       showFrame(move==='end'?frames.length-1:Number.isInteger(move)?move:series==='bao-ye'?0:frames.length-1,save,at,lift);
     }
     function showFrame(index,save,at,lift=0) {
       frameIndex=Math.max(0,Math.min(frames.length-1,index));
       const frame=frames[frameIndex];
-      const hasPreviousStage=Boolean(paperOrigin&&stages&&stage>0);
-      const hasNextStage=Boolean(paperOrigin&&stages&&stage<stages.length-1);
+      const hasPreviousStage=Boolean(stages&&stage>0);
+      const hasNextStage=Boolean(stages&&stage<stages.length-1);
       back.disabled=frameIndex===0&&!hasPreviousStage;
       ahead.disabled=frameIndex>=frames.length-1&&!hasNextStage;
-      finished.hidden=!(paperOrigin&&stages&&ahead.disabled);
+      finished.hidden=!(stages&&ahead.disabled);
       if(frame){
         graph=frame.graph;stepChoice.value=String(frameIndex);
         operation.replaceChildren(node('h3',frame.title),node('p',frame.text,'fp-note'));
       }
-      const target=graph.v,displayLabels=frame?.labels??(stages?occurrences(graph):null)??Object.fromEntries(graph.solid.map(p=>[p,'b'+p]));
+      const target=graph.v,labels=currentLabels();
       host.dataset.target=target.join(',');host.dataset.series=series;host.dataset.word=graph.beta.join(',');host.dataset.hollow=graph.hollow.join(',');host.dataset.stage=stages?stage:'';host.dataset.move=frameIndex;
       const marked=graph.beta.length>reading.beta.length?frame?.focus:null;
-      summary.replaceChildren(node('span','Current pair '),document.createTextNode('('+product(target)+', '));
+      summary.replaceChildren(node('span','Current pair '),document.createTextNode('('+expression(target)+', '));
       graph.beta.forEach((i,j)=>{
         if(j)summary.append(' ');
-        const token=String(i).replace('-','−');
+        const token=written(i);
         if(j+1===marked){
           const mark=node('mark',token);mark.setAttribute('aria-label','marker '+token);summary.append(mark);
         }else summary.append(token);
       });
       summary.append((graph.beta.length?'':'∅')+')');
-      scanOrder.textContent='Target at cut '+graph.beta.length+'. Hollow slots in written order '+positions(graph.hollow)+'. Scan order '+positions([...graph.hollow].reverse())+'.';
+      scanOrder.textContent='Start with z₀ = '+expression(target)+' at cut 0. Scan from left to right to reach e at cut '+graph.beta.length+'. Hollow slots '+positions(graph.hollow)+'.';
       strip.replaceChildren(...graph.beta.map((i,j)=>{
-        const p=j+1,hollow=graph.hollow.includes(p),b=control(i<0?'−'+(-i):String(i),()=>pick(p,0));
-        b.dataset.slot=p;b.className=hollow?'fp-taken':'';b.setAttribute('aria-label','Slot '+p+', '+(hollow?'hollow':'solid bridge '+displayLabels[p]));return b;
+        const p=j+1,hollow=graph.hollow.includes(p),b=control(written(i),()=>pick(p,0));
+        b.dataset.slot=p;b.className=hollow?'fp-taken':'';b.setAttribute('aria-label','Slot '+p+', '+(hollow?'hollow':'solid bridge '+shown(labels[p])));return b;
       }));
       const frozen=frame?.frozen??graph.frozen;
       qBody.textContent='Frozen slots '+positions(frozen)+'. Ice arrows '+(graph.arrows.filter(([a,b])=>!frozen.includes(a)||!frozen.includes(b)).map(([a,b,w])=>'slot '+a+' → '+b+(w===1?'':' × '+w)).join(', ')||'∅')+'.';
@@ -7480,129 +7597,108 @@ sitemap: false
       }
       const filmLink=node('a','Inspect this graph and its soap films');
       filmLink.dataset.openFilms='';actions.append(filmLink);
-      if(paperOrigin && stage>0){
-        const step=paper.stages[stage-1], prior=stages[stage-1].target;
-        const stageLine=node('p','Stage '+stage+' · paper position '+step.selectedPaperPosition+' · '+product(prior)+' → '+product(stages[stage].target),'proof-stage');
-        stageData.textContent='Ordered mutations '+(step.mutations.map(id=>'('+id+')').join(', ')||'∅')+'. Boundary vertex ('+step.deleteVertex+').';
-        operation.prepend(stageLine);
+      delete comparison.dataset.frameAgreement;
+      delete comparison.dataset.signedAgreement;
+      if(paper){
+        const endpoint=graph.beta.length===reading.beta.length;
+        const boundaryStep=paper.snapshots.find(s=>s.boundary&&s.stage===target.length);
+        let snapshot=boundaryStep;
         if(frame){
+          const step=paper.stages[stage-1], prior=stages[stage-1].target;
+          const stageLine=node('p','Stage '+stage+' · paper position '+step.selectedPaperPosition+' · '+expression(prior)+' → '+expression(stages[stage].target),'proof-stage');
+          operation.prepend(stageLine);
+          stageData.textContent='Ordered mutations '+(step.mutations.map(id=>shown('('+id+')')).join(', ')||'∅')+'. Boundary vertex '+shown('('+step.deleteVertex+')')+'.';
           const count=frames.slice(0,frameIndex+1).filter(f=>['mutate','freeze','delete'].includes(f.kind)).length;
           const snapshots=paper.snapshots.filter(s=>s.stage===stage);
-          const snapshot=count?snapshots[count-1]:paper.snapshots.find(s=>s.boundary&&s.stage===stage-1);
-          const map=Object.fromEntries(Object.entries(displayLabels).map(([p,id])=>[id.slice(1,-1),Number(p)]));
-          const currentFrozen=new Set(frozen);
-          const current={solid:graph.solid,frozen,arrows:graph.arrows.filter(([a,b])=>!currentFrozen.has(a)||!currentFrozen.has(b))};
-          const err=QuiverMoves.checkPaperSnapshot(snapshot,current,map);
-          comparison.dataset.frameAgreement=String(!err);
-          if(err)reportDifference('This move differs from Bao–Ye. '+err);
-          comparison.append(node('p',err?'The film and Bao–Ye ice quivers differ. '+err:'The transported labels, frozen vertices and all weighted ice arrows agree with Bao–Ye at this step.'));
+          snapshot=count?snapshots[count-1]:paper.snapshots.find(s=>s.boundary&&s.stage===stage-1);
           if(frame.kind==='freeze'||frameIndex===reading.beta.length+1){
-            const frozenBefore=new Set(graph.frozen);
-            const neighbors=graph.arrows.flatMap(([a,b])=>a===1?[b]:b===1?[a]:[]).filter(p=>!frozenBefore.has(p));
-            for(const p of new Set(neighbors)){
+            for(const p of markerNeighbors(graph)){
               const atBoundary=nativeLink({n:reading.n,beta:graph.beta,v:target},null,'graph-and-films');
-              atBoundary.searchParams.set('film',p);atBoundary.searchParams.set('cut',1);
-              const inspect=node('a','See film '+displayLabels[p]+' at the boundary crossing');
+              atBoundary.searchParams.set('film',p);atBoundary.searchParams.set('cut',graph.beta.length-1);
+              const inspect=node('a','See film '+shown(labels[p])+' before the last crossing');
               inspect.href=atBoundary;actions.append(inspect);
             }
           }
         }
-      }else delete comparison.dataset.frameAgreement;
-      if(paperOrigin&&graph.beta.length===reading.beta.length){
-        const endpoint=graph.v.length===0?paper.snapshots[0]:paper.snapshots.find(s=>s.boundary&&s.target.length===target.length);
-        const map={};
-        for(const [id,p] of Object.entries(endpoint.mapping))map[id]=graph.beta.length+1-p;
-        const result=QuiverMoves.checkPaperSnapshot(endpoint,graph,map);
-        comparison.dataset.signedAgreement=String(!result);
-        if(result&&!discrepancy.textContent)reportDifference('The boundary quiver differs from Bao–Ye. '+result);
-        const original=p=>graph.beta.length+1-p;
-        comparison.append(node('h3','Bao–Ye on the original positive word'),
-          node('p','Original β = '+paperOrigin.join(' ')+'. This signed graph uses Dβ = (−iₘ,…,−i₁), at the same target '+product(target)+'. Each signed slot c represents positive slot '+graph.beta.length+' + 1 − c.'),
-          node('p','GLSBS hollow slots '+positions(graph.hollow)+' correspond, in that order, to positive slots '+positions(graph.hollow.map(original))+'. Bao–Ye’s leftmost selection in written order is '+positions(paper.selectedPositions.slice(0,target.length))+'.'),
-          node('p',result?'The same-target ice-quiver comparison differs: '+result:'The occurrence labels, frozen set, and every weighted arrow with a mutable endpoint agree in their given orientations.'));
-        const originalView=node('a','Return to the positive graph at this target');
-        const originalUrl=nativeLink({n:reading.n,beta:paperOrigin,v:reading.v},target.length);originalUrl.searchParams.set('series','paper');originalView.href=originalUrl.href;extraActions.append(originalView);
-      }else delete comparison.dataset.signedAgreement;
-      if(stages&&!paperOrigin&&graph.beta.length===reading.beta.length){
-        const reversed=[...graph.beta].reverse(), inverseWord=[...target].reverse();
-        const reflected=QuiverPaper.computeInPaperOrder(reading.n,reversed,inverseWord).final;
-        const occ=occurrences(graph), idAt=p=>occ[p], paperId=id=>'('+id+')';
-        const filmIds=graph.solid.map(idAt), paperIds=reflected.active.map(paperId);
-        const frozenFilm=graph.frozen.map(idAt), frozenPaper=reflected.frozen.map(paperId);
-        const frozenSet=new Set(reflected.frozen), signature=items=>[...items].sort().join('|');
-        const arrowsFilm=graph.arrows.map(([p,q,w])=>idAt(p)+'>'+idAt(q)+'@'+w);
-        const arrowsPaper=reflected.edges.filter(([p,q])=>!frozenSet.has(p)||!frozenSet.has(q))
-          .map(([p,q,w])=>paperId(q)+'>'+paperId(p)+'@'+w);
-        const check=signature(filmIds)===signature(paperIds)&&signature(frozenFilm)===signature(frozenPaper)&&signature(arrowsFilm)===signature(arrowsPaper);
-        const identification=node('details'),heading=node('summary','Check Bao–Ye on the reversed word and inverse target');
-        identification.dataset.verified=String(check);
-        if(!check)reportDifference('The comparison on the reversed word and inverse target differs.');
-        identification.append(heading,node('p','Bao–Ye input ('+product(inverseWord)+', '+(reversed.join(' ')||'∅')+'). Count solid occurrences in the GLSBS word from the right and reverse every Bao–Ye arrow. '+(check?'The vertex labels, frozen set and all weighted arrows with a mutable endpoint agree.':'The labeled ice quivers differ on this input.')));
-        comparison.append(identification);
-        const paper=QuiverPaper.computeInPaperOrder(reading.n,reading.beta,graph.v);
-        const snapshot=paper.final,film=counts(graph.solid,graph.frozen,graph.arrows),paperCounts=counts(snapshot.active,snapshot.frozen,snapshot.edges);
-        const paperSlots=paper.selectedPositions;
-        comparison.append(node('h3','Bao–Ye on the same positive word and target'),
-          node('p','Bao–Ye selects slots '+positions(paperSlots)+' from the left. The GLSBS graph selects slots '+positions(graph.hollow)+' from the right.'));
-        const table=node('table'),head=table.createTHead().insertRow(),body=table.createTBody();
-        for(const label of ['Invariant','GLSBS','Bao–Ye'])head.append(node('th',label));
-        ['Mutable vertices','Frozen vertices','Arrows between mutable vertices, with multiplicity'].forEach((label,k)=>{
-          const row=body.insertRow();row.append(node('th',label));row.insertCell().textContent=film[k];row.insertCell().textContent=paperCounts[k];
-          if(film[k]!==paperCounts[k])row.className='audit-difference';
-        });
-        const differ=film.some((v,k)=>v!==paperCounts[k]);
-        if(differ)reportDifference('On the same positive word, the two endpoint quivers have different vertex or arrow counts.');
-        comparison.append(table,node('p',differ?'These counts differ, so the two endpoint ice quivers are nonisomorphic.':'The counts agree. They do not decide equality of labeled ice quivers.'));
-        const link=node('a','Inspect Bao–Ye’s seed operations');link.href=nativeLink(series==='paper'?inputReading:{...reading,v:graph.v},paper.stages.length,'induction');extraActions.append(link);
-        const gallery=node('a','Draw the all-negative reversed graph at this same target');
-        const url=nativeLink({n:reading.n,beta:[...reading.beta].reverse().map(i=>-i),v:series==='paper'?reading.v:target},series==='paper'?stage:null);
-        url.searchParams.set('origin',reading.beta.join(','));gallery.href=url.href;extraActions.append(gallery);
+        const err=compareStep(snapshot,graph,frozen,labels,red,endpoint);
+        if(frame)comparison.dataset.frameAgreement=String(!err);
+        if(endpoint)comparison.dataset.signedAgreement=String(!err);
+        if(err)reportDifference('This step differs from the Bao–Ye comparison. '+err);
+        comparison.append(node('p',red?'For the red graph, the comparison reverses every Bao–Ye arrow. It preserves occurrence labels and weights.':
+          'For the blue graph, the comparison uses the positive word |β| with the inverse target and keeps every Bao–Ye arrow in its given direction.'),
+          node('p',err?'The labeled ice quivers differ. '+err:'The occurrence labels, frozen set and all weighted arrows with a mutable endpoint agree under this convention.'));
+        if(endpoint){
+          const selected=paper.selectedPositions.slice(0,target.length);
+          comparison.append(node('h3','Bao–Ye on '+(red?'the red word':'the unsigned word')),
+            node('p','Word '+(paper.paperBeta.map(written).join(' ')||'∅')+' at target '+expression(boundaryStep.target)+'. The graph has hollow slots '+positions(graph.hollow)+'. Bao–Ye selects '+positions(selected)+' from the left.'));
+          const film=counts(graph.solid,graph.frozen,graph.arrows);
+          const raw=counts(boundaryStep.active,boundaryStep.frozen,boundaryStep.edges);
+          const table=node('table'),head=table.createTHead().insertRow(),body=table.createTBody();
+          for(const label of ['Invariant','Film','Bao–Ye'])head.append(node('th',label));
+          ['Mutable vertices','Frozen vertices','Arrows between mutable vertices, with multiplicity'].forEach((label,k)=>{
+            const row=body.insertRow();row.append(node('th',label));row.insertCell().textContent=film[k];row.insertCell().textContent=raw[k];
+            if(film[k]!==raw[k])row.className='audit-difference';
+          });
+          comparison.append(table);
+          const opposite=node('a',red?'Draw the blue graph at the inverse target':'Draw the red graph at the inverse target');
+          opposite.href=nativeLink({n:reading.n,beta:reading.beta.map(i=>-i),v:[...reading.v].reverse()},target.length).href;
+          extraActions.append(opposite);
+        }
+        const link=node('a','Inspect Bao–Ye’s seed operations');link.href=seedAddress().href;extraActions.append(link);
       }
       checks.hidden=!comparison.childElementCount&&!stageData.textContent;
-      pick(Number.isInteger(at)&&at>=1&&at<=graph.beta.length?at:(frame?.focus??graph.beta.length),lift,save);
+      pick(Number.isInteger(at)&&at>=1&&at<=graph.beta.length?at:(frame?.focus??1),lift,save);
     }
     stepChoice.onchange=()=>showFrame(Number(stepChoice.value),true);
     chooser.onchange=()=>{stage=Number(chooser.value);selectStage(null,0,true);};
-    seriesChoice.onchange=()=>{const query=new URLSearchParams();query.set('series',seriesChoice.value);query.set('stage',stage);set(inputReading,query);syncAddress();};
-    function set(input,query) {
-      inputReading=input;
+    seriesChoice.onchange=()=>{const query=new URLSearchParams();query.set('series',seriesChoice.value);query.set('stage',stage);set(reading,query);syncAddress();};
+    function set(input,query=new URLSearchParams()) {
       const positive=input.beta.every(i=>i>0);
-      series=positive&&['paper','bao-ye'].includes(query.get('series'))?query.get('series'):'native';
-      reading=series==='bao-ye'?{...input,beta:[...input.beta].reverse().map(i=>-i)}:input;
-      const negative=reading.beta.length>0&&reading.beta.every(i=>i<0);
-      paperOrigin=series==='bao-ye'?input.beta:negative?[...reading.beta].reverse().map(i=>-i):null;
-      const origin=query.get('origin');
-      if(origin&&(!paperOrigin||origin.split(',').map(Number).join()!==paperOrigin.join()))throw new Error('The source word differs from the reverse of the negative word.');
-      paper=paperOrigin?QuiverPaper.computeInPaperOrder(input.n,paperOrigin,input.v):null;
-      h.textContent=paperOrigin?'Bao–Ye induction':'GLSBS rightmost graph';
-      convention.textContent=paperOrigin?(input.gallery?'Source gallery '+input.gallery.join(' ')+'. ':'')+'Paper word w = '+(paperOrigin.join(' ')||'e')+'. The graph uses the reversed barred gallery D(w). Its rightmost scan meets the paper letters from left to right. The positive marker moves toward the marked boundary at cut 0.':'The graph uses the signed word as entered. From the target at the right, an unbarred i tests r sᵢ and a barred i tests sᵢ r. A shorter candidate gives a hollow crossing.';
-      document.getElementById('betaLabel').textContent=series==='bao-ye'?'Bao–Ye word w':'Chronological signed word β';
-      stages=!positive&&!negative?null:series==='paper'?QuiverPaper.computeInPaperOrder(input.n,input.beta,input.v).snapshots.filter(s=>s.boundary):nativeStages(input.n,reading.beta,input.v);
+      const negative=input.beta.length>0&&input.beta.every(i=>i<0);
+      const nextSeries=positive&&['paper','bao-ye'].includes(query.get('series'))?query.get('series'):'native';
+      const nextStages=positive||negative?nativeStages(input.n,input.beta,input.v):null;
+      const nextPaper=nextStages?QuiverPaper.computeInPaperOrder(input.n,input.beta.map(Math.abs),
+        positive?input.v:[...input.v].reverse()):null;
+      // Validate mixed input before changing the visible graph.
+      const mixedGraph=nextStages?null:QuiverFilm.forward(input.n,input.beta,input.v);
+      reading=input;series=nextSeries;paper=nextPaper;stages=nextStages;red=positive;
+      seedReading=seedFrames=null;
+      h.textContent=series==='bao-ye'?'Bao–Ye induction':stages?'Leftmost graph induction':'Signed graph';
+      convention.textContent=(input.gallery?'Source gallery '+input.gallery.map(written).join(' ')+'. The replay uses the unfolded word. ':'')+
+        'At cut 0 start with z = v. Read β from left to right. A red letter tests sᵢ z and a blue letter tests z sᵢ. A shorter candidate gives a hollow crossing. The final residual is e.'+
+        (paper?' During induction the extra '+(red?'blue':'red')+' letter moves from left to right.':'');
+      orientation.hidden=!paper;
+      orientation.textContent=paper?(red?'The red graph uses the opposite of the Bao–Ye quiver.':'The blue graph uses the Bao–Ye orientation for |β| at the inverse target.'):'';
       const chosen=query.has('stage')?Number(query.get('stage')):NaN;
       stage=stages&&Number.isInteger(chosen)?Math.min(stages.length-1,Math.max(0,chosen)):(series==='bao-ye'?0:(stages?.length??1)-1);
-      chooser.replaceChildren(...(stages?stages.map(s=>new Option('Stage '+s.stage+' · '+product(s.target)+(s.position?(paperOrigin?' · paper position '+(reading.beta.length+1-s.position):' · β['+s.position+']'):''),s.stage)):[new Option(product(input.v),'0')]));
+      chooser.replaceChildren(...(stages?stages.map(s=>new Option('Stage '+s.stage+' · '+expression(s.target)+(s.position?' · β['+s.position+']':''),s.stage)):[new Option(expression(input.v),'0')]));
       chooser.disabled=!stages||stages.length<2;
       seriesLabel.hidden=!positive;seriesChoice.value=series;
       const at=Number(query.get('slot')??query.get('bridge')),lift=Number(query.get('lift')??0);
       const move=query.has('move')?Number(query.get('move')):null;
-      selectStage(at,Math.abs(lift)<=10?lift:0,false,move);
+      selectStage(at,Number.isSafeInteger(lift)&&QuiverPlabicGeometry.inTrackingRange(reading,lift)?lift:0,false,move,mixedGraph);
     }
     function seedAddress(){
-      const source={n:reading.n,beta:inputReading.gallery??paperOrigin??inputReading.beta,v:inputReading.v};
-      const model=QuiverRichardsonReading.compute(source.n,source.beta,source.v);
-      const url=new URL(QuiverRichardsonReading.url(location.href,model,'sweep'));
-      if(paperOrigin&&stage>0){
-        const framesPaper=QuiverDirectInduction.frames(model);
-        const targetFrames=framesPaper.filter(p=>p.row?.stage?.stage===stage);
+      // On the blue graph the occurrence labels belong to |β| at v⁻¹.
+      // On a mixed input, open the independent calculation for its unfolding.
+      const source=paper&&!red?{n:reading.n,beta:paper.paperBeta,v:paper.paperV}:
+        {n:reading.n,beta:reading.gallery??reading.beta,v:reading.v};
+      seedReading??=QuiverRichardsonReading.compute(source.n,source.beta,source.v);
+      const url=new URL(QuiverRichardsonReading.url(location.href,seedReading,'sweep'));
+      if(paper&&stage>0){
+        seedFrames??=QuiverDirectInduction.frames(seedReading);
+        const targetFrames=seedFrames.filter(p=>p.row?.stage?.stage===stage);
         const last=frames.slice(0,frameIndex+1).reverse().find(p=>['mutate','freeze','delete'].includes(p.kind));
-        const match=last?targetFrames.find(p=>p.kind===last.kind&&(p.kind!=='mutate'||'('+p.snapshot.focus+')'===last.pivot)):targetFrames.find(p=>p.kind==='scan');
-        if(match)url.searchParams.set('frame',framesPaper.indexOf(match));
-      }else if(series==='paper')url.searchParams.set('stage',stage);
+        const match=!frames.length?targetFrames.find(p=>p.kind==='delete'):
+          last?targetFrames.find(p=>p.kind===last.kind&&(p.kind!=='mutate'||'('+p.snapshot.focus+')'===last.pivot)):
+          targetFrames.find(p=>p.kind==='scan');
+        if(match)url.searchParams.set('frame',seedFrames.indexOf(match));
+      }
       return url;
     }
     return {set,stage:()=>stage,syncAddress,seedAddress,series:()=>series};
   }
-  globalThis.NativeRightmost={create,nativeLink,paperReplayLink,replayAtPaperFrame,nativeStages,scanFrames};
+  globalThis.GraphInduction={create,nativeLink,paperReplayLink,replayAtPaperFrame,nativeStages,scanFrames};
 })();
 </script>
 <script>/* Interface for the two independent engines. All correspondence verdicts
@@ -7612,13 +7708,13 @@ sitemap: false
   const $ = id => document.getElementById(id);
   const presets = [
     {name:'Braid move and mutation', n:3, beta:[1,2,1,3,1], v:[1]},
-    {name:'Winding film', n:3, beta:[1,2,3,1,2,3,1,2,3], v:[1,2,3,1,2], cut:2},
-    {name:'Double arrow', n:3, beta:[1,2,3,1,2,3], v:[1]},
+    {name:'Winding film', n:3, beta:[3,2,1,3,2,1,3,2,1], v:[2,1,3,2,1], cut:7},
+    {name:'Double arrow', n:3, beta:[3,2,1,3,2,1], v:[1]},
     {name:'Frozen boundary', n:4, beta:[1,2,3,2,1], v:[2]},
     {name:'Bao–Ye example 5.3', anchor:'bao-ye-example-5-3', paperOrder:true, n:6, beta:[2,1,2,3,4,5,4,2,3,4,2,3,1], v:[2,1,3,5,4,2]},
-    {name:'Signed braid', n:3, beta:[-3,2,1,-2,3,1], v:[1,3]},
-    {name:'GLSBS Example 3.11 · Figures 6–7', anchor:'glsbs-figure-7', nativeWord:true, n:3, beta:[-2,1,2,1,-1], v:[2]},
-    {name:'Affine seam · lifted bridge', nativeWord:true, n:3, beta:[-3,-1], v:[3]},
+    {name:'Signed braid', n:3, beta:[1,3,-2,1,2,-3], v:[3,1]},
+    {name:'GLSBS Example 3.11 · time reversed', anchor:'glsbs-figure-7', nativeWord:true, n:3, beta:[-1,1,2,1,-2], v:[2]},
+    {name:'Affine seam · lifted bridge', nativeWord:true, n:3, beta:[-1,-3], v:[3]},
     {name:'Leftmost induction · 2112', writtenOrder:true, n:3, beta:[2,1,1,2], v:[1,2]},
     {name:'Signed Richardson gallery · −2 −1 −1 −2 +1', richardson:true, n:3, beta:[-2,-1,-1,-2,1], v:[1]}
   ];
@@ -7637,8 +7733,9 @@ sitemap: false
   const pos=(p,m=model.beta.length)=>leftmost?m+1-p:p;
   const time=(c,m=model.beta.length)=>leftmost?m-c:c;
   const orient=edges=>leftmost?edges.map(([a,b,w])=>[b,a,w]):edges;
-  const word = letters => letters.length ? letters.join(' ') : 'e';
-  const native = id => '(' + id + ')';
+  const written = (i,n=Number($('rank').value)) => (i<0?'-':'')+String(Math.abs(i)===n?0:Math.abs(i));
+  const word = letters => letters.length ? letters.map(i=>written(i)).join(' ') : 'e';
+  const native = id => ('(' + id + ')').replace('('+model.n+',','(0,');
   const compareNumbers = (a,b) => a-b;
   const opt = (text,value) => new Option(text,String(value));
   function el(tag,text,cls) {
@@ -7655,7 +7752,8 @@ sitemap: false
       .replace(/\(\s*([+-]?\d+)\s*\)/g,' $1 ').trim();
     if(s.startsWith('[')&&s.endsWith(']') || s.startsWith('(')&&s.endsWith(')')) s=s.slice(1,-1).trim();
     let tokens=/^\d+$/.test(s)&&n<=9&&s.length>1 ? s.split('') : s.split(/[\s,]+/);
-    if(tokens.length>48) throw new Error(name+' may have at most 48 letters in this explorer.');
+    const limit=name==='β'&&mode==='graph'?49:48; // Allow the extra induction marker.
+    if(tokens.length>limit) throw new Error(name+' may have at most '+limit+' letters in this explorer.');
     return tokens.map(t => {
       if(!/^[+-]?\d+$/.test(t)) throw new Error('Separate the letters of '+name+' with spaces or commas.');
       const magnitude=Math.abs(Number(t)) || n;
@@ -7666,8 +7764,8 @@ sitemap: false
   }
   function updateTargetLabel() {
     const focused=mode==='richardson',positive=readsPositiveWord();
-    $('targetLabel').textContent=mode==='graph'||focused||positive?'Target v (codistance)':/[-−]/.test($('beta').value)?'Film boundary c':'Selected target v';
-    $('betaLabel').textContent=mode==='graph'||focused?'Chronological signed word β':mode==='proof'?(proofView.series()==='bao-ye'?'Bao–Ye word w':'Chronological signed word β'):positive?'Positive Bao–Ye word Ω':'Braid word β';
+    $('targetLabel').textContent=positive?'Target v':'Left boundary v';
+    $('betaLabel').textContent=mode==='graph'||focused?'Signed word β':mode==='proof'?(proofView.series()==='bao-ye'?'Bao–Ye word w':'Signed word β'):positive?'Positive Bao–Ye word Ω':'Braid word β';
     $('buildLabel').textContent=mode==='graph'?'Build graph':focused?'Read gallery':mode==='proof'?'Build walkthrough':positive?'Start induction':'Build quiver';
   }
 
@@ -7676,7 +7774,7 @@ sitemap: false
     const frozen=step.frozen.map(id=>step.mapping[id]).sort(compareNumbers);
     const frozenIds=new Set(step.frozen);
     const paperArrows=step.edges.filter(([x,y])=>!(frozenIds.has(x)&&frozenIds.has(y)))
-      .map(([x,y,w])=>[step.mapping[x],step.mapping[y],String(w)]);
+      .map(([x,y,w])=>graph.forward?[step.mapping[y],step.mapping[x],String(w)]:[step.mapping[x],step.mapping[y],String(w)]);
     const signatures=arrows=>arrows.map(([x,y,w])=>x+'>'+y+'@'+w).sort().join('|');
     const diff=[];
     if(positions.join()!==graph.solid.join()) diff.push('vertex positions');
@@ -7686,12 +7784,15 @@ sitemap: false
   }
 
   function createModel(n,inputBeta,inputV) {
-    const beta=readWord(inputBeta),v=convertIndex(beta,inputV),graph=QuiverFilm.compute(n,beta,v);
-    const paper=beta.every(x=>x>0)?QuiverPaper.compute(n,beta,v):null;
+    const beta=readWord(inputBeta),v=convertIndex(beta,inputV);
+    // Only historical chart replays are indexed in GLSBS order.
+    const solve=archive?QuiverFilm.glsbs:QuiverFilm.forward;
+    const graph=solve(n,beta,v);
+    const paper=beta.every(x=>x>0)?(archive?QuiverPaper.compute:QuiverPaper.computeInPaperOrder)(n,beta,v):null;
     const stages=new Map();
     if(paper) paper.snapshots.forEach((s,i)=>{
       if(!s.boundary) return;
-      const g=i===paper.snapshots.length-1?graph:QuiverFilm.compute(n,beta,s.target);
+      const g=i===paper.snapshots.length-1?graph:solve(n,beta,s.target);
       stages.set(s.stage,{graph:g,snapshot:s,check:verdict(g,s)});
     });
     const example=presets[paperPreset];
@@ -7771,7 +7872,7 @@ sitemap: false
     return 'Delete '+native(s.focus);
   }
   function navigateOperation(i) {
-    if(!model.paper)return;
+    if(!model.paper||model.graph.forward)return;
     mode='recursion'; index=Math.max(0,Math.min(i,model.paper.snapshots.length-1));
     activeCross=null;cycleId=null;chartSide='after';birth=null;trace=false;qView='plabic';
   }
@@ -7782,7 +7883,7 @@ sitemap: false
     index=0;geometry='chart';chartSide='after';cycleId=null;
     selectedMove=moves().find(m=>m.verified&&m.mutation!==null)?.id??moves()[0]?.id??null;
     previewPivot=null;birth=currentMove()?.mutation??model.graph.solid.at(-1)??null;
-    cut=birth===null?0:Math.min(preset?.cut??birth-1,birth-1);
+    cut=birth===null?0:model.graph.forward?(preset?.cut??birth):birth-1;
     activeCross=null;qView='plabic';trace=false;
     $('inputError').hidden=true;
     $('stepList').replaceChildren(...(model.paper?model.paper.snapshots.map((s,i)=>opt(i+' · '+describeStep(s),i)):[]));
@@ -7797,12 +7898,13 @@ sitemap: false
       const n=Number($('rank').value);
       if(!Number.isInteger(n)||n<3||n>24)throw new Error('Enter an integer from 3 to 24 for the number of nodes.');
       const beta=parseWord($('beta').value,n,'β',true);
-      const v=parseWord($('target').value,n,linkIndex??(usesReading()||!isSigned(beta)?'v':'c'),false);
+      const v=parseWord($('target').value,n,linkIndex??'v',false);
+      if(!archive){$('beta').value=word(beta);$('target').value=word(v);}
       if(mode==='graph'){
         const input={n,beta,v};
         soapView??=GraphFilmView.create($('soapFilms'),({birth,cut,shift,slot})=>{
           if(mode!=='graph'||!readingModel)return;
-          const url=NativeRightmost.nativeLink(readingModel,null,'graph-and-films');
+          const url=GraphInduction.nativeLink(readingModel,null,'graph-and-films');
           if(birth!=null)url.searchParams.set('film',birth);
           if(slot!=null&&slot!==birth)url.searchParams.set('slot',slot);
           if(cut!=null)url.searchParams.set('cut',cut);
@@ -7839,7 +7941,7 @@ sitemap: false
         if(hasOrigin && next.omega.join()!==beta.join())throw new Error('The signed gallery in this link normalizes to a different Ω. Check the two words.');
         readingModel=next;
         $('inputError').hidden=true;
-        if(!preset)$('examples').value='custom';
+        if(!preset)showInputPreset(n,beta,v);
         render();
         if(positive){
           if(isSigned(beta))$('beta').value=word(readingModel.omega);
@@ -7850,12 +7952,12 @@ sitemap: false
       }
       // ?v= links historically used displayed product order even for signed β.
       // ?c= always specifies the literal boundary, including for a positive β.
-      const translateLink=(linkIndex==='v'&&isSigned(beta))||(linkIndex==='c'&&!isSigned(beta));
+      const translateLink=archive&&((linkIndex==='v'&&isSigned(beta))||(linkIndex==='c'&&!isSigned(beta)));
       const inputIndex=translateLink?readWord(v):v;
       if(translateLink)$('target').value=word(inputIndex);
       const next=createModel(n,beta,inputIndex);
       history=[];lastChange='';activate(next,preset);
-      if(!preset)$('examples').value='custom';
+      if(!preset)showInputPreset(n,beta,v);
       render();return true;
     }catch(err){fail(err);return false;}
   }
@@ -7872,7 +7974,7 @@ sitemap: false
     }
     if(usesReading()){mode='words';leftmost=false;$('reading').value='right';}
     if(p.nativeWord){leftmost=false;$('reading').value='right';mode='words';}
-    if(p.paperOrder){leftmost=false;$('reading').value='right';mode='words';}
+    if(p.paperOrder&&!archive){leftmost=false;$('reading').value='right';mode='words';}
     $('rank').value=p.n;
     const written=p.paperOrder||p.writtenOrder;
     $('beta').value=word(written?p.beta:readWord(p.beta));
@@ -7887,6 +7989,7 @@ sitemap: false
       if(readingModel)location.assign(QuiverRichardsonReading.url(location.href,readingModel,next));
       return;
     }
+    if(next===mode&&mode==='words')return;
     if(next!=='words'&&!model.paper)return;
     walk.stop();mode=next;activeCross=null;birth=null;trace=false;previewPivot=null;qView='plabic';render();
   }
@@ -7917,7 +8020,7 @@ sitemap: false
   function previewMutation(p) {
     previewPivot=previewPivot===p?null:p;
     const m=moves().find(x=>x.verified&&x.mutation===previewPivot);
-    selectedMove=m?.id??null;birth=p;cut=p-1;qView='plabic';render();
+    selectedMove=m?.id??null;birth=p;cut=model.graph.forward?p:p-1;qView='plabic';render();
   }
   function renderWordPanel() {
     const all=moves(), move=currentMove();
@@ -7941,21 +8044,21 @@ sitemap: false
     $('lastAction').textContent=lastChange;
   }
   function renderSubword({g,s}) {
-    const box=$('subwordStrip');box.replaceChildren(el('span',leftmost?'Leftmost subexpression':'Rightmost subexpression','ss-label'));
+    const box=$('subwordStrip');box.replaceChildren(el('span',g.forward||leftmost?'Leftmost subexpression':'Rightmost subexpression','ss-label'));
     if(!g.beta.length){box.append(el('span','e','token'));return;}
     const hollow=new Set(g.hollow);
     readWord(g.beta).forEach((letter,i)=>{
       const rp=leftmost?g.beta.length-i:i+1;
-      const chip=el('span',String(letter),'token'+(hollow.has(rp)?' chosen':'')+(s?.selectedPosition===rp&&mode==='recursion'?' now':''));
-      chip.title='Position '+(i+1)+' · '+letter+' · '+(hollow.has(rp)?'hollow (selected)':'solid (omitted)');
+      const chip=el('span',written(letter),'token'+(hollow.has(rp)?' chosen':'')+(s?.selectedPosition===rp&&mode==='recursion'?' now':''));
+      chip.title='Position '+(i+1)+' · '+written(letter)+' · '+(hollow.has(rp)?'hollow (selected)':'solid (omitted)');
       chip.setAttribute('role','img');chip.setAttribute('aria-label',chip.title);box.append(chip);
     });
     const selected=g.hollow.map(p=>pos(p)).sort(compareNumbers);
     box.append(el('span',(model.paper?'selected positions ':'hollow positions ')+(selected.join(', ')||'∅'),'ss-label'));
     if(!model.paper) {
-      const first=g.beta.length;
+      const first=g.forward?1:g.beta.length;
       const letter=g.beta[first-1], status=hollow.has(first)?'hollow':'solid';
-      box.append(el('span','First crossing read · position '+pos(first)+' · '+letter+' is '+status,'ss-label'));
+      box.append(el('span','First crossing read · position '+pos(first)+' · '+written(letter)+' is '+status,'ss-label'));
     }
   }
   function renderTimeline({s,prev}) {
@@ -8029,7 +8132,7 @@ sitemap: false
   function pickBirth(p) {
     const ctx=context(),{g}=wiringState(ctx);
     if(!g.solid.includes(Number(p)))return;
-    birth=Number(p);cut=birth-1;activeCross=null;
+    birth=Number(p);cut=g.forward?birth:birth-1;activeCross=null;
     if(mode==='recursion'&&ctx.s&&!ctx.s.boundary&&wiringState(ctx).terms){
       const nativeAt=Object.keys(ctx.prev.mapping).find(id=>ctx.prev.mapping[id]===birth);
       if(nativeAt&&ctx.frame.basis[nativeAt])cycleId=nativeAt;
@@ -8037,28 +8140,30 @@ sitemap: false
     render();
   }
   function selectCross(p) {
+    if(model.graph.forward){activeCross=p;render();return;}
     const i=model.paper?.snapshots.findIndex(s=>s.type==='delete'&&s.selectedPosition===p)??-1;
     if(i>=0)setIndex(i);else{activeCross=p;render();}
   }
   function renderFilm(ctx) {
     const {s,prev,frame}=ctx,{g,chart,positive,terms}=wiringState(ctx);
     const m=g.beta.length, sel=$('filmSelect');
-    if(!g.solid.includes(birth)){birth=chart?frame.local.pivotPosition:positive?(chartSide==='before'?ctx.positive.beforeMapping:ctx.positive.afterMapping)[s.focus]:g.solid.at(-1)??null;cut=birth===null?0:birth-1;}
-    const end=terms?m:birth===null?0:birth-1;
+    if(!g.solid.includes(birth)){birth=chart?frame.local.pivotPosition:positive?(chartSide==='before'?ctx.positive.beforeMapping:ctx.positive.afterMapping)[s.focus]:g.solid.at(-1)??null;cut=birth===null?0:g.forward?birth:birth-1;}
+    const start=g.forward&&birth!==null?birth:0, end=terms?m:birth===null?0:g.forward?m:birth-1;
     sel.parentElement.hidden=!!terms;
-    cut=Math.max(0,Math.min(cut,end));
+    cut=Math.max(start,Math.min(cut,end));
     sel.replaceChildren(...(g.solid.length?[...g.solid].sort((a,b)=>pos(a,m)-pos(b,m)).map(p=>opt('Position '+pos(p,m)+(g.frozen.includes(p)?' · frozen':' · mutable'),p)):[opt('No solid bridges','')]));
     sel.disabled=birth===null;if(birth!==null)sel.value=String(birth);
     const dispCut=time(cut,m);
     $('cutLabel').textContent='Cut '+dispCut;
-    $('cutRange').min=leftmost?m-end:0;$('cutRange').max=leftmost?m:end;$('cutRange').value=dispCut;$('cutRange').disabled=end===0;
-    $('cutBack').disabled=leftmost?cut>=end:cut===0;$('cutForward').disabled=leftmost?cut===0:cut>=end;
+    const lo=leftmost?m-end:start,hi=leftmost?m-start:end;
+    $('cutRange').min=lo;$('cutRange').max=hi;$('cutRange').value=dispCut;$('cutRange').disabled=lo===hi;
+    $('cutBack').disabled=dispCut<=lo;$('cutForward').disabled=dispCut>=hi;
     const base=prev?.stage??0;
     const diagram=chart?'Auxiliary chart · '+chartSide+' swap':positive?'Full positive word · '+chartSide+' move':
       mode==='recursion'&&s&&!s.boundary?'Cycle basis on stage '+base:'Full signed word';
-    $('wireTarget').textContent=(leftmost?'Reflected slot order · ':'Native slot order · ')+diagram+' · film boundary c = '+word(g.v);
+    $('wireTarget').textContent=g.forward?'Left boundary v = '+word(g.v)+' · marked right end at cut '+m:(leftmost?'Reflected slot order · ':'Native slot order · ')+diagram+' · film boundary c = '+word(g.v);
     const localMove=chart?{id:'chart-square',start:frame.local.positions[0],end:frame.local.positions[1],mutation:frame.local.pivotPosition,verified:true}:positive?ctx.positive.move:null;
-    const active=chart?frame.local.pivotPosition:(trace&&birth!==null?cut+1:(activeCross??(mode==='recursion'?s?.selectedPosition:null)));
+    const active=chart?frame.local.pivotPosition:(trace&&birth!==null?(g.forward?cut:cut+1):(activeCross??(mode==='recursion'?s?.selectedPosition:null)));
     const ms=mode==='words'?moves():[];
     const config={projection,leftmost,trace:terms?false:trace,lifted:$('lift').checked,showFilm:$('showFilm').checked,showLabels:$('labels').checked,birth,cut,
       activePosition:active,activeBirth:chart?frame.local.pivotPosition:positive?(chartSide==='before'?ctx.positive.beforeMapping:ctx.positive.afterMapping)[s.focus]:(terms?ctx.prev.mapping[frame.focus]:null),cycleTerms:terms,
@@ -8074,10 +8179,10 @@ sitemap: false
     let note=hs.length?'Lifted heights '+hs.join(', ')+' · Folded heights '+folded+'.':'The disk has closed by this cut.';
     if(projection==='space')note='Top projection · '+note;
     if(trace){
-      if(cut===birth-1)note='Born at solid bridge '+pos(birth,m)+'. '+note;
-      else{const earlier=g.films[birth].cuts[cut+1][side],gained=hs.filter(h=>!earlier.includes(h)),lost=earlier.filter(h=>!hs.includes(h));
+      if(cut===(g.forward?birth:birth-1))note='Born at solid bridge '+pos(birth,m)+'. '+note;
+      else{const slot=g.forward?cut:cut+1,earlier=g.films[birth].cuts[g.forward?cut-1:cut+1][side],gained=hs.filter(h=>!earlier.includes(h)),lost=earlier.filter(h=>!hs.includes(h));
         const change=[gained.length?'gained '+gained.join(', '):'',lost.length?'lost '+lost.join(', '):''].filter(Boolean).join(' and ');
-        note='Across '+(g.solid.includes(cut+1)?'solid':'hollow')+' position '+pos(cut+1,m)+', the projection '+(change||'kept the same heights')+'. '+note;}
+        note='Across '+(g.solid.includes(slot)?'solid':'hollow')+' position '+pos(slot,m)+', the projection '+(change||'kept the same heights')+'. '+note;}
     }
     $('filmInfo').textContent=(chart?'Chart film ':'Film ')+pos(birth,m)+' at cut '+dispCut+'. '+note;
   }
@@ -8106,12 +8211,14 @@ sitemap: false
     const preview=mode==='words'&&previewPivot!==null&&!paperMode,tag=$('matchTag');
     const state=preview?'preview':check?(check.matches?'match':'mismatch'):'signed';
     tag.dataset.state=state;tag.textContent={match:leftmost?'✓ Reflected scan match':'✓ Reversed-word Bao–Ye match',mismatch:leftmost?'Reflected scan differs':'Reversed-word check differs',preview:'μ preview',signed:'Plabic only'}[state];
+    if(g.forward&&check&&!preview)tag.textContent=check.matches?'✓ Opposite quivers':'Comparison differs';
     const graph=paperMode?paperView(s):micro?cycleView(frame):graphView(g,preview);
     $('quiverSubtitle').textContent=paperMode?(s.boundary?'β positions · native labels below':'Native vertices (i,k)'):micro?'Full graph · relative-cycle intersections':preview?'After μ at position '+pos(previewPivot):'Displayed β positions';
     QuiverDraw.quiver($('quiver'),graph);
     const frozen=graph.nodes.filter(n=>n.frozen).length;
     $('qCounts').textContent=(graph.nodes.length-frozen)+' mutable · '+frozen+' frozen';
     $('qNote').textContent=preview?'One-step algebraic mutation of the current graph. Apply a verified relation to update β.':check?(check.matches?(leftmost?'The reflected graph agrees with this Bao–Ye step on mapped labels, frozen vertices and mutable-incident arrows.':'The native graph agrees with Bao–Ye on the reversed word and inverse product under the displayed labeling.'):'Differences in '+check.diff.join(', ')+'.'):'The figure shows the signed plabic quiver.';
+    if(g.forward&&check?.matches&&!preview)$('qNote').textContent='On this positive word the film quiver has the same labels and frozen set as Bao–Ye. All arrows point in the opposite direction.';
   }
 
   function moveSeed(e,after,paperMode) {
@@ -8259,7 +8366,7 @@ sitemap: false
     $('directInduction').hidden=!direct;
     $('forwardProof').hidden=mode!=='proof';$('soapFilms').hidden=mode!=='graph';
     $('graphTab').setAttribute('aria-pressed',String(mode==='graph'));
-    $('filmConvention').hidden=usesReading();
+    $('filmConvention').hidden=!archive||usesReading();
     $('proofTab').setAttribute('aria-pressed',String(mode==='proof'));
     $('richardsonTab').setAttribute('aria-pressed',String(focused));
     if(usesReading()){
@@ -8278,7 +8385,7 @@ sitemap: false
     const guided=mode==='sweep';
     $('chronologicalAudit').hidden=!leftmost || !model.paper;
     $('sweepTab').setAttribute('aria-pressed','false');
-    $('sweepTab').disabled=false;$('proofTab').disabled=!model.paper;
+    $('sweepTab').disabled=false;$('proofTab').disabled=false;
     $('inductionWalk').hidden=!guided;
     $('moveGraphs').hidden=guided;
     if(guided)moveInspector.stopReplay();
@@ -8326,8 +8433,8 @@ sitemap: false
     url.search='';url.hash=tab;
     url.searchParams.set('n',model.n);
     url.searchParams.set('beta',model.inputBeta.join(',')||'e');
-    url.searchParams.set(isSigned(model.beta)?'c':'v',convertIndex(model.beta,model.v).join(',')||'e');
-    if(!leftmost) url.searchParams.set('reading','right');
+    url.searchParams.set(archive&&isSigned(model.beta)?'c':'v',convertIndex(model.beta,model.v).join(',')||'e');
+    if(archive&&!leftmost) url.searchParams.set('reading','right');
     const origin=linkedWords.get('gallery');
     if(origin && tab==='chronological-proof' && linkedWords.get('beta')===model.inputBeta.join(',') && linkedWords.get('n')===String(model.n)){
       url.searchParams.set('gallery',origin);
@@ -8353,7 +8460,7 @@ sitemap: false
       before=QuiverPlabicFrames.side(g,names,origins);
       const slots=move?Array.from({length:move.end-move.start+1},(_,k)=>move.start+k):[];
       details={kind:'word',wordMove:true,beforeSlots:slots,afterSlots:slots,
-        presentation:leftmost?'Word moves · chronological graph of the film engine. Its word is the reverse of the entered slot order. The panels give the exact input word and right endpoint.':'Word moves · the chronological signed word is the word as entered. The right cut carries the literal film boundary.'};
+        presentation:g.forward?'Read both words from v at the left to e at the marked right boundary.':leftmost?'Word moves · chronological graph of the film engine. Its word is the reverse of the entered slot order. The panels give the exact input word and right endpoint.':'Word moves · the chronological signed word is the word as entered. The right cut carries the literal film boundary.'};
       if(move?.graph){
         const mapped=Object.fromEntries(Object.entries(move.mapping).map(([p,q])=>[q,names[p]]));
         after=QuiverPlabicFrames.side(move.graph,mapped,origins);
@@ -8416,10 +8523,10 @@ sitemap: false
     window.history.replaceState(null,'',url.href);
   },(host,reading,frame)=>{
     const link=el('a','Replay this Bao–Ye stage in 3D');
-    link.href=NativeRightmost.replayAtPaperFrame(reading,frame).href;
+    link.href=GraphInduction.replayAtPaperFrame(reading,frame).href;
     host.replaceChildren(link);
   });
-  const proofView=NativeRightmost.create($('forwardProof'));
+  const proofView=GraphInduction.create($('forwardProof'));
   let soapView;
   bindDiagramPlayer();
   for(let i=0;i<presets.length;i++)$('examples').append(opt(presets[i].name,i));
@@ -8427,12 +8534,15 @@ sitemap: false
   $('examples').onchange=e=>{
     const i=Number(e.target.value);
     if(mode==='graph'){
-      location.assign(NativeRightmost.nativeLink(presets[i],null,'graph-and-films').href);return;
+      location.assign(GraphInduction.nativeLink(presets[i],null,'graph-and-films').href);return;
     }
     if(mode==='proof'){
       const p=presets[i];
-      const url=proofView.series()==='bao-ye'?NativeRightmost.paperReplayLink(QuiverRichardsonReading.compute(p.n,p.beta,p.v),0,0):NativeRightmost.nativeLink(p,null);
+      const url=proofView.series()==='bao-ye'?GraphInduction.paperReplayLink(QuiverRichardsonReading.compute(p.n,p.beta,p.v),0,0):GraphInduction.nativeLink(p,null);
       location.assign(url.href);return;
+    }
+    if(mode==='richardson'){
+      location.assign(QuiverRichardsonReading.url(location.href,presets[i],'richardson'));return;
     }
     if(presets[i].writtenOrder){
       const p=presets[i];
@@ -8459,7 +8569,7 @@ sitemap: false
   $('wordForm').onsubmit=e=>{
     e.preventDefault();
     if(build() && usesReading()){
-      if(mode==='graph'){window.history.replaceState(null,'',NativeRightmost.nativeLink(readingModel,null,'graph-and-films'));return;}
+      if(mode==='graph'){window.history.replaceState(null,'',GraphInduction.nativeLink(readingModel,null,'graph-and-films'));return;}
       if(mode==='proof'){proofView.syncAddress();return;}
       window.history.replaceState(null,'',QuiverRichardsonReading.url(location.href,readingModel,mode==='direct'?'sweep':mode==='proof'?'proof':'richardson'));
     }
@@ -8473,21 +8583,21 @@ sitemap: false
     if((destination==='sweep'&&mode==='direct')||(destination==='richardson'&&mode==='richardson'))return;
     try{
       const n=Number($('rank').value), beta=parseWord($('beta').value,n,'β',true), v=parseWord($('target').value,n,'v',false);
+      const sameInput=readingModel?.omega?.join()===beta.join();
+      const original=sameInput?(readingModel.gallery??readingModel.beta):beta;
       if(destination==='graph'){
         if(mode==='graph')return;
-        const sameInput=readingModel?.omega?.join()===beta.join();
-        const original=sameInput?(readingModel.gallery??readingModel.beta):beta;
-        location.assign(NativeRightmost.nativeLink({n,beta:original,v},null,'graph-and-films'));return;
+        location.assign(GraphInduction.nativeLink({n,beta:original,v},null,'graph-and-films'));return;
       }
       if(destination==='proof' && mode==='direct'){
         const frame=QuiverDirectInduction.frames(readingModel)[directView.index()];
-        location.assign(NativeRightmost.replayAtPaperFrame(readingModel,frame));return;
+        location.assign(GraphInduction.replayAtPaperFrame(readingModel,frame));return;
       }
       if(destination==='sweep' && mode==='proof'){location.assign(proofView.seedAddress());return;}
       if(destination==='proof'&&mode==='proof'&&(proofView.series()==='bao-ye'||beta.every(i=>i<0)))return;
-      const reading=mode==='direct'?readingModel:QuiverRichardsonReading.compute(n,beta,v);
+      const reading=QuiverRichardsonReading.compute(n,original,v);
       if(destination==='proof'){
-        location.assign(NativeRightmost.paperReplayLink(reading,0,0));return;
+        location.assign(GraphInduction.paperReplayLink(reading,0,0));return;
       }
       location.assign(QuiverRichardsonReading.url(location.href,reading,destination));
     }catch(err){fail(err);}
@@ -8500,7 +8610,7 @@ sitemap: false
     if(mode==='direct'){openPaperView('proof');return;}
     try {
       const n=Number($('rank').value),beta=parseWord($('beta').value,n,'β',true),v=parseWord($('target').value,n,'v',false);
-      location.assign(NativeRightmost.nativeLink({n,beta,v},null));
+      location.assign(GraphInduction.nativeLink({n,beta:readingModel?.gallery&&readingModel.beta.join()===beta.join()?readingModel.gallery:beta,v},null));
     } catch(err){fail(err);}
   };
   $('chronologicalGuideLink').onclick=event=>{
@@ -8509,7 +8619,11 @@ sitemap: false
     openPaperView('chronological');
   };
   $('wordTab').onclick=()=>{
-    if(usesReading()&&readingModel){location.assign(NativeRightmost.nativeLink(readingModel,null,'word-moves'));return;}
+    if(usesReading()&&readingModel){
+      const original=readingModel.gallery??readingModel.beta;
+      location.assign(GraphInduction.nativeLink({...readingModel,beta:original},null,'word-moves'));return;
+    }
+    if(archive){location.assign(GraphInduction.nativeLink({n:model.n,beta:reverse(model.beta),v:reverse(model.v)},null,'word-moves'));return;}
     changeMode('words');
   };$('recTab').onclick=()=>changeMode('recursion');
   $('moveSelect').onchange=e=>{selectedMove=e.target.value||null;previewPivot=null;render();};
@@ -8521,7 +8635,7 @@ sitemap: false
   $('filmSelect').onchange=e=>pickBirth(Number(e.target.value));
   $('cutBack').onclick=()=>{cut+=leftmost?1:-1;render();};$('cutForward').onclick=()=>{cut+=leftmost?-1:1;render();};
   $('cutRange').oninput=e=>{cut=time(Number(e.target.value),wiringState(context()).g.beta.length);render();};
-  $('traceMode').onclick=()=>{trace=!trace;if(trace&&birth!==null){cut=birth-1;$('showFilm').checked=true;}render();};
+  $('traceMode').onclick=()=>{trace=!trace;if(trace&&birth!==null){cut=model.graph.forward?birth:birth-1;$('showFilm').checked=true;}render();};
   for(const id of ['showFilm','labels','lift','showFF'])$(id).onchange=render;
   for(const b of $('projections').querySelectorAll('button'))b.onclick=()=>{
     projection=b.dataset.view;for(const btn of $('projections').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn===b));render();
@@ -8545,7 +8659,11 @@ sitemap: false
   const graphAddress=!location.hash||location.hash==='#graph-and-films';
   const proofAddress=location.hash==='#film-proof';
   const directAddress=proofAddress||location.hash==='#induction'||namedExample;
-  if(!directAddress&&[paperHash,'#chronological-proof','#bao-ye'].includes(location.hash)){leftmost=true;}
+  const archive=!directAddress&&[paperHash,'#chronological-proof','#bao-ye'].includes(location.hash);
+  if(archive){
+    leftmost=true;
+    $('archiveNote').hidden=false;
+  }
   if(graphAddress){
     mode='graph';
     const p=presets[figurePreset],hasWord=linkedWords.has('beta');
@@ -8619,7 +8737,9 @@ sitemap: false
       if(mode!=='words' && follow && /^[1-9]\d*,[1-9]\d*$/.test(follow)){
         inspector.selectLabel(follow,Number(lift),periods,side);
       }else if(bridge && /^[1-9]\d*$/.test(bridge)){
-        inspector.selectSlot(Number(bridge),side,Number(lift),periods);
+        // Figure 7 numbers the crossings before time reversal.
+        const slot=location.hash===figureHash?presets[figurePreset].beta.length+1-Number(bridge):Number(bridge);
+        inspector.selectSlot(slot,side,Number(lift),periods);
       }
     }
     if(linkedWords.get('replay')==='square')requestAnimationFrame(()=>{
@@ -8631,7 +8751,7 @@ sitemap: false
   window.addEventListener('hashchange',event=>{
     // The figure preset replaces the input word. Restore the preceding
     // address's word and stage when the reader leaves it via browser history.
-    if(graphAddress || focusedAddress || directAddress || [paperHash,'#induction','#film-proof','#chronological-proof','#richardson','#preset'].includes(location.hash) || [figureHash,paperHash,'#induction','#film-proof','#chronological-proof','#richardson','#preset'].includes(new URL(event.oldURL).hash))location.reload();
+    if(archive || graphAddress || focusedAddress || directAddress || ['#bao-ye',paperHash,'#induction','#film-proof','#chronological-proof','#richardson','#preset'].includes(location.hash) || [figureHash,paperHash,'#induction','#film-proof','#chronological-proof','#richardson','#preset'].includes(new URL(event.oldURL).hash))location.reload();
     else openLinkedView();
   });
   for(const link of document.querySelectorAll('a[href="'+figureHash+'"]')){
