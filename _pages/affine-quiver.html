@@ -635,7 +635,9 @@ sitemap: false
 <p>At cut c, place a dot at (z<sub>c</sub>(h), h). Red projects to (t, y) and blue to (t, x). The filled squares are the marked ends at the right.</p>
 <p>Choose a bridge b<sub>p</sub> or its quiver vertex. Trace film sweeps one lift from t = p − ½ through cuts p to m. An arc may split or disappear. A film still open at cut m gives a frozen vertex. A positive entry in row p and column q means p → q.</p>
 <h3>Bao–Ye induction</h3>
-<p>Unfold β by reading the red letters in order, then the blue letters in reverse order without bars. On this positive word Ω the film quiver reverses the Bao–Ye arrows. The extra blue letter starts hollow on the left and moves to the right. At the right end, freeze its mutable neighbors and delete it.</p>
+<p>Let u be the product selected so far in Bao–Ye’s word. By default the graph uses the positive word and v = u. For a mixed input, read the red letters in order, then the blue letters in reverse order without bars.</p>
+<p>When Bao–Ye select i, extend v to vsᵢ and prepend −i. This crossing is hollow because (vsᵢ)sᵢ = v. Slide −i to the right. At the right end, freeze its mutable neighbors and delete it. The film quiver has the opposite arrows to Bao–Ye’s quiver.</p>
+<p>The inverse presentation changes every sign and keeps the letters in the same order. Now v = u⁻¹, so the step is v → sᵢv. The marker is +i and the arrows agree with Bao–Ye’s. Switch presentations to compare the same operation.</p>
 <h3>Word moves</h3>
 <p>Choose an adjacent relation to compare both graphs. When the move mutates the quiver, the pivot is the first slot of the block. The comparison checks the frozen set and every weighted arrow incident to a mutable vertex.</p>
 <p>Enter generators separated by spaces or commas, with negative integers for barred letters. For n ≤ 9, compact positive words such as 2112 also work. Use 0 or n for the affine generator and −0 or −n for its barred form. Use e for the identity.</p>
@@ -7343,6 +7345,15 @@ sitemap: false
     if(Number.isInteger(move))url.searchParams.set('move',move);
     return url;
   }
+  // Invert each residual and exchange red and blue. The selected positions
+  // and the marker's slot stay fixed, including between consecutive mutations.
+  function dualLink(reading,stage,move) {
+    const url=nativeLink({n:reading.n,beta:reading.beta.map(i=>-i),v:[...reading.v].reverse()},stage);
+    url.searchParams.set('series','bao-ye');
+    url.searchParams.set('move',move);
+    if(reading.gallery)url.searchParams.set('gallery',reading.gallery.join(','));
+    return url;
+  }
   function replayAtPaperFrame(reading,frame) {
     const row=frame.row, stage=row?.stage?.stage??frame.completedStages, m=reading.omega.length;
     let move=stage?m+3:0;
@@ -7394,8 +7405,10 @@ sitemap: false
     const shift=Object.fromEntries(parent.solid.map(p=>[p,p+1]));
     if(!g.hollow.includes(1)||QuiverMoves.compareMappedIce(parent,g,shift))throw new Error('Hollow insertion failed its full ice-quiver check.');
     names=Object.fromEntries(parent.solid.map(p=>[p+1,names[p]]));
-    push({kind:'prepend',title:'Insert '+token(-letter,n)+' at the left boundary',focus:1,
-      text:'The marker is hollow. The target changes from '+product(old.target,n)+' to '+product(target,n)+' and the quiver stays the same.'});
+    const generator=product([letter],n);
+    const cancellation=letter>0?'(v'+generator+')'+generator:generator+'('+generator+'v)';
+    push({kind:'prepend',title:'Insert '+(letter<0?'+':'')+token(-letter,n)+' at the left boundary',focus:1,
+      text:'The marker is hollow because '+cancellation+' = v. The first step returns to '+product(old.target,n)+', so the old crossings and quiver are unchanged.'});
     for(let p=1;p<=beta.length;p++){
       const move=QuiverMoves.mixedAt(g,p);
       if(!move.verified)throw new Error('Full-quiver check failed at β['+p+']. '+move.reason);
@@ -7452,7 +7465,15 @@ sitemap: false
     let camera={yaw:-.6,pitch:.28};
     const header=node('header'),h=node('h2','Leftmost graph induction'),chooser=node('select');
     chooser.setAttribute('aria-label','Boundary target for the graph');
-    const choose=node('label','Boundary target ');choose.append(chooser);header.append(h,choose);
+    const presentation=node('select');presentation.setAttribute('aria-label','Presentation');
+    presentation.append(new Option('Positive word · v = u','positive'),new Option('All-negative word · v = u⁻¹','negative'));
+    const presentationLabel=node('label','Presentation ');presentationLabel.append(presentation);
+    presentation.onchange=()=>{
+      // Back should restore the option belonging to the current graph.
+      presentation.value=red?'positive':'negative';
+      location.assign(dualLink(reading,stage,frameIndex));
+    };
+    const choose=node('label','Boundary target ');choose.append(chooser);header.append(h,presentationLabel,choose);
     const seriesChoice=node('select');seriesChoice.setAttribute('aria-label','Target sequence');
     seriesChoice.append(new Option('Bao–Ye induction on w','bao-ye'),new Option('Graph of the entered word','native'),new Option('Positive graph at stage endpoints','paper'));
     const seriesLabel=node('label','Target sequence ');seriesLabel.append(seriesChoice);
@@ -7576,7 +7597,7 @@ sitemap: false
       summary.replaceChildren(node('span','Current pair '),document.createTextNode('('+expression(target)+', '));
       graph.beta.forEach((i,j)=>{
         if(j)summary.append(' ');
-        const token=written(i);
+        const token=(j+1===marked&&i>0?'+':'')+written(i);
         if(j+1===marked){
           const mark=node('mark',token);mark.setAttribute('aria-label','marker '+token);summary.append(mark);
         }else summary.append(token);
@@ -7605,7 +7626,8 @@ sitemap: false
         let snapshot=boundaryStep;
         if(frame){
           const step=paper.stages[stage-1], prior=stages[stage-1].target;
-          const stageLine=node('p','Stage '+stage+' · paper position '+step.selectedPaperPosition+' · '+expression(prior)+' → '+expression(stages[stage].target),'proof-stage');
+          const rule=red?'v → vsᵢ':'v → sᵢv';
+          const stageLine=node('p','Stage '+stage+' · paper position '+step.selectedPaperPosition+' · '+rule+' · '+expression(prior)+' → '+expression(stages[stage].target),'proof-stage');
           operation.prepend(stageLine);
           stageData.textContent='Ordered mutations '+(step.mutations.map(id=>shown('('+id+')')).join(', ')||'∅')+'. Boundary vertex '+shown('('+step.deleteVertex+')')+'.';
           const count=frames.slice(0,frameIndex+1).filter(f=>['mutate','freeze','delete'].includes(f.kind)).length;
@@ -7640,9 +7662,11 @@ sitemap: false
             if(film[k]!==raw[k])row.className='audit-difference';
           });
           comparison.append(table);
-          const opposite=node('a',red?'Draw the blue graph at the inverse target':'Draw the red graph at the inverse target');
-          opposite.href=nativeLink({n:reading.n,beta:reading.beta.map(i=>-i),v:[...reading.v].reverse()},target.length).href;
-          extraActions.append(opposite);
+          if(series!=='bao-ye'){
+            const opposite=node('a',red?'Draw the blue graph at the inverse target':'Draw the red graph at the inverse target');
+            opposite.href=nativeLink({n:reading.n,beta:reading.beta.map(i=>-i),v:[...reading.v].reverse()},target.length).href;
+            extraActions.append(opposite);
+          }
         }
         const link=node('a','Inspect Bao–Ye’s seed operations');link.href=seedAddress().href;extraActions.append(link);
       }
@@ -7655,7 +7679,8 @@ sitemap: false
     function set(input,query=new URLSearchParams()) {
       const positive=input.beta.every(i=>i>0);
       const negative=input.beta.length>0&&input.beta.every(i=>i<0);
-      const nextSeries=positive&&['paper','bao-ye'].includes(query.get('series'))?query.get('series'):'native';
+      const nextSeries=(positive||negative)&&query.get('series')==='bao-ye'?'bao-ye':
+        positive&&query.get('series')==='paper'?'paper':'native';
       const nextStages=positive||negative?nativeStages(input.n,input.beta,input.v):null;
       const nextPaper=nextStages?QuiverPaper.computeInPaperOrder(input.n,input.beta.map(Math.abs),
         positive?input.v:[...input.v].reverse()):null;
@@ -7664,11 +7689,14 @@ sitemap: false
       reading=input;series=nextSeries;paper=nextPaper;stages=nextStages;red=positive;
       seedReading=seedFrames=null;
       h.textContent=series==='bao-ye'?'Bao–Ye induction':stages?'Leftmost graph induction':'Signed graph';
+      presentationLabel.hidden=series!=='bao-ye'||!input.beta.length;
+      presentation.value=red?'positive':'negative';
       convention.textContent=(input.gallery?'Source gallery '+input.gallery.map(written).join(' ')+'. The replay uses the unfolded word. ':'')+
         'At cut 0 start with z = v. Read β from left to right. A red letter tests sᵢ z and a blue letter tests z sᵢ. A shorter candidate gives a hollow crossing. The final residual is e.'+
         (paper?' During induction the extra '+(red?'blue':'red')+' letter moves from left to right.':'');
       orientation.hidden=!paper;
-      orientation.textContent=paper?(red?'The red graph uses the opposite of the Bao–Ye quiver.':'The blue graph uses the Bao–Ye orientation for |β| at the inverse target.'):'';
+      orientation.textContent=paper?(red?'For Bao–Ye’s selected product u, use v = u. The marker −i moves right and the film arrows are opposite to Bao–Ye’s.':
+        'For Bao–Ye’s selected product u, use v = u⁻¹. The marker +i moves right and the film arrows agree with Bao–Ye’s.'):'';
       const chosen=query.has('stage')?Number(query.get('stage')):NaN;
       stage=stages&&Number.isInteger(chosen)?Math.min(stages.length-1,Math.max(0,chosen)):(series==='bao-ye'?0:(stages?.length??1)-1);
       chooser.replaceChildren(...(stages?stages.map(s=>new Option('Stage '+s.stage+' · '+expression(s.target)+(s.position?' · β['+s.position+']':''),s.stage)):[new Option(expression(input.v),'0')]));
@@ -7681,7 +7709,7 @@ sitemap: false
     function seedAddress(){
       // On the blue graph the occurrence labels belong to |β| at v⁻¹.
       // On a mixed input, open the independent calculation for its unfolding.
-      const source=paper&&!red?{n:reading.n,beta:paper.paperBeta,v:paper.paperV}:
+      const source=paper&&!red?{n:reading.n,beta:reading.gallery??paper.paperBeta,v:paper.paperV}:
         {n:reading.n,beta:reading.gallery??reading.beta,v:reading.v};
       seedReading??=QuiverRichardsonReading.compute(source.n,source.beta,source.v);
       const url=new URL(QuiverRichardsonReading.url(location.href,seedReading,'sweep'));
@@ -7696,9 +7724,9 @@ sitemap: false
       }
       return url;
     }
-    return {set,stage:()=>stage,syncAddress,seedAddress,series:()=>series};
+    return {set,stage:()=>stage,syncAddress,seedAddress,series:()=>series,inverse:()=>series==='bao-ye'&&!red};
   }
-  globalThis.GraphInduction={create,nativeLink,paperReplayLink,replayAtPaperFrame,nativeStages,scanFrames};
+  globalThis.GraphInduction={create,nativeLink,paperReplayLink,dualLink,replayAtPaperFrame,nativeStages,scanFrames};
 })();
 </script>
 <script>/* Interface for the two independent engines. All correspondence verdicts
@@ -7764,8 +7792,10 @@ sitemap: false
   }
   function updateTargetLabel() {
     const focused=mode==='richardson',positive=readsPositiveWord();
-    $('targetLabel').textContent=positive?'Target v':'Left boundary v';
-    $('betaLabel').textContent=mode==='graph'||focused?'Signed word β':mode==='proof'?(proofView.series()==='bao-ye'?'Bao–Ye word w':'Signed word β'):positive?'Positive Bao–Ye word Ω':'Braid word β';
+    const replay=mode==='proof'&&proofView.series()==='bao-ye';
+    $('targetLabel').textContent=replay&&proofView.inverse()?'Inverse target v':positive?'Target v':'Left boundary v';
+    $('betaLabel').textContent=replay?(proofView.inverse()?'All-negative word β':'Positive Bao–Ye word w'):
+      mode==='graph'||focused||mode==='proof'?'Signed word β':positive?'Positive Bao–Ye word Ω':'Braid word β';
     $('buildLabel').textContent=mode==='graph'?'Build graph':focused?'Read gallery':mode==='proof'?'Build walkthrough':positive?'Start induction':'Build quiver';
   }
 
@@ -7919,17 +7949,19 @@ sitemap: false
       if(mode==='proof'){
         const source=directQuery?.has('gallery')?parseWord(directQuery.get('gallery'),n,'gallery',true):beta;
         const query=directQuery??new URLSearchParams();
+        if(!directQuery&&proofView.series()==='bao-ye')query.set('series','bao-ye');
         const usesPaper=query.get('series')==='bao-ye';
+        const inverse=usesPaper&&beta.length>0&&beta.every(i=>i<0);
+        const paperTarget=inverse?reverse(v):v;
         const next={n,beta:usesPaper?beta:source,v,omega:beta};
         if(usesPaper&&query.has('gallery')){
-          const normalized=QuiverRichardsonReading.compute(n,source,v);
-          if(normalized.omega.join()!==beta.join())throw new Error('The source gallery normalizes to a different paper word.');
+          const normalized=QuiverRichardsonReading.compute(n,source,paperTarget);
+          if(normalized.omega.join()!==(inverse?beta.map(Math.abs):beta).join())throw new Error('The source gallery normalizes to a different paper word.');
           next.gallery=source;
         }
-        if(!directQuery&&proofView.series()==='bao-ye'&&source.every(i=>i>0))query.set('series','bao-ye');
         proofView.set(next,query);updateTargetLabel();
         readingModel=next;$('beta').value=word(next.beta);$('inputError').hidden=true;
-        showInputPreset(n,next.gallery??next.beta,v);
+        showInputPreset(n,next.gallery??(inverse?beta.map(Math.abs):next.beta),paperTarget);
         render();return true;
       }
       if(usesReading()){
@@ -8579,12 +8611,15 @@ sitemap: false
     const was=leftmost;leftmost=e.target.value==='left';
     if(!build()){leftmost=was;e.target.value=was?'left':'right';}
   };
+  // A source gallery carries the paper target. In the inverse presentation
+  // keep the displayed negative word paired with its own inverse target.
+  const graphWord=()=>mode==='proof'&&proofView.inverse()?readingModel.beta:readingModel.gallery??readingModel.beta;
   function openPaperView(destination){
     if((destination==='sweep'&&mode==='direct')||(destination==='richardson'&&mode==='richardson'))return;
     try{
       const n=Number($('rank').value), beta=parseWord($('beta').value,n,'β',true), v=parseWord($('target').value,n,'v',false);
       const sameInput=readingModel?.omega?.join()===beta.join();
-      const original=sameInput?(readingModel.gallery??readingModel.beta):beta;
+      const original=sameInput?graphWord():beta;
       if(destination==='graph'){
         if(mode==='graph')return;
         location.assign(GraphInduction.nativeLink({n,beta:original,v},null,'graph-and-films'));return;
@@ -8594,7 +8629,7 @@ sitemap: false
         location.assign(GraphInduction.replayAtPaperFrame(readingModel,frame));return;
       }
       if(destination==='sweep' && mode==='proof'){location.assign(proofView.seedAddress());return;}
-      if(destination==='proof'&&mode==='proof'&&(proofView.series()==='bao-ye'||beta.every(i=>i<0)))return;
+      if(destination==='proof'&&mode==='proof'&&proofView.series()==='bao-ye')return;
       const reading=QuiverRichardsonReading.compute(n,original,v);
       if(destination==='proof'){
         location.assign(GraphInduction.paperReplayLink(reading,0,0));return;
@@ -8610,7 +8645,7 @@ sitemap: false
     if(mode==='direct'){openPaperView('proof');return;}
     try {
       const n=Number($('rank').value),beta=parseWord($('beta').value,n,'β',true),v=parseWord($('target').value,n,'v',false);
-      location.assign(GraphInduction.nativeLink({n,beta:readingModel?.gallery&&readingModel.beta.join()===beta.join()?readingModel.gallery:beta,v},null));
+      location.assign(GraphInduction.nativeLink({n,beta:readingModel?.gallery&&readingModel.beta.join()===beta.join()?graphWord():beta,v},null));
     } catch(err){fail(err);}
   };
   $('chronologicalGuideLink').onclick=event=>{
@@ -8620,7 +8655,7 @@ sitemap: false
   };
   $('wordTab').onclick=()=>{
     if(usesReading()&&readingModel){
-      const original=readingModel.gallery??readingModel.beta;
+      const original=graphWord();
       location.assign(GraphInduction.nativeLink({...readingModel,beta:original},null,'word-moves'));return;
     }
     if(archive){location.assign(GraphInduction.nativeLink({n:model.n,beta:reverse(model.beta),v:reverse(model.v)},null,'word-moves'));return;}
